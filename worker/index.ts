@@ -195,12 +195,24 @@ async function admin(url: URL) {
   const a = env("ADMIN_CLE");
   if (!a || url.searchParams.get("cle") !== a) return new Response("Accès réservé.", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   async function tous(prefix: string) { const out: any[] = []; const l = await kv.list({ prefix }); for (const k of l.keys) { const v = await kv.get(k.name, "json"); if (v) out.push(v); } return out; }
+  // Ajout d'un achat à la main (signal Payhip perdu) : ?ajouter=1&email=…&palier=1
+  let note = "";
+  if (url.searchParams.get("ajouter")) {
+    const email = String(url.searchParams.get("email") || "").trim().toLowerCase(), palier = +(url.searchParams.get("palier") || 0);
+    if (EMAIL_RE.test(email) && PALIERS[palier]) {
+      const id = "manuel-" + Date.now().toString(36);
+      await kv.put(`achats:${email}:${id}`, JSON.stringify({ email, palier, transaction: id, produit: "manuel", date: Math.floor(Date.now() / 1000), utilise: false }));
+      note = `<p style="background:#2a5a3a;padding:10px 14px;border-radius:10px">Achat ajouté : ${esc(email)}, palier ${palier}.</p>`;
+    } else note = `<p style="background:#6a2a2a;padding:10px 14px;border-radius:10px">E-mail ou palier invalide.</p>`;
+  }
   const demandes = await tous("demandes:"), traces = await tous("traces:"), achats = await tous("achats:");
   demandes.sort((x, y) => y.date - x.date); traces.sort((x, y) => y.date - x.date); achats.sort((x, y) => (y.date || 0) - (x.date || 0));
   const dt = (t: number) => new Date(t).toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
   const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tarot Sakura · coulisses</title>
 <style>body{font:15px/1.5 system-ui;margin:0;padding:18px;background:#150c2b;color:#f6efe6}h1,h2{font-weight:600}section{margin-bottom:28px}article{background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px;margin:10px 0;white-space:pre-wrap}small{color:#bfb2d9}b{color:#e8bd63}details summary{cursor:pointer;color:#f6a9c6}</style>
-<h1>Coulisses · Tarot Sakura</h1>
+<h1>Coulisses · Tarot Sakura</h1>${note}
+<section><h2>Ajouter un achat à la main</h2><small>Si le signal Payhip s'est perdu : l'e-mail de la commande (Payhip → Customers) et la formule.</small>
+<form method="get" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input type="hidden" name="cle" value="${esc(a)}"><input type="hidden" name="ajouter" value="1"><input name="email" type="email" placeholder="e-mail de l'acheteuse" required style="padding:8px;border-radius:8px;border:1px solid #666;min-width:260px"><select name="palier" style="padding:8px;border-radius:8px"><option value="1">1 carte (2 €)</option><option value="3">3 cartes (3 €)</option><option value="5">5 cartes (5 €)</option><option value="9">7 ou 10 cartes (9 €)</option></select><button style="padding:8px 14px;border-radius:8px;border:0;background:#e8bd63;font-weight:600">Ajouter</button></form></section>
 <section><h2>Demandes de lecture gratuite (${demandes.length})</h2>${demandes.map(d => `<article><b>${esc(d.prenom)}</b> · ${esc(d.reseau)} <b>${esc(d.contact)}</b> · <small>${dt(d.date)}</small>\n${esc(d.tirage)} — ${esc(d.cartes)}\n<i>« ${esc(d.question)} »</i></article>`).join("") || "<small>Aucune pour l'instant.</small>"}</section>
 <section><h2>Achats Payhip (${achats.length})</h2>${achats.map(a => `<article>${esc(a.email)} · palier ${a.palier} · ${a.utilise ? "lecture faite" : "<b>pas encore lue</b>"} · <small>${dt((a.date || 0) * 1000)}</small></article>`).join("") || "<small>Aucun pour l'instant.</small>"}</section>
 <section><h2>Lectures livrées (${traces.length})</h2>${traces.map(t => `<details><summary><b>${esc(t.prenom)}</b> · ${esc(t.tirage)} · <small>${dt(t.date)}</small> · ${esc(t.email || t.cle)}</summary><article><i>« ${esc(t.question)} »</i>\n${esc(t.cartes)}\n\n${esc(t.lecture)}</article></details>`).join("") || "<small>Aucune pour l'instant.</small>"}</section>`;
