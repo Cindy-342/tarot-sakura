@@ -24,7 +24,7 @@ function produits(): Record<string, number> {
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 
 // ---------- achats (webhook Payhip) ----------
-type Achat = { email: string; palier: number; transaction: string; produit: string; date: number; utilise: boolean; date_lecture?: number };
+type Achat = { email: string; palier: number; transaction: string; produit: string; date: number; utilise: boolean; date_lecture?: number; code?: string };
 
 async function webhookPayhip(req: Request) {
   let d: any; try { d = await req.json(); } catch { return new Response("corps", { status: 400 }); }
@@ -32,18 +32,41 @@ async function webhookPayhip(req: Request) {
   if (!api || d.signature !== await sha256(api)) return new Response("signature", { status: 401 });
   if (d.type !== "paid" || !d.email || !Array.isArray(d.items)) return new Response("ok", { status: 200 });
   const map = produits(); const email = String(d.email).trim().toLowerCase(); let n = 0;
+  // Code glissé par le site dans le lien de paiement (metadata[sakura]=…) : permet de retrouver l'achat sans e-mail
+  const code = codeAchat(d);
   for (const it of d.items) {
     const palier = map[it.product_key]; if (!palier) continue;
     const q = Math.max(1, parseInt(it.quantity || "1", 10) || 1);
     for (let i = 0; i < q; i++) {
-      const a: Achat = { email, palier, transaction: String(d.id), produit: it.product_key, date: d.date || Math.floor(Date.now() / 1000), utilise: false };
-      await kv.put(`achats:${email}:${d.id}-${it.product_key}-${i}`, JSON.stringify(a)); n++;
+      const key = `achats:${email}:${d.id}-${it.product_key}-${i}`;
+      const a: Achat = { email, palier, transaction: String(d.id), produit: it.product_key, date: d.date || Math.floor(Date.now() / 1000), utilise: false, code: code || undefined };
+      await kv.put(key, JSON.stringify(a));
+      if (code && n === 0) await kv.put("code:" + code, key, { expirationTtl: 30 * 86400 });
+      n++;
     }
   }
-  console.log("achat noté", email, n);
+  if (!code) console.log("webhook sans code", JSON.stringify(d).slice(0, 600));
+  console.log("achat noté", email, n, code ? "code " + code : "");
   return json(200, { ok: true, notes: n });
 }
 
+// Retrouve le code « sakura » dans le webhook, quelle que soit la façon dont Payhip le transmet
+function codeAchat(d: any): string {
+  let m = d.metadata ?? d.meta ?? d.custom ?? null;
+  if (typeof m === "string") { try { m = JSON.parse(m); } catch { m = null; } }
+  let v = m && typeof m === "object" ? (m.sakura ?? m["metadata[sakura]"]) : (d["metadata[sakura]"] ?? d.sakura);
+  if (Array.isArray(v)) v = v[0];
+  v = String(v || "").trim();
+  return /^[A-Za-z0-9_-]{8,64}$/.test(v) ? v : "";
+}
+async function trouverAchatParCode(code: string, nCartes: number) {
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(code)) return { ok: false, raison: "aucun_achat" };
+  const key = await kv.get("code:" + code, "text"); if (!key) return { ok: false, raison: "aucun_achat" };
+  const a = await kv.get(key, "json") as Achat | null; if (!a) return { ok: false, raison: "aucun_achat" };
+  if (a.utilise) return { ok: false, raison: "utilisee" };
+  if (nCartes && !(PALIERS[a.palier] || []).includes(nCartes)) return { ok: false, raison: "palier", paliers: [a.palier] };
+  return { ok: true, palier: a.palier, key, test: false };
+}
 async function trouverAchat(email: string, nCartes: number) {
   const achats: (Achat & { key: string })[] = [];
   const liste = await kv.list({ prefix: "achats:" + email + ":" });
@@ -109,6 +132,7 @@ async function apiLecture(req: Request) {
   let d: any; try { d = await req.json(); } catch { return json(400, { erreur: "corps" }); }
   const cle = String(d.cle || "").trim().toUpperCase();
   const email = String(d.email || "").trim().toLowerCase();
+  const code = String(d.achat || "").trim();
   const nCartes = Array.isArray(d.cartes) ? d.cartes.length : 0;
 
   if (d.action === "etape" && d.jeton) {
@@ -122,9 +146,11 @@ async function apiLecture(req: Request) {
   }
 
   let v: any;
-  if (email) { if (!EMAIL_RE.test(email)) return json(400, { erreur: "email" }); v = await trouverAchat(email, nCartes); }
+  if (code) v = await trouverAchatParCode(code, nCartes);
+  else if (email) { if (!EMAIL_RE.test(email)) return json(400, { erreur: "email" }); v = await trouverAchat(email, nCartes); }
   else { if (!cle || cle.length > 60) return json(400, { erreur: "cle" }); v = await verifierCle(cle); }
   if (!v.ok) return json(403, { erreur: v.raison, paliers: v.paliers });
+  if (code && v.ok) { const a = await kv.get(v.key, "json") as Achat | null; if (a) d.email = a.email; }
   if (d.action === "verifier") return json(200, { ok: true, palier: v.palier });
 
   if (!env("ANTHROPIC_API_KEY")) return json(500, { erreur: "config" });
@@ -136,7 +162,7 @@ async function apiLecture(req: Request) {
     try {
       const texte = await ecrireEtape(d, "carte", 0, "");
       const jeton = (await sha256(Math.random() + ":" + Date.now() + ":" + (email || cle))).slice(0, 32);
-      await kv.put("lectures:" + jeton, JSON.stringify({ empreinte: await empreinte(d), prenom: d.prenom, question: d.question, tirage: d.tirage, email: email || null, cle: cle || null, date: Date.now(), expire: Date.now() + 2 * 3600 * 1000, fini: false }), { expirationTtl: 7 * 86400 });
+      await kv.put("lectures:" + jeton, JSON.stringify({ empreinte: await empreinte(d), prenom: d.prenom, question: d.question, tirage: d.tirage, email: (d.email || email) || null, cle: cle || null, date: Date.now(), expire: Date.now() + 2 * 3600 * 1000, fini: false }), { expirationTtl: 7 * 86400 });
       if (!v.test) { if (v.key) await marquerAchat(v.key); else await marquerUtilisee(cle, v.secret); }
       console.log("lecture commencée", d.tirage, "palier", v.palier, v.test ? "(test)" : "");
       return json(200, { ok: true, texte, jeton });
