@@ -242,14 +242,6 @@ footer a{color:var(--or)}
   </footer>
 </div>
 
-<!-- Formulaire lu par Netlify au dépôt : garde une trace de chaque lecture livrée (prénom, question, cartes, texte). Jamais affiché. -->
-<form name="lecture-payee" method="POST" data-netlify="true" netlify-honeypot="site-web" hidden>
-  <input type="hidden" name="form-name" value="lecture-payee">
-  <input name="site-web">
-  <input name="reference"><input name="prenom"><input name="genre"><input name="cle"><input name="tirage">
-  <textarea name="question"></textarea><textarea name="contexte"></textarea>
-  <textarea name="cartes"></textarea><textarea name="lecture"></textarea>
-</form>
 
 <script src="data.js"></script>
 <script src="offres.js"></script>
@@ -513,8 +505,8 @@ footer a{color:var(--or)}
       rendre(texte,false); $("fin-actions").hidden=false; $("fin-note").hidden=false;
       suivre("lecture-livree");
       try{
-        fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
-          body:new URLSearchParams({"form-name":"lecture-payee", reference:REF, prenom:d.prenom, genre:d.genre, cle:d.cle, tirage:FORMULE, question:d.question, contexte:d.contexte, cartes:lignes.join("\n"), lecture:texte}).toString() });
+        fetch("/api/trace",{ method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({ reference:REF, prenom:d.prenom, genre:d.genre, cle:d.cle, tirage:FORMULE, question:d.question, contexte:d.contexte, cartes:lignes.join("\n"), lecture:texte }) });
       }catch(e){}
     })
     .catch(function(e){

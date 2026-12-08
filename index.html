@@ -394,7 +394,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     </div>
     <div class="actions"><button class="bouton" id="vers-reserver" type="button">Réserver mon jeu</button></div>
     <div id="galerie" class="bloc"></div>
-    <form class="precommande reserver" id="reserver" name="reservation" method="POST" data-netlify="true" netlify-honeypot="site-web" novalidate>
+    <form class="precommande reserver" id="reserver" name="reservation" method="POST" novalidate>
       <input type="hidden" name="form-name" value="reservation">
       <p hidden><label>Ne pas remplir : <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
       <h2>Réserve ton jeu</h2>
@@ -475,7 +475,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <div class="lecture" id="p-texte" hidden></div>
       <div class="actions" id="p-actions" hidden><button class="bouton" id="p-imprimer" type="button">Enregistrer ma lecture (PDF)</button></div>
       <p class="petit" id="p-note" hidden>Enregistre ta lecture maintenant : la page ne la garde pas une fois fermée. Prends ce qui te parle, laisse le reste 🤍</p>
-      <form class="demande" id="demande" name="lecture-gratuite" method="POST" data-netlify="true" netlify-honeypot="site-web" novalidate hidden>
+      <form class="demande" id="demande" name="lecture-gratuite" method="POST" novalidate hidden>
         <input type="hidden" name="form-name" value="lecture-gratuite">
         <p hidden><label>Ne pas remplir : <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
         <input type="hidden" name="tirage" id="d-tirage">
@@ -849,8 +849,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   function enregistrer(email){
     // Sur le vrai site (Netlify), l'adresse part dans le formulaire « reservation » du tableau de bord Netlify
     if(!window.claude || !window.claude.use){
-      return fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
-        body:new URLSearchParams({"form-name":"reservation", email:email, jeu:"Anime Sakura, 78 cartes"}).toString()
+      return fetch("/api/demande",{ method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({ prenom:"(réservation du jeu)", reseau:"E-mail", contact:email, question:"Réserver le jeu Anime Sakura, 78 cartes", majeure:"oui", tirage:"reservation" })
       }).then(function(r){ if(!r.ok) throw new Error("refus"); });
     }
     return Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function(r){
@@ -964,7 +964,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
           texte=tx; $("p-attente").hidden=true;
           if(texte.trim().length<120) throw new Error("vide");
           rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; suivre("lecture-livree",{tirage:s.id, ou:"accueil"});
-          try{ fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:new URLSearchParams({"form-name":"lecture-payee", reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte}).toString() }); }catch(e){}
+          try{ fetch("/api/trace",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, email:email, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte }) }); }catch(e){}
         })
         .catch(function(e){
           $("p-attente").hidden=true;
@@ -991,8 +991,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       if(!question){ dire("Écris ta question, même en quelques mots.",true); $("d-question").focus(); return; }
       if(!$("d-age").checked){ dire("Les lectures sont réservées aux personnes majeures.",true); return; }
       bouton.disabled=true; dire("Un instant…");
-      var data=new URLSearchParams(); Array.prototype.forEach.call(f.querySelectorAll("input[name],select[name],textarea[name]"),function(c){ if(c.type==="checkbox"&&!c.checked) return; data.append(c.name,c.value); });
-      fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:data.toString() })
+      var data={}; Array.prototype.forEach.call(f.querySelectorAll("input[name],select[name],textarea[name]"),function(c){ if(c.type==="checkbox"&&!c.checked) return; data[c.name]=c.value; });
+      fetch("/api/demande",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data) })
       .then(function(r){ if(!r.ok) throw new Error("refus"); f.hidden=true; $("demande-merci").hidden=false; suivre("demande-envoyee",{tirage:etat.tirage.id, reseau:$("d-reseau").value}); })
       .catch(function(){ dire("La demande n'a pas pu partir. Réessaie dans un instant, ou écris-moi directement à @tarot__sakura.",true); suivre("demande-echouee"); })
       .then(function(){ bouton.disabled=false; });

@@ -1,7 +1,0 @@
-{
-  "name": "tarot-sakura",
-  "private": true,
-  "dependencies": {
-    "@netlify/blobs": "^11.1.12"
-  }
-}
