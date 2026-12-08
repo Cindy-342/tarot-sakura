@@ -14,3 +14,33 @@ function offrePour(idTirage){
   for(var k in OFFRES.paliers){ if(OFFRES.paliers[k].tirages.indexOf(idTirage)>=0) return { palier:+k, prix:OFFRES.paliers[k].prix, nom:OFFRES.paliers[k].nom, lien:OFFRES.paliers[k].lien }; }
   return null;
 }
+
+// Écrit une lecture en plusieurs appels courts (ouverture, chaque carte, l'ensemble, la phrase finale).
+// corps : { cle|email, prenom, genre, question, contexte, tirage, cartes[] } ; surTexte(texteComplet, enCours) ; retourne une promesse du texte final.
+function lireParEtapes(corps, surTexte, surEtat){
+  var n=corps.cartes.length, texte="", jeton="";
+  var etapes=[{etape:"ouverture"}];
+  for(var i=0;i<n;i++) etapes.push({etape:"carte", index:i});
+  if(n>1) etapes.push({etape:"ensemble"});
+  etapes.push({etape:"finale"});
+  function appel(e){
+    var c={}; for(var k in corps) c[k]=corps[k];
+    c.action="etape"; c.etape=e.etape; c.index=e.index||0; c.deja=texte; if(jeton) c.jeton=jeton;
+    return fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(c) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
+        if(!r.ok){ var err=new Error(j.erreur||"http"); err.detail=(j.erreur||"")+" "+(j.detail||"")+" (HTTP "+r.status+")"; throw err; }
+        return j;
+      }); });
+  }
+  function suite(i){
+    if(i>=etapes.length) return Promise.resolve(texte);
+    if(surEtat) surEtat(etapes[i], i, etapes.length);
+    return appel(etapes[i]).then(function(j){
+      if(j.jeton) jeton=j.jeton;
+      texte = texte ? texte+"\n\n"+(j.texte||"") : (j.texte||"");
+      if(surTexte) surTexte(texte, i<etapes.length-1);
+      return suite(i+1);
+    });
+  }
+  return suite(0);
+}

@@ -955,27 +955,21 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       .then(function(){
         dire(""); f.hidden=true; $("p-attente").hidden=false; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
         $("p-attente").scrollIntoView({behavior:"smooth",block:"center"});
-        var phrases=["Je regarde tes cartes…","Je lis la première…","J'écris ta lecture, ça arrive…"], pi=0;
-        var minuteur=setInterval(function(){ pi=(pi+1)%phrases.length; $("p-attente").lastChild.textContent=phrases[pi]; },4000);
         var texte="";
-        return fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps) })
-        .then(function(r){
-          if(!r.ok){ return r.json().catch(function(){ return {}; }).then(function(j){ var e=new Error(j.erreur||"http"); e.detail=(j.erreur||"")+" "+(j.detail||"")+" (HTTP "+r.status+")"; throw e; }); }
-          var lecteur=r.body.getReader(), dec=new TextDecoder();
-          function suite(){ return lecteur.read().then(function(x){ if(x.done) return; texte+=dec.decode(x.value,{stream:true}); if(!$("p-attente").hidden){ clearInterval(minuteur); $("p-attente").hidden=true; } rendreLecture(texte,true); return suite(); }); }
-          return suite();
-        })
-        .then(function(){
-          clearInterval(minuteur); $("p-attente").hidden=true;
-          var mErr=texte.match(/\[\[ERREUR ([^\]]*)\]\]/); if(mErr){ texte=texte.replace(mErr[0],""); if(texte.trim().length<120){ var er=new Error("flux"); er.detail=mErr[1]; throw er; } }
+        var noms={ouverture:"J'ouvre ta lecture…", carte:"Je lis la carte ", ensemble:"Je relie tes cartes…", finale:"Un dernier mot…"};
+        return lireParEtapes(corps,
+          function(tx, enCours){ texte=tx; rendreLecture(texte, enCours); },
+          function(e,i,total){ $("p-attente").hidden=false; $("p-attente").lastChild.textContent=(e.etape==="carte"? noms.carte+(e.index+1)+" sur "+n+"…" : noms[e.etape])+" ("+(i+1)+"/"+total+")"; })
+        .then(function(tx){
+          texte=tx; $("p-attente").hidden=true;
           if(texte.trim().length<120) throw new Error("vide");
           rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; suivre("lecture-livree",{tirage:s.id, ou:"accueil"});
           try{ fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:new URLSearchParams({"form-name":"lecture-payee", reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte}).toString() }); }catch(e){}
         })
         .catch(function(e){
-          clearInterval(minuteur); $("p-attente").hidden=true;
-          if(texte.trim().length>120){ rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; return; }
+          $("p-attente").hidden=true;
           var det=(e&&e.detail)||String(e&&e.message||"");
+          if(texte.trim().length>120){ rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; f.hidden=false; dire("La lecture s'est arrêtée avant la fin ["+det.trim()+"]. Enregistre ce qui est écrit, et réessaie pour la suite.", true); return; }
           f.hidden=false; dire((tentative>=3 ? "Ça ne passe toujours pas. Fais une capture de cet écran et écris-moi en message privé avec ton e-mail d'achat : je t'écris ta lecture moi-même." : "La lecture n'a pas pu s'écrire jusqu'au bout. Tes cartes restent les mêmes et ta clé n'est pas décomptée : réessaie.")+(det?" ["+det.trim()+"]":""), true);
           suivre("lecture-echouee",{ou:"accueil", detail:det.slice(0,80)});
         });

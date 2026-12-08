@@ -7,6 +7,7 @@
 //   CLES_TEST         : facultatif, clés de test « palier:clé » séparées par des virgules, ex. 5:SAKURA-TEST-5,3:SAKURA-TEST-3
 
 import { getStore } from "@netlify/blobs";
+import { createHash } from "node:crypto";
 
 const MODELES = ["claude-sonnet-5-5", "claude-sonnet-4-5", "claude-sonnet-4-20250514"];
 const PALIERS = { 1: [1], 3: [3], 5: [5], 9: [7, 10] }; // palier → nombres de cartes acceptés
@@ -96,31 +97,50 @@ async function marquerUtilisee(cle, secret) {
   } catch (e) { /* on ne bloque pas la lecture pour ça */ }
 }
 
-function construireDemande(d) {
+function fiche(d) {
   const genre = d.genre === "homme" ? "un homme" : d.genre === "femme" ? "une femme" : "non précisé (accorde au féminin par défaut, sans insister)";
   const cartes = d.cartes.map((c, i) =>
     `${i + 1}. ${c.position} : ${c.nom}${c.envers ? ", à l'envers" : ", à l'endroit"}\n   Mots-clés : ${c.mots || ""}\n   Sens ${c.envers ? "à l'envers" : "à l'endroit"} : ${String(c.sens || "").slice(0, 700)}`
   ).join("\n");
   const n = d.cartes.length;
-  return `Prénom : ${d.prenom}\nLa personne est : ${genre}\nSa question : ${d.question}\nCe qu'elle a raconté : ${d.contexte || "(rien de plus)"}\n\nTirage : ${d.tirage} (${n} carte${n > 1 ? "s" : ""}). Longueur totale : ${LONGUEURS[n] || LONGUEURS[5]}.\n\n${n > 1 ? "Les cartes tirées au hasard, dans l'ordre des positions" : "La carte tirée au hasard"} :\n${cartes}\n\n${JEU}\n\nÉcris la lecture maintenant.`;
+  return `Prénom : ${d.prenom}\nLa personne est : ${genre}\nSa question : ${d.question}\nCe qu'elle a raconté : ${d.contexte || "(rien de plus)"}\n\nTirage : ${d.tirage} (${n} carte${n > 1 ? "s" : ""}).\n\n${n > 1 ? "Les cartes tirées au hasard, dans l'ordre des positions" : "La carte tirée au hasard"} :\n${cartes}\n\n${JEU}`;
 }
 
-// Ouvre le flux Anthropic ; essaie les modèles dans l'ordre si l'un n'existe pas
-async function ouvrirFlux(user) {
+// La lecture s'écrit en plusieurs étapes courtes (une par appel) pour tenir dans le temps imparti aux fonctions
+const MOTS_CARTE = { 1: "260 à 320", 3: "200 à 250", 5: "180 à 220", 7: "160 à 200", 10: "130 à 160" };
+function consigneEtape(d, etape, index) {
+  const n = d.cartes.length;
+  if (etape === "ouverture") return `Écris seulement L'OUVERTURE de la lecture : 2 ou 3 phrases qui reformulent sa question avec ses mots et disent comment tu l'as lue. Pas de titre, pas de carte encore.`;
+  if (etape === "carte") {
+    const c = d.cartes[index];
+    return `Écris seulement le bloc de la carte ${index + 1} : la ligne de titre « ## ${c.position} — ${c.nom}${c.envers ? ", à l'envers" : ""} » puis 2 ou 3 paragraphes (${MOTS_CARTE[n] || MOTS_CARTE[5]} mots en tout) : ce que la carte montre, ce qu'elle dit d'elle en ce moment, ce qu'elle annonce ou conseille. Fais-la dialoguer avec les cartes déjà lues s'il y en a. Rien d'autre après.`;
+  }
+  if (etape === "ensemble") return `Écris seulement « ## L'ensemble » puis deux paragraphes qui relient les ${n} cartes comme une seule histoire et répondent à la question avec nuance, en nommant ce qui dépend d'elle et ce qui ne dépend pas d'elle. Rien d'autre après.`;
+  if (etape === "finale") return `Écris seulement la dernière ligne de la lecture : une seule phrase, sans titre, qui rend la décision à la personne et donne un geste concret et faisable, pour elle-même, terminée par 🌸.`;
+  return "";
+}
+
+async function ecrireEtape(d, etape, index, deja) {
+  const user = `${fiche(d)}\n\n=== Ce qui est déjà écrit (ne le répète pas, n'y reviens pas) ===\n${deja || "(rien encore)"}\n\n=== Consigne ===\n${consigneEtape(d, etape, index)}`;
   const modeles = process.env.ANTHROPIC_MODEL ? [process.env.ANTHROPIC_MODEL].concat(MODELES) : MODELES;
   let derniere = "";
   for (const modele of modeles) {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-      body: JSON.stringify({ model: modele, max_tokens: 3400, stream: true, system: SYSTEME, messages: [{ role: "user", content: user }] })
+      body: JSON.stringify({ model: modele, max_tokens: 900, system: SYSTEME, messages: [{ role: "user", content: user }] })
     });
-    if (r.ok && r.body) return r;
     const j = await r.json().catch(() => ({}));
+    if (r.ok && j.content && j.content[0] && j.content[0].text) return j.content[0].text.trim();
     derniere = (j.error && j.error.message) || ("HTTP " + r.status);
+    console.error("anthropic", modele, derniere);
     if (!(j.error && j.error.type === "not_found_error")) break;
   }
   throw new Error(derniere || "modele");
+}
+
+function empreinte(d) {
+  return createHash("sha256").update(d.cartes.map(c => c.nom + (c.envers ? "r" : "")).join("|") + "|" + d.tirage).digest("hex").slice(0, 24);
 }
 
 export default async function (req) {
@@ -129,6 +149,19 @@ export default async function (req) {
   const cle = String(d.cle || "").trim().toUpperCase();
   const email = String(d.email || "").trim().toLowerCase();
   const nCartes = Array.isArray(d.cartes) ? d.cartes.length : 0;
+
+  // Suite d'une lecture déjà commencée : le jeton remplace la vérification d'achat
+  if (d.action === "etape" && d.jeton) {
+    const jobs = getStore("lectures");
+    const job = await jobs.get(d.jeton, { type: "json" });
+    if (!job || job.empreinte !== empreinte(d) || job.expire < Date.now()) return reponse(403, { erreur: "jeton" });
+    try {
+      const texte = await ecrireEtape(d, d.etape, d.index | 0, d.deja || "");
+      if (d.etape === "finale") { job.fini = true; job.texte = (d.deja || "") + "\n\n" + texte; await jobs.setJSON(d.jeton, job); }
+      return reponse(200, { ok: true, texte });
+    } catch (e) { return reponse(502, { erreur: "ecriture", detail: String(e.message || e).slice(0, 200) }); }
+  }
+
   let v;
   if (email) {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return reponse(400, { erreur: "email" });
@@ -145,40 +178,18 @@ export default async function (req) {
   if (!d.cartes.every(c => c && c.nom && c.position)) return reponse(400, { erreur: "donnees" });
   d.tirage = String(d.tirage || "").slice(0, 60); d.prenom = String(d.prenom).slice(0, 40); d.question = String(d.question).slice(0, 600); d.contexte = String(d.contexte || "").slice(0, 1200);
 
-  let amont;
-  console.log("lecture demandée:", d.tirage, "cartes:", nCartes, "palier:", v.palier);
-  try { amont = await ouvrirFlux(construireDemande(d)); console.log("flux ouvert, statut", amont.status, "type", amont.headers.get("content-type")); }
-  catch (e) { return reponse(502, { erreur: "ecriture", detail: String(e.message || e).slice(0, 200) }); }
-
-  // On renvoie le texte au fur et à mesure (flux SSE d'Anthropic → texte brut), puis on décompte la clé
-  const enc = new TextEncoder(), dec = new TextDecoder();
-  const lecteur = amont.body.getReader();
-  let reste = "", total = 0;
-  const flux = new ReadableStream({
-    async pull(ctrl) {
-      const { value, done } = await lecteur.read();
-      if (done) {
-        console.log("lecture terminée, caractères:", total, "palier:", v.palier);
-        if (total > 120 && !v.test) { if (v.key) await marquerAchat(v.key); else await marquerUtilisee(cle, v.secret); }
-        ctrl.close(); return;
-      }
-      reste += dec.decode(value, { stream: true });
-      const lignes = reste.split("\n"); reste = lignes.pop();
-      for (const l of lignes) {
-        if (!l.startsWith("data:")) continue;
-        try {
-          const ev = JSON.parse(l.slice(5).trim());
-          if (ev.type === "content_block_delta" && ev.delta && ev.delta.text) { total += ev.delta.text.length; ctrl.enqueue(enc.encode(ev.delta.text)); }
-          else if (ev.type === "error" || (ev.type === "message_delta" && ev.delta && ev.delta.stop_reason && ev.delta.stop_reason !== "end_turn")) {
-            const msg = ev.type === "error" ? ((ev.error && ev.error.message) || "erreur") : ("arrêt: " + ev.delta.stop_reason);
-            console.error("flux anthropic:", msg); ctrl.enqueue(enc.encode("\n\n[[ERREUR " + msg + "]]"));
-          }
-        } catch (e) { /* ligne incomplète ou événement sans texte */ }
-      }
-    },
-    cancel() { try { lecteur.cancel(); } catch (e) {} }
-  });
-  return new Response(flux, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+  // Première étape : on écrit l'ouverture, on décompte l'achat et on remet un jeton pour les étapes suivantes
+  if (d.action === "etape") {
+    try {
+      const texte = await ecrireEtape(d, "ouverture", 0, "");
+      const jeton = createHash("sha256").update(Math.random() + ":" + Date.now() + ":" + (email || cle)).digest("hex").slice(0, 32);
+      await getStore("lectures").setJSON(jeton, { empreinte: empreinte(d), prenom: d.prenom, question: d.question, tirage: d.tirage, email: email || null, expire: Date.now() + 2 * 3600 * 1000, fini: false });
+      if (!v.test) { if (v.key) await marquerAchat(v.key); else await marquerUtilisee(cle, v.secret); }
+      console.log("lecture commencée:", d.tirage, "palier", v.palier, v.test ? "(test)" : "");
+      return reponse(200, { ok: true, texte, jeton });
+    } catch (e) { return reponse(502, { erreur: "ecriture", detail: String(e.message || e).slice(0, 200) }); }
+  }
+  return reponse(400, { erreur: "action" });
 }
 
 export const config = { path: "/api/lecture" };

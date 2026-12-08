@@ -499,46 +499,31 @@ footer a{color:var(--or)}
     etat.prises.forEach(function(t,i){ var li=el("li"); li.appendChild(el("b",null,POS[i].t+" : ")); li.appendChild(document.createTextNode(t.c.nom+(t.envers?", à l'envers":", à l'endroit"))); ol.appendChild(li); });
     $("attente").hidden=false; $("texte").hidden=true; $("fin-erreur").hidden=true; $("fin-reessayer").hidden=true; $("fin-actions").hidden=true; $("fin-note").hidden=true;
     montrer("e-fin");
-    var phrases=["Je regarde tes cartes…","Je lis la première…","J'écris ta lecture, ça arrive…"], pi=0;
-    var minuteur=setInterval(function(){ pi=(pi+1)%phrases.length; $("attente").lastChild.textContent=phrases[pi]; },4000);
     var corps={ cle:d.cle, prenom:d.prenom, genre:d.genre, question:d.question, contexte:d.contexte, tirage:FORMULE,
       cartes: etat.prises.map(function(t,i){ return { position:POS[i].t, nom:t.c.nom, envers:!!t.envers, mots:t.c.mots||"", sens:(t.envers? t.c.envers : t.c.endroit)||"" }; }) };
-    var texte="";
-    function rate(msg){
-      clearInterval(minuteur); $("attente").hidden=true;
-      $("fin-erreur").hidden=false; $("fin-erreur").textContent=msg; $("fin-reessayer").hidden=false;
-      suivre("lecture-echouee");
-    }
-    fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps) })
-      .then(function(r){
-        if(!r.ok){ return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.erreur||"http"); }); }
-        var lecteur=r.body.getReader(), dec=new TextDecoder();
-        function suite(){
-          return lecteur.read().then(function(x){
-            if(x.done) return;
-            texte+=dec.decode(x.value,{stream:true});
-            if($("attente").hidden===false){ clearInterval(minuteur); $("attente").hidden=true; }
-            rendre(texte,true); return suite();
-          });
-        }
-        return suite();
-      })
-      .then(function(){
-        if(texte.trim().length<200) throw new Error("vide");
-        rendre(texte,false); $("fin-actions").hidden=false; $("fin-note").hidden=false;
-        suivre("lecture-livree");
-        // trace pour Tarot Sakura (formulaire Netlify), sans bloquer l'affichage
-        try{
-          fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
-            body:new URLSearchParams({"form-name":"lecture-payee", reference:REF, prenom:d.prenom, genre:d.genre, cle:d.cle, tirage:FORMULE, question:d.question, contexte:d.contexte, cartes:lignes.join("\n"), lecture:texte}).toString() });
-        }catch(e){}
-      })
-      .catch(function(e){
-        var code=String(e&&e.message||"");
-        if(code==="utilisee"||code==="inconnue"||code==="desactivee") rate(erreurCle(code));
-        else if(texte.trim().length>200){ rendre(texte,false); $("fin-actions").hidden=false; $("fin-note").hidden=false; }
-        else rate("La lecture n'a pas pu s'écrire jusqu'au bout. Tes cartes restent les mêmes : réessaie avec le bouton, ta clé n'est pas décomptée tant que la lecture n'est pas arrivée.");
-      });
+    var texte="", n=etat.prises.length;
+    var noms={ouverture:"J'ouvre ta lecture…", carte:"Je lis la carte ", ensemble:"Je relie tes cartes…", finale:"Un dernier mot…"};
+    function rate(msg){ $("attente").hidden=true; $("fin-erreur").hidden=false; $("fin-erreur").textContent=msg; $("fin-reessayer").hidden=false; suivre("lecture-echouee"); }
+    lireParEtapes(corps,
+      function(tx, enCours){ texte=tx; rendre(texte, enCours); },
+      function(e,i,total){ $("attente").hidden=false; $("attente").lastChild.textContent=(e.etape==="carte"? noms.carte+(e.index+1)+" sur "+n+"…" : noms[e.etape])+" ("+(i+1)+"/"+total+")"; })
+    .then(function(tx){
+      texte=tx; $("attente").hidden=true;
+      if(texte.trim().length<120) throw new Error("vide");
+      rendre(texte,false); $("fin-actions").hidden=false; $("fin-note").hidden=false;
+      suivre("lecture-livree");
+      try{
+        fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
+          body:new URLSearchParams({"form-name":"lecture-payee", reference:REF, prenom:d.prenom, genre:d.genre, cle:d.cle, tirage:FORMULE, question:d.question, contexte:d.contexte, cartes:lignes.join("\n"), lecture:texte}).toString() });
+      }catch(e){}
+    })
+    .catch(function(e){
+      var code=String(e&&e.message||""), det=(e&&e.detail)||code;
+      $("attente").hidden=true;
+      if(code==="utilisee"||code==="inconnue"||code==="desactivee"||code==="aucun_achat") rate(erreurCle(code));
+      else if(texte.trim().length>120){ rendre(texte,false); $("fin-actions").hidden=false; $("fin-note").hidden=false; $("fin-erreur").hidden=false; $("fin-erreur").textContent="La lecture s'est arrêtée avant la fin ["+det+"]. Enregistre ce qui est écrit, puis réessaie."; $("fin-reessayer").hidden=false; }
+      else rate("La lecture n'a pas pu s'écrire ["+det+"]. Tes cartes restent les mêmes : réessaie avec le bouton.");
+    });
   }
   $("reessayer").addEventListener("click",function(){ if(tentative>=3){ $("fin-erreur").textContent="Ça ne passe toujours pas. Fais une capture de cet écran et envoie-la-moi en message privé avec ton e-mail d'achat : je t'écris ta lecture moi-même."; return; } envoyer(); });
   $("imprimer").addEventListener("click",function(){ suivre("lecture-enregistree"); window.print(); });
