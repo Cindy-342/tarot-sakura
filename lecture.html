@@ -192,8 +192,16 @@ footer a{color:var(--or)}
     <div class="actions"><button class="lien" id="retour-question-2" type="button">← Modifier ma question</button></div>
     <div class="bloc">
       <span class="etape" id="choix-etape">Ta clé est bonne</span>
-      <h1>Quel tirage veux-tu lire ?</h1>
+      <h1 id="choix-titre">Quel tirage veux-tu lire ?</h1>
       <p class="doux" id="choix-texte"></p>
+    </div>
+    <div id="memo" hidden>
+      <div class="tapis" id="tapis-memo"></div>
+      <ol id="memo-cartes" class="note"></ol>
+      <div class="deux">
+        <button class="option" id="memo-lire" type="button"><b>Lire ces cartes</b><span>Celles que tu as tirées gratuitement : c'est ce tirage-là que je lis.</span></button>
+        <button class="option" id="memo-nouveau" type="button"><b>Tirer de nouvelles cartes</b><span>Tu mélanges et tu tires à nouveau pour cette lecture.</span></button>
+      </div>
     </div>
     <div class="deux" id="choix-tirages"></div>
   </section>
@@ -319,9 +327,44 @@ footer a{color:var(--or)}
   $("retour-question-2").addEventListener("click",function(){ montrer("e-question"); });
 
   // ----- 2. Le tirage à lire, selon le palier de la clé
+  // Tirage gratuit gardé par la page d'accueil (même navigateur) : on le propose en premier s'il va avec la clé
+  function tirageMemorise(){
+    try{
+      var m=JSON.parse(localStorage.getItem("ts_dernier_tirage")||"null"); if(!m||!m.cartes||!m.cartes.length) return null;
+      if(Date.now()-new Date(m.date).getTime() > 14*24*3600*1000) return null;
+      var s=tirageParId(m.tirage); if(!s || s.pos.length!==m.cartes.length) return null;
+      var ids=(OFFRES.paliers[PALIER]||OFFRES.paliers[5]).tirages; if(ids.indexOf(m.tirage)<0 && !(PALIER===5 && m.cartes.length===5)) return null;
+      var prises=m.cartes.map(function(c){ var carte=T.cards.filter(function(x){ return x.id===c.id; })[0]; return carte? {c:carte, envers:!!c.envers} : null; });
+      if(prises.some(function(x){ return !x; })) return null;
+      return { s:s, prises:prises, question:m.question||"", genre:m.genre||"" };
+    }catch(e){ return null; }
+  }
+  function lireMemorise(m){
+    choisirTirage(m.s); etat.prises=m.prises.slice(); etat.melange=true;
+    if(!$("question").value.trim() && m.question) $("question").value=m.question;
+    suivre("lecture-cartes-reprises",{tirage:m.s.id});
+    envoyer();
+  }
   function proposerTirages(){
     var ids=(OFFRES.paliers[PALIER]||OFFRES.paliers[5]).tirages, z=$("choix-tirages"); z.textContent="";
     var liste=ids.map(tirageParId).filter(Boolean);
+    var m=tirageMemorise();
+    if(m){
+      $("choix-titre").textContent="J'ai retrouvé ton tirage";
+      $("choix-texte").textContent=m.s.nom+", "+m.prises.length+" carte"+(m.prises.length>1?"s":"")+" tirée"+(m.prises.length>1?"s":"")+" sur le site. Je lis celles-ci, ou tu préfères en tirer d'autres ?";
+      choisirTirage(m.s); etat.prises=m.prises; tapis($("tapis-memo"), true);
+      var ol=$("memo-cartes"); ol.textContent="";
+      m.prises.forEach(function(t,i){ var li=el("li"); li.appendChild(el("b",null,m.s.pos[i].t+" : ")); li.appendChild(document.createTextNode(t.c.nom+(t.envers?", à l'envers":", à l'endroit"))); ol.appendChild(li); });
+      $("memo").hidden=false; z.hidden=true;
+      $("memo-lire").onclick=function(){ lireMemorise(m); };
+      $("memo-nouveau").onclick=function(){ $("memo").hidden=true; z.hidden=false; $("choix-titre").textContent="Quel tirage veux-tu lire ?"; proposerListe(liste); };
+      montrer("e-choix"); return;
+    }
+    $("memo").hidden=true; z.hidden=false; $("choix-titre").textContent="Quel tirage veux-tu lire ?";
+    proposerListe(liste);
+  }
+  function proposerListe(liste){
+    var z=$("choix-tirages"); z.textContent="";
     if(voulu && liste.some(function(s){ return s.id===voulu; })){ choisirTirage(tirageParId(voulu)); montrer("e-table"); preparer(false); return; }
     if(liste.length===1){ choisirTirage(liste[0]); montrer("e-table"); preparer(false); return; }
     $("choix-texte").textContent="Ta clé ouvre une lecture en "+liste[0].pos.length+(liste.every(function(s){ return s.pos.length===liste[0].pos.length; })?"":" à "+liste[liste.length-1].pos.length)+" cartes. Choisis le tirage qui va avec ta question.";

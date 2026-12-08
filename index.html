@@ -231,6 +231,17 @@ dialog#zoom[open]{display:flex;flex-direction:column;align-items:center;gap:10px
 .demande .bientot{color:var(--or)}
 .demande .bientot.erreur{color:#ffb4a8}
 .merci{display:flex;flex-direction:column;gap:8px}
+.cle{font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+.lecture{border:1.5px solid rgba(246,169,198,.45);border-radius:18px;padding:20px 18px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(135deg,rgba(246,169,198,.12),rgba(99,214,200,.08));margin-top:10px}
+.lecture h3{font:400 22px/1.25 var(--titre);color:var(--or);margin:8px 0 0}
+.lecture p{max-width:66ch;white-space:pre-wrap}
+.lecture .finale{color:var(--sakura);font-style:italic}
+.lecture .curseur::after{content:"▍";color:var(--or);animation:cl 1s steps(2) infinite}
+@keyframes cl{to{opacity:0}}
+.attente{display:flex;gap:12px;align-items:center;color:var(--brume);margin-top:10px}
+.attente i{width:14px;height:14px;border-radius:50%;border:2px solid var(--or);border-top-color:transparent;animation:tourne .9s linear infinite;flex:none}
+@keyframes tourne{to{transform:rotate(360deg)}}
+@media print{ body{background:#fff;color:#222} header,.actions,footer,.offre,.demande,.lames,.lecture-aide,.synthese,.suite>p,.suite>h2,.suite>.etape,.attente,#p-note{display:none!important} .suite{border:0;background:none;padding:0} .lecture{border:0;background:none;padding:0} .lecture h3{color:#7a4b8f} .tapis{background:none;border:0} }
 .offre{border:1.5px solid var(--or);border-radius:14px;padding:14px;background:rgba(232,189,99,.08);display:flex;flex-direction:column;gap:8px}
 .offre b{color:var(--or)}
 .offre .actions{flex-direction:column;align-items:flex-start;gap:6px}
@@ -437,8 +448,26 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <p>Je regarde tes cartes ensemble, ce qu'elles se répondent et ce qu'elles disent de ta question, et je te réponds en message privé.</p>
       <div class="offre" id="offre" hidden>
         <p><b id="offre-titre"></b> <span id="offre-texte"></span></p>
-        <div class="actions"><a class="bouton" id="offre-lien" href="#" target="_blank" rel="noopener"></a><button class="lien" id="vers-demande" type="button">Ou demander une lecture gratuite en message privé</button></div>
+        <div class="actions"><a class="bouton" id="offre-lien" href="#" target="_blank" rel="noopener"></a><button class="lien" id="vers-cle" type="button">J'ai déjà ma clé : lire mes cartes</button><button class="lien" id="vers-demande" type="button">Ou demander une lecture gratuite en message privé</button></div>
+        <form class="demande" id="payee" novalidate hidden>
+          <label class="etape" for="p-cle">Ta clé (reçue par e-mail après l'achat)</label>
+          <input class="champ cle" type="text" id="p-cle" maxlength="60" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">
+          <label class="etape" for="p-prenom">Ton prénom</label>
+          <input class="champ" type="text" id="p-prenom" maxlength="40" autocomplete="given-name">
+          <label class="etape" for="p-question">Ta question</label>
+          <textarea class="champ" id="p-question" maxlength="600" placeholder="Ce que tu veux vraiment savoir"></textarea>
+          <label class="etape" for="p-contexte">Ce que tu veux bien me raconter (facultatif)</label>
+          <textarea class="champ" id="p-contexte" maxlength="1200"></textarea>
+          <label class="case"><input type="checkbox" id="p-age"> <span>J'ai 18 ans ou plus</span></label>
+          <div class="actions"><button class="bouton" type="submit" id="p-lire">Lire mes cartes</button></div>
+          <p class="petit">C'est une guidance, pas une certitude : rien sur la santé ni l'argent, et la décision te revient toujours. Ta question sert uniquement à écrire ta lecture.</p>
+          <p class="bientot" hidden aria-live="polite"></p>
+        </form>
       </div>
+      <p class="attente" id="p-attente" hidden><i></i><span>Je regarde tes cartes…</span></p>
+      <div class="lecture" id="p-texte" hidden></div>
+      <div class="actions" id="p-actions" hidden><button class="bouton" id="p-imprimer" type="button">Enregistrer ma lecture (PDF)</button></div>
+      <p class="petit" id="p-note" hidden>Enregistre ta lecture maintenant : la page ne la garde pas une fois fermée. Prends ce qui te parle, laisse le reste 🤍</p>
       <div class="actions" id="sans-offre"><button class="bouton" id="vers-demande-2" type="button">Demander ma lecture</button></div>
       <form class="demande" id="demande" name="lecture-gratuite" method="POST" data-netlify="true" netlify-honeypot="site-web" novalidate hidden>
         <input type="hidden" name="form-name" value="lecture-gratuite">
@@ -736,14 +765,18 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     $("d-genre").value = $("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit");
     if(!$("d-question").value.trim()) $("d-question").value = q;
     $("demande").hidden=true; $("demande-merci").hidden=true;
+    // On garde le tirage dans le navigateur : la page de lecture payante le retrouve après l'achat
+    try{ localStorage.setItem("ts_dernier_tirage", JSON.stringify({ tirage:s.id, nom:s.nom, question:q, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"),
+      cartes: etat.prises.map(function(t){ return { id:t.c.id, envers:!!t.envers }; }), date:new Date().toISOString() })); }catch(e){}
     var o = (typeof offrePour==="function") ? offrePour(s.id) : null, dispo = o && o.lien && o.lien.indexOf("http")===0;
-    $("offre").hidden=!dispo; $("sans-offre").hidden=dispo; $("vers-demande").hidden=false;
+    $("offre").hidden=!dispo; $("sans-offre").hidden=dispo; $("vers-demande").hidden=false; $("vers-cle").hidden=false;
+    $("payee").hidden=true; $("p-attente").hidden=true; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
     if(dispo){
       var n=etat.prises.length;
       $("offre-titre").textContent="Tu veux la lecture de ce tirage, tout de suite ?";
-      $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+(q?", lues sur ta question":"")+", dans une lecture écrite rien que pour toi, en une minute. "+o.prix+" €.";
+      $("offre-texte").textContent=(n>1?"Ces "+n+" cartes, celles que tu viens de tirer":"Cette carte, celle que tu viens de tirer")+(q?", lues sur ta question":"")+", dans une lecture écrite rien que pour toi, en une minute. "+o.prix+" €.";
       $("offre-lien").href=o.lien+(o.lien.indexOf("?")>=0?"&":"?")+"utm_source=site&utm_content="+s.id; $("offre-lien").textContent="Lire mon tirage · "+o.prix+" €";
-      $("merci-offre").textContent="Et si tu veux la lecture de ce tirage tout de suite, elle est toujours là : "+o.prix+" € avec le bouton au-dessus, puis ta clé t'attend sur tarot-sakura.com/lecture.";
+      $("merci-offre").textContent="Et si tu veux la lecture de ces cartes tout de suite, elle est toujours là : "+o.prix+" € avec le bouton au-dessus. Avec ta clé, tarot-sakura.com/lecture retrouve ton tirage et l'écrit pour toi.";
     } else {
       $("merci-offre").textContent="";
     }
@@ -843,6 +876,75 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     $("d-prenom").focus(); $("demande").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
   }
   $("vers-demande").addEventListener("click",ouvrirDemande); $("vers-demande-2").addEventListener("click",ouvrirDemande);
+  // Lecture payante directement sous le tirage : la clé, puis la lecture des cartes affichées
+  $("vers-cle").addEventListener("click",function(){
+    var f=$("payee"); f.hidden=false; this.hidden=true;
+    if(!$("p-question").value) $("p-question").value=$("question").value.trim();
+    try{ var k=new URLSearchParams(location.search).get("cle"); if(k&&!$("p-cle").value) $("p-cle").value=k; }catch(e){}
+    suivre("cle-ouverte",{tirage:etat.tirage.id}); $("p-cle").focus();
+    f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+  });
+  function erreurCle(code){
+    return code==="utilisee" ? "Cette clé a déjà servi pour une lecture. Chaque clé donne droit à une lecture."
+         : code==="desactivee" ? "Cette clé n'est plus active. Si tu penses que c'est une erreur, écris-moi avec ton e-mail d'achat."
+         : code==="palier" ? "Cette clé correspond à un autre tirage (pas le même nombre de cartes). Vérifie que tu as pris la bonne lecture."
+         : code==="config" ? "La lecture n'est pas disponible pour l'instant. Réessaie un peu plus tard."
+         : "Je ne reconnais pas cette clé. Vérifie-la dans ton e-mail d'achat (elle ressemble à XXXXX-XXXXX-XXXXX-XXXXX).";
+  }
+  function rendreLecture(texte, enCours){
+    var z=$("p-texte"); z.textContent=""; z.hidden=false; var dernierP=null;
+    texte.split(/\n+/).forEach(function(l){ l=l.trim(); if(!l) return;
+      if(/^##\s*/.test(l)) z.appendChild(el("h3",null,l.replace(/^##\s*/,""))); else { dernierP=el("p",null,l); z.appendChild(dernierP); } });
+    if(!enCours && dernierP) dernierP.classList.add("finale");
+    if(enCours) (dernierP||z).classList.add("curseur");
+  }
+  (function(){
+    var f=$("payee"), msg=f.querySelector(".bientot"), bouton=$("p-lire"), tentative=0;
+    function dire(m,err){ msg.textContent=m; msg.hidden=!m; msg.classList.toggle("erreur",!!err); }
+    f.addEventListener("submit",function(e){
+      e.preventDefault();
+      var s=etat.tirage, cle=$("p-cle").value.trim().toUpperCase(), prenom=$("p-prenom").value.trim(), question=$("p-question").value.trim();
+      if(cle.length<8){ dire("Il me faut ta clé, reçue avec ton achat.",true); $("p-cle").focus(); return; }
+      if(!prenom){ dire("Dis-moi ton prénom.",true); $("p-prenom").focus(); return; }
+      if(question.length<8){ dire("Écris ta question, même en une phrase.",true); $("p-question").focus(); return; }
+      if(!$("p-age").checked){ dire("Cette lecture est réservée aux personnes majeures.",true); return; }
+      var n=etat.prises.length, o=offrePour(s.id);
+      var corps={ cle:cle, prenom:prenom, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"), question:question, contexte:$("p-contexte").value.trim(), tirage:s.nom+", "+n+" carte"+(n>1?"s":""),
+        cartes: etat.prises.map(function(t,i){ return { position:s.pos[i].t, nom:t.c.nom, envers:!!t.envers, mots:t.c.mots||"", sens:(t.envers? t.c.envers : t.c.endroit)||"" }; }) };
+      bouton.disabled=true; dire("Je vérifie ta clé…"); tentative++;
+      fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:cle}) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok) throw new Error(j.erreur||"inconnue"); if(o && j.palier && j.palier!==o.palier) throw new Error("palier"); }); })
+      .then(function(){
+        dire(""); f.hidden=true; $("p-attente").hidden=false; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
+        $("p-attente").scrollIntoView({behavior:"smooth",block:"center"});
+        var phrases=["Je regarde tes cartes…","Je lis la première…","J'écris ta lecture, ça arrive…"], pi=0;
+        var minuteur=setInterval(function(){ pi=(pi+1)%phrases.length; $("p-attente").lastChild.textContent=phrases[pi]; },4000);
+        var texte="";
+        return fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps) })
+        .then(function(r){
+          if(!r.ok){ return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.erreur||"http"); }); }
+          var lecteur=r.body.getReader(), dec=new TextDecoder();
+          function suite(){ return lecteur.read().then(function(x){ if(x.done) return; texte+=dec.decode(x.value,{stream:true}); if(!$("p-attente").hidden){ clearInterval(minuteur); $("p-attente").hidden=true; } rendreLecture(texte,true); return suite(); }); }
+          return suite();
+        })
+        .then(function(){
+          clearInterval(minuteur); $("p-attente").hidden=true;
+          if(texte.trim().length<120) throw new Error("vide");
+          rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; suivre("lecture-livree",{tirage:s.id, ou:"accueil"});
+          try{ fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:new URLSearchParams({"form-name":"lecture-payee", reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte}).toString() }); }catch(e){}
+        })
+        .catch(function(e){
+          clearInterval(minuteur); $("p-attente").hidden=true;
+          if(texte.trim().length>120){ rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; return; }
+          f.hidden=false; dire(tentative>=3 ? "Ça ne passe toujours pas. Fais une capture de cet écran et écris-moi en message privé avec ton e-mail d'achat : je t'écris ta lecture moi-même." : "La lecture n'a pas pu s'écrire jusqu'au bout. Tes cartes restent les mêmes et ta clé n'est pas décomptée : réessaie.", true);
+          suivre("lecture-echouee",{ou:"accueil"});
+        });
+      })
+      .catch(function(e){ dire(erreurCle(String(e&&e.message||"")),true); $("p-cle").focus(); suivre("lecture-cle-refusee",{raison:String(e&&e.message||"")}); })
+      .then(function(){ bouton.disabled=false; });
+    });
+    $("p-imprimer").addEventListener("click",function(){ suivre("lecture-enregistree",{ou:"accueil"}); window.print(); });
+  })();
   $("offre-lien").addEventListener("click",function(){ suivre("offre-cliquee",{tirage:etat.tirage.id}); });
   (function(){
     var f=$("demande"), msg=f.querySelector(".bientot"), bouton=f.querySelector("button[type=submit]");
