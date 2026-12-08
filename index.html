@@ -448,10 +448,16 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <p>Je regarde tes cartes ensemble, ce qu'elles se répondent et ce qu'elles disent de ta question, et je te réponds en message privé.</p>
       <div class="offre" id="offre" hidden>
         <p><b id="offre-titre"></b> <span id="offre-texte"></span></p>
-        <div class="actions"><a class="bouton" id="offre-lien" href="#" target="_blank" rel="noopener"></a><button class="lien" id="vers-cle" type="button">J'ai déjà ma clé : lire mes cartes</button><button class="lien" id="vers-demande" type="button">Ou demander une lecture gratuite en message privé</button></div>
+        <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">J'ai déjà payé : lire mes cartes</button><button class="lien" id="vers-demande" type="button">Ou demander une lecture gratuite en message privé</button></div>
         <form class="demande" id="payee" novalidate hidden>
-          <label class="etape" for="p-cle">Ta clé (reçue par e-mail après l'achat)</label>
-          <input class="champ cle" type="text" id="p-cle" maxlength="60" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">
+          <p class="petit" id="p-intro"></p>
+          <label class="etape" for="p-email">L'e-mail que tu as utilisé pour payer</label>
+          <input class="champ" type="email" id="p-email" maxlength="120" autocomplete="email" inputmode="email" placeholder="prenom@exemple.fr">
+          <button class="lien" id="vers-p-cle" type="button">J'ai une clé plutôt qu'un e-mail</button>
+          <div id="p-cle-bloc" hidden>
+            <label class="etape" for="p-cle">Ta clé</label>
+            <input class="champ cle" type="text" id="p-cle" maxlength="60" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">
+          </div>
           <label class="etape" for="p-prenom">Ton prénom</label>
           <input class="champ" type="text" id="p-prenom" maxlength="40" autocomplete="given-name">
           <label class="etape" for="p-question">Ta question</label>
@@ -769,7 +775,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     try{ localStorage.setItem("ts_dernier_tirage", JSON.stringify({ tirage:s.id, nom:s.nom, question:q, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"),
       cartes: etat.prises.map(function(t){ return { id:t.c.id, envers:!!t.envers }; }), date:new Date().toISOString() })); }catch(e){}
     var o = (typeof offrePour==="function") ? offrePour(s.id) : null, dispo = o && o.lien && o.lien.indexOf("http")===0;
-    $("offre").hidden=!dispo; $("sans-offre").hidden=dispo; $("vers-demande").hidden=false; $("vers-cle").hidden=false;
+    $("offre").hidden=!dispo; $("sans-offre").hidden=dispo; $("vers-demande").hidden=false; $("vers-cle").hidden=false; $("offre-lien").hidden=false;
     $("payee").hidden=true; $("p-attente").hidden=true; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
     if(dispo){
       var n=etat.prises.length;
@@ -877,15 +883,35 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   }
   $("vers-demande").addEventListener("click",ouvrirDemande); $("vers-demande-2").addEventListener("click",ouvrirDemande);
   // Lecture payante directement sous le tirage : la clé, puis la lecture des cartes affichées
-  $("vers-cle").addEventListener("click",function(){
-    var f=$("payee"); f.hidden=false; this.hidden=true;
+  var retourPaiement=false;
+  function ouvrirPayee(apresPaiement){
+    var f=$("payee"); f.hidden=false; $("vers-cle").hidden=true;
+    if(apresPaiement){ $("offre-lien").hidden=true; $("vers-demande").hidden=true; $("offre-titre").textContent="Ta lecture arrive 🌸"; $("offre-texte").textContent="Tes cartes sont au-dessus, ta question est notée."; }
+    $("p-intro").textContent = apresPaiement ? "Merci 🌸 Entre l'e-mail que tu viens d'utiliser pour payer : je retrouve ton achat et j'écris ta lecture." : "Entre l'e-mail que tu as utilisé pour payer, et je lis les cartes ci-dessus.";
     if(!$("p-question").value) $("p-question").value=$("question").value.trim();
-    try{ var k=new URLSearchParams(location.search).get("cle"); if(k&&!$("p-cle").value) $("p-cle").value=k; }catch(e){}
-    suivre("cle-ouverte",{tirage:etat.tirage.id}); $("p-cle").focus();
+    try{ var k=new URLSearchParams(location.search).get("cle"); if(k&&!$("p-cle").value){ $("p-cle").value=k; $("p-cle-bloc").hidden=false; } }catch(e){}
+    suivre("cle-ouverte",{tirage:etat.tirage.id, retour:!!apresPaiement});
+    ($("p-cle-bloc").hidden ? $("p-email") : $("p-cle")).focus();
     f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
-  });
+  }
+  $("vers-cle").addEventListener("click",function(){ ouvrirPayee(false); });
+  $("vers-p-cle").addEventListener("click",function(){ $("p-cle-bloc").hidden=false; this.hidden=true; $("p-cle").focus(); });
+  // Retour de Payhip (?paye=1) : on remet le tirage gardé en mémoire et on ouvre directement le formulaire
+  function restaurerTirage(){
+    try{
+      var m=JSON.parse(localStorage.getItem("ts_dernier_tirage")||"null"); if(!m||!m.cartes) return false;
+      var s=T.spreads.filter(function(x){ return x.id===m.tirage; })[0]; if(!s||s.pos.length!==m.cartes.length) return false;
+      var prises=m.cartes.map(function(c){ var carte=T.cards.filter(function(x){ return x.id===c.id; })[0]; return carte? {c:carte, envers:!!c.envers} : null; });
+      if(prises.some(function(x){ return !x; })) return false;
+      etat.tirage=s; etat.prises=prises; etat.melange=true; $("question").value=m.question||"";
+      if(m.genre==="femme") $("genre-f").checked=true; else if(m.genre==="homme") $("genre-m").checked=true; else $("genre-n").checked=true;
+      interpreter(); return true;
+    }catch(e){ return false; }
+  }
   function erreurCle(code){
-    return code==="utilisee" ? "Cette clé a déjà servi pour une lecture. Chaque clé donne droit à une lecture."
+    return code==="aucun_achat" ? "Je ne trouve pas d'achat avec cet e-mail. Vérifie que c'est bien celui du paiement (regarde l'e-mail de confirmation Payhip). Si tu viens juste de payer, attends quelques secondes et réessaie."
+         : code==="email" ? "Cette adresse e-mail ne semble pas complète."
+         : code==="utilisee" ? "Cette clé a déjà servi pour une lecture. Chaque clé donne droit à une lecture."
          : code==="desactivee" ? "Cette clé n'est plus active. Si tu penses que c'est une erreur, écris-moi avec ton e-mail d'achat."
          : code==="palier" ? "Cette clé correspond à un autre tirage (pas le même nombre de cartes). Vérifie que tu as pris la bonne lecture."
          : code==="config" ? "La lecture n'est pas disponible pour l'instant. Réessaie un peu plus tard."
@@ -903,17 +929,29 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     function dire(m,err){ msg.textContent=m; msg.hidden=!m; msg.classList.toggle("erreur",!!err); }
     f.addEventListener("submit",function(e){
       e.preventDefault();
-      var s=etat.tirage, cle=$("p-cle").value.trim().toUpperCase(), prenom=$("p-prenom").value.trim(), question=$("p-question").value.trim();
-      if(cle.length<8){ dire("Il me faut ta clé, reçue avec ton achat.",true); $("p-cle").focus(); return; }
+      var s=etat.tirage, cle=$("p-cle").value.trim().toUpperCase(), email=$("p-email").value.trim().toLowerCase(), prenom=$("p-prenom").value.trim(), question=$("p-question").value.trim();
+      if(!$("p-cle-bloc").hidden && cle.length>=8) email="";
+      if(!email && cle.length<8){ dire("Il me faut l'e-mail utilisé pour payer (ou ta clé).",true); $("p-email").focus(); return; }
+      if(email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){ dire("Cette adresse e-mail ne semble pas complète.",true); $("p-email").focus(); return; }
       if(!prenom){ dire("Dis-moi ton prénom.",true); $("p-prenom").focus(); return; }
       if(question.length<8){ dire("Écris ta question, même en une phrase.",true); $("p-question").focus(); return; }
       if(!$("p-age").checked){ dire("Cette lecture est réservée aux personnes majeures.",true); return; }
       var n=etat.prises.length, o=offrePour(s.id);
-      var corps={ cle:cle, prenom:prenom, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"), question:question, contexte:$("p-contexte").value.trim(), tirage:s.nom+", "+n+" carte"+(n>1?"s":""),
+      var corps={ cle:email?"":cle, email:email, prenom:prenom, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"), question:question, contexte:$("p-contexte").value.trim(), tirage:s.nom+", "+n+" carte"+(n>1?"s":""),
         cartes: etat.prises.map(function(t,i){ return { position:s.pos[i].t, nom:t.c.nom, envers:!!t.envers, mots:t.c.mots||"", sens:(t.envers? t.c.envers : t.c.endroit)||"" }; }) };
-      bouton.disabled=true; dire("Je vérifie ta clé…"); tentative++;
-      fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:cle}) })
-      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok) throw new Error(j.erreur||"inconnue"); if(o && j.palier && j.palier!==o.palier) throw new Error("palier"); }); })
+      bouton.disabled=true; dire(email?"Je vérifie ton paiement…":"Je vérifie ta clé…"); tentative++;
+      // Après un paiement, le signal de Payhip peut mettre quelques secondes à arriver : on réessaie jusqu'à 45 s
+      function verifier(essai){
+        return fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:corps.cle, email:email, cartes:corps.cartes}) })
+        .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
+          if(!r.ok){
+            if(j.erreur==="aucun_achat" && retourPaiement && essai<9){ dire("Je vérifie ton paiement… ("+(essai+1)+")"); return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return verifier(essai+1); }); }
+            throw new Error(j.erreur||"inconnue");
+          }
+          if(o && j.palier && j.palier!==o.palier) throw new Error("palier");
+        }); });
+      }
+      verifier(0)
       .then(function(){
         dire(""); f.hidden=true; $("p-attente").hidden=false; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
         $("p-attente").scrollIntoView({behavior:"smooth",block:"center"});
@@ -970,6 +1008,11 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   // Un lien « index.html#tirage-ouinon » ouvre directement ce tirage ; « #jeu » ouvre la page du jeu
   (function(){
     var h=(location.hash||"").replace("#","");
+    var qs=null; try{ qs=new URLSearchParams(location.search); }catch(e){}
+    if(qs && (qs.get("paye")||qs.get("cle"))){
+      retourPaiement=!!qs.get("paye");
+      if(restaurerTirage()){ setTimeout(function(){ ouvrirPayee(retourPaiement); },300); return; }
+    }
     if(h==="jeu"){ montrer("boutique"); prechargerGrandes(); return; }
     if(h.indexOf("tirage-")!==0) return;
     var s=T.spreads.filter(function(x){ return x.id===h.slice(7); })[0]; if(!s) return;

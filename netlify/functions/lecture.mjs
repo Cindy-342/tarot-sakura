@@ -6,6 +6,8 @@
 //   ANTHROPIC_MODEL   : facultatif, nom du modèle (sinon liste d'essai ci-dessous)
 //   CLES_TEST         : facultatif, clés de test « palier:clé » séparées par des virgules, ex. 5:SAKURA-TEST-5,3:SAKURA-TEST-3
 
+import { getStore } from "@netlify/blobs";
+
 const MODELES = ["claude-sonnet-5-5", "claude-sonnet-4-5", "claude-sonnet-4-20250514"];
 const PALIERS = { 1: [1], 3: [3], 5: [5], 9: [7, 10] }; // palier → nombres de cartes acceptés
 
@@ -68,6 +70,22 @@ async function verifierCle(cle) {
   return { ok: true, palier: palier, secret: secret, test: false };
 }
 
+// Achat noté par le webhook Payhip : on cherche un achat non utilisé pour cet e-mail (le plus récent d'abord)
+async function trouverAchat(email, nCartes) {
+  const store = getStore("achats");
+  const liste = await store.list({ prefix: email + "/" });
+  const achats = [];
+  for (const b of liste.blobs || []) { const a = await store.get(b.key, { type: "json" }); if (a && !a.utilise) achats.push({ key: b.key, ...a }); }
+  achats.sort((x, y) => (y.date || 0) - (x.date || 0));
+  if (!achats.length) return { ok: false, raison: "aucun_achat" };
+  const bon = nCartes ? achats.find(a => (PALIERS[a.palier] || []).includes(nCartes)) : achats[0];
+  if (!bon) return { ok: false, raison: "palier", paliers: achats.map(a => a.palier) };
+  return { ok: true, palier: bon.palier, key: bon.key, achat: bon, test: false };
+}
+async function marquerAchat(key) {
+  try { const store = getStore("achats"); const a = await store.get(key, { type: "json" }); if (a) { a.utilise = true; a.date_lecture = Math.floor(Date.now() / 1000); await store.setJSON(key, a); } } catch (e) {}
+}
+
 async function marquerUtilisee(cle, secret) {
   try {
     await fetch("https://payhip.com/api/v2/license/usage", {
@@ -109,10 +127,17 @@ export default async function (req) {
   if (req.method !== "POST") return reponse(405, { erreur: "methode" });
   let d; try { d = await req.json(); } catch (e) { return reponse(400, { erreur: "corps" }); }
   const cle = String(d.cle || "").trim().toUpperCase();
-  if (!cle || cle.length > 60) return reponse(400, { erreur: "cle" });
-
-  const v = await verifierCle(cle);
-  if (!v.ok) return reponse(403, { erreur: v.raison });
+  const email = String(d.email || "").trim().toLowerCase();
+  const nCartes = Array.isArray(d.cartes) ? d.cartes.length : 0;
+  let v;
+  if (email) {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return reponse(400, { erreur: "email" });
+    v = await trouverAchat(email, nCartes);
+  } else {
+    if (!cle || cle.length > 60) return reponse(400, { erreur: "cle" });
+    v = await verifierCle(cle);
+  }
+  if (!v.ok) return reponse(403, { erreur: v.raison, paliers: v.paliers });
   if (d.action === "verifier") return reponse(200, { ok: true, palier: v.palier });
 
   if (!process.env.ANTHROPIC_API_KEY) return reponse(500, { erreur: "config" });
@@ -132,7 +157,7 @@ export default async function (req) {
     async pull(ctrl) {
       const { value, done } = await lecteur.read();
       if (done) {
-        if (total > 120 && !v.test) await marquerUtilisee(cle, v.secret);
+        if (total > 120 && !v.test) { if (v.key) await marquerAchat(v.key); else await marquerUtilisee(cle, v.secret); }
         ctrl.close(); return;
       }
       reste += dec.decode(value, { stream: true });
