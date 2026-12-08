@@ -146,7 +146,8 @@ export default async function (req) {
   d.tirage = String(d.tirage || "").slice(0, 60); d.prenom = String(d.prenom).slice(0, 40); d.question = String(d.question).slice(0, 600); d.contexte = String(d.contexte || "").slice(0, 1200);
 
   let amont;
-  try { amont = await ouvrirFlux(construireDemande(d)); }
+  console.log("lecture demandée:", d.tirage, "cartes:", nCartes, "palier:", v.palier);
+  try { amont = await ouvrirFlux(construireDemande(d)); console.log("flux ouvert, statut", amont.status, "type", amont.headers.get("content-type")); }
   catch (e) { return reponse(502, { erreur: "ecriture", detail: String(e.message || e).slice(0, 200) }); }
 
   // On renvoie le texte au fur et à mesure (flux SSE d'Anthropic → texte brut), puis on décompte la clé
@@ -157,6 +158,7 @@ export default async function (req) {
     async pull(ctrl) {
       const { value, done } = await lecteur.read();
       if (done) {
+        console.log("lecture terminée, caractères:", total, "palier:", v.palier);
         if (total > 120 && !v.test) { if (v.key) await marquerAchat(v.key); else await marquerUtilisee(cle, v.secret); }
         ctrl.close(); return;
       }
@@ -167,6 +169,10 @@ export default async function (req) {
         try {
           const ev = JSON.parse(l.slice(5).trim());
           if (ev.type === "content_block_delta" && ev.delta && ev.delta.text) { total += ev.delta.text.length; ctrl.enqueue(enc.encode(ev.delta.text)); }
+          else if (ev.type === "error" || (ev.type === "message_delta" && ev.delta && ev.delta.stop_reason && ev.delta.stop_reason !== "end_turn")) {
+            const msg = ev.type === "error" ? ((ev.error && ev.error.message) || "erreur") : ("arrêt: " + ev.delta.stop_reason);
+            console.error("flux anthropic:", msg); ctrl.enqueue(enc.encode("\n\n[[ERREUR " + msg + "]]"));
+          }
         } catch (e) { /* ligne incomplète ou événement sans texte */ }
       }
     },

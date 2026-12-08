@@ -967,6 +967,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         })
         .then(function(){
           clearInterval(minuteur); $("p-attente").hidden=true;
+          var mErr=texte.match(/\[\[ERREUR ([^\]]*)\]\]/); if(mErr){ texte=texte.replace(mErr[0],""); if(texte.trim().length<120){ var er=new Error("flux"); er.detail=mErr[1]; throw er; } }
           if(texte.trim().length<120) throw new Error("vide");
           rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; suivre("lecture-livree",{tirage:s.id, ou:"accueil"});
           try{ fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:new URLSearchParams({"form-name":"lecture-payee", reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte}).toString() }); }catch(e){}
