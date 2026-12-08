@@ -17,11 +17,11 @@ function offrePour(idTirage){
   return null;
 }
 
-// Écrit une lecture en plusieurs appels courts (ouverture, chaque carte, l'ensemble, la phrase finale).
+// Écrit une lecture en plusieurs appels courts (chaque carte, l'ensemble, la phrase finale).
 // corps : { cle|email, prenom, genre, question, contexte, tirage, cartes[] } ; surTexte(texteComplet, enCours) ; retourne une promesse du texte final.
 function lireParEtapes(corps, surTexte, surEtat){
   var n=corps.cartes.length, texte="", jeton="";
-  var etapes=[{etape:"ouverture"}];
+  var etapes=[];
   for(var i=0;i<n;i++) etapes.push({etape:"carte", index:i});
   if(n>1) etapes.push({etape:"ensemble"});
   etapes.push({etape:"finale"});

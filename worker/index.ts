@@ -134,7 +134,7 @@ async function apiLecture(req: Request) {
 
   if (d.action === "etape") {
     try {
-      const texte = await ecrireEtape(d, "ouverture", 0, "");
+      const texte = await ecrireEtape(d, "carte", 0, "");
       const jeton = (await sha256(Math.random() + ":" + Date.now() + ":" + (email || cle))).slice(0, 32);
       await kv.put("lectures:" + jeton, JSON.stringify({ empreinte: await empreinte(d), prenom: d.prenom, question: d.question, tirage: d.tirage, email: email || null, cle: cle || null, date: Date.now(), expire: Date.now() + 2 * 3600 * 1000, fini: false }), { expirationTtl: 7 * 86400 });
       if (!v.test) { if (v.key) await marquerAchat(v.key); else await marquerUtilisee(cle, v.secret); }

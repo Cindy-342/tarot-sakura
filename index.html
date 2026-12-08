@@ -236,12 +236,21 @@ dialog#zoom[open]{display:flex;flex-direction:column;align-items:center;gap:10px
 .lecture h3{font:400 22px/1.25 var(--titre);color:var(--or);margin:8px 0 0}
 .lecture p{max-width:66ch;white-space:pre-wrap}
 .lecture .finale{color:var(--sakura);font-style:italic}
+.lecture .bloc-carte{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:start}
+.lecture .bloc-carte img{width:120px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.5);position:sticky;top:12px}
+.lecture .bloc-carte img.envers{transform:rotate(180deg)}
+.lecture .bloc-texte{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lecture .bloc-texte h3{margin-top:0}
+.lecture .bloc-ensemble{display:flex;flex-direction:column;gap:12px;border-top:1px solid rgba(246,169,198,.3);padding-top:14px}
+.lecture .bloc-ensemble h3{margin-top:0}
+.lecture p.seule{margin-top:6px}
+@media(max-width:560px){ .lecture .bloc-carte{grid-template-columns:1fr} .lecture .bloc-carte img{width:min(52%,180px);justify-self:center;position:static} }
 .lecture .curseur::after{content:"▍";color:var(--or);animation:cl 1s steps(2) infinite}
 @keyframes cl{to{opacity:0}}
 .attente{display:flex;gap:12px;align-items:center;color:var(--brume);margin-top:10px}
 .attente i{width:14px;height:14px;border-radius:50%;border:2px solid var(--or);border-top-color:transparent;animation:tourne .9s linear infinite;flex:none}
 @keyframes tourne{to{transform:rotate(360deg)}}
-@media print{ body{background:#fff;color:#222} header,.actions,footer,.offre,.demande,.lames,.lecture-aide,.synthese,.suite>p,.suite>h2,.suite>.etape,.attente,#p-note{display:none!important} .suite{border:0;background:none;padding:0} .lecture{border:0;background:none;padding:0} .lecture h3{color:#7a4b8f} .tapis{background:none;border:0} }
+@media print{ body{background:#fff;color:#222} header,.actions,footer,.offre,.demande,.lames,.lecture-aide,.synthese,.suite>p,.suite>h2,.suite>.etape,.attente,#p-note{display:none!important} .suite{border:0;background:none;padding:0} .lecture{border:0;background:none;padding:0} .lecture h3{color:#7a4b8f} .lecture .bloc-carte{break-inside:avoid} .lecture .bloc-carte img{box-shadow:none;position:static} .tapis{background:none;border:0} }
 .offre{border:1.5px solid var(--or);border-radius:14px;padding:14px;background:rgba(232,189,99,.08);display:flex;flex-direction:column;gap:8px}
 .offre b{color:var(--or)}
 .offre .actions{flex-direction:column;align-items:flex-start;gap:6px}
@@ -918,9 +927,15 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
          : "Je ne reconnais pas cette clé. Vérifie-la dans ton e-mail d'achat (elle ressemble à XXXXX-XXXXX-XXXXX-XXXXX).";
   }
   function rendreLecture(texte, enCours){
-    var z=$("p-texte"); z.textContent=""; z.hidden=false; var dernierP=null;
+    var z=$("p-texte"); z.textContent=""; z.hidden=false; var dernierP=null, bloc=null, iCarte=0;
     texte.split(/\n+/).forEach(function(l){ l=l.trim(); if(!l) return;
-      if(/^##\s*/.test(l)) z.appendChild(el("h3",null,l.replace(/^##\s*/,""))); else { dernierP=el("p",null,l); z.appendChild(dernierP); } });
+      if(/^##\s*/.test(l)){
+        var titre=l.replace(/^##\s*/,""), t=(/^L'ensemble/i.test(titre))? null : etat.prises[iCarte++];
+        bloc=el("section", t?"bloc-carte":"bloc-ensemble"); z.appendChild(bloc);
+        if(t){ var im=new Image(); im.src="cartes/"+t.c.id+".webp"; im.alt=t.c.nom; if(t.envers) im.className="envers"; bloc.appendChild(im); }
+        var corps=el("div","bloc-texte"); bloc.appendChild(corps); corps.appendChild(el("h3",null,titre)); bloc=corps;
+      } else { dernierP=el("p",null,l); (bloc||z).appendChild(dernierP); if(!bloc) dernierP.classList.add("seule"); }
+    });
     if(!enCours && dernierP) dernierP.classList.add("finale");
     if(enCours) (dernierP||z).classList.add("curseur");
   }
@@ -956,7 +971,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         dire(""); f.hidden=true; $("p-attente").hidden=false; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
         $("p-attente").scrollIntoView({behavior:"smooth",block:"center"});
         var texte="";
-        var noms={ouverture:"J'ouvre ta lecture…", carte:"Je lis la carte ", ensemble:"Je relie tes cartes…", finale:"Un dernier mot…"};
+        var noms={carte:"Je lis la carte ", ensemble:"Je relie tes cartes…", finale:"Un dernier mot…"};
         return lireParEtapes(corps,
           function(tx, enCours){ texte=tx; rendreLecture(texte, enCours); },
           function(e,i,total){ $("p-attente").hidden=false; $("p-attente").lastChild.textContent=(e.etape==="carte"? noms.carte+(e.index+1)+" sur "+n+"…" : noms[e.etape])+" ("+(i+1)+"/"+total+")"; })
