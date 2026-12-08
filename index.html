@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarot Sakura – Tirage de tarot gratuit en ligne</title>
+<meta name="description" content="Tirage de tarot gratuit en ligne : carte du jour, oui ou non, amour, retour de l'être aimé. Mélange le jeu, choisis tes cartes et lis leur interprétation.">
+<meta name="theme-color" content="#150c2b">
+<meta property="og:title" content="Tarot Sakura – Tirage de tarot gratuit">
+<meta property="og:description" content="Mélange le jeu, choisis tes cartes à la main et découvre ce qu'elles ont à te dire.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tarot-sakura.com/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://tarot-sakura.com/">
+<meta property="og:site_name" content="Tarot Sakura">
+<link rel="canonical" href="https://tarot-sakura.com/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Tarot Sakura", "url": "https://tarot-sakura.com/", "inLanguage": "fr", "description": "Tirage de tarot gratuit en ligne avec interprétation détaillée de chaque carte."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Tarot Sakura", "url": "https://tarot-sakura.com/", "logo": "https://tarot-sakura.com/icone-512.png", "sameAs": ["https://www.tiktok.com/@tarot__sakura", "https://www.instagram.com/tarot__sakura/"]}</script>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* Un seul univers visuel, celui du jeu : nuit violette, filets dorés, rose sakura.
+   Mise en page : une colonne centrée, trois écrans (choisir, tirer, lire). */
+:root{
+  color-scheme: dark;
+  --nuit:#150c2b;
+  --prune:#2a1650;
+  --voile:rgba(255,255,255,.06);
+  --or:#e8bd63;
+  --or-doux:rgba(232,189,99,.35);
+  --sakura:#f6a9c6;
+  --lagon:#63d6c8;
+  --ivoire:#f6efe6;
+  --brume:#bfb2d9;
+  --titre:"Yeseva One", Georgia, "Times New Roman", serif;
+  --texte:"Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cw:clamp(84px, 24vw, 132px);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(1200px 500px at 50% -10%, #5a2a86 0%, transparent 70%),
+    radial-gradient(900px 500px at 100% 100%, rgba(214,82,140,.28) 0%, transparent 70%),
+    var(--nuit);
+  background-attachment:fixed;
+  color:var(--ivoire);
+  font:400 17px/1.55 var(--texte);
+  min-height:100vh;
+}
+.page{max-width:920px;margin:0 auto;padding:22px 18px 56px;display:flex;flex-direction:column;gap:26px}
+header.marque{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.marque a{font:400 26px/1 var(--titre);color:var(--or);text-decoration:none;letter-spacing:.5px}
+.marque span{color:var(--brume);font-size:14px}
+h1,h2,h3,.h1{font-family:var(--titre);font-weight:400;margin:0;text-wrap:balance}
+h1,.h1{font-size:clamp(30px,6vw,46px);line-height:1.1}
+h2{font-size:22px;color:var(--or)}
+p{margin:0}
+[hidden]{display:none !important}
+section.ecran{display:flex;flex-direction:column;gap:22px}
+
+/* Accueil */
+.intro{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center}
+.intro p{color:var(--brume);max-width:52ch;margin-top:10px}
+.sur-titre{display:block;font:800 13px/1.3 var(--texte);letter-spacing:.14em;text-transform:uppercase;color:var(--sakura);margin-bottom:10px}
+.apropos p{color:var(--brume);max-width:68ch}
+.apropos p + p{margin-top:10px}
+.liens{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px}
+.liens a{color:var(--or);text-underline-offset:4px}
+.eventail{display:flex;padding:8px 14px}
+.eventail img{height:auto}
+.eventail img{width:86px;border-radius:9px;box-shadow:0 10px 24px rgba(0,0,0,.45);margin-left:-34px}
+.eventail img:first-child{margin-left:0;transform:rotate(-9deg) translateY(6px)}
+.eventail img:nth-child(3){transform:rotate(9deg) translateY(6px)}
+.eventail img:nth-child(2){transform:translateY(-6px);z-index:1}
+.bloc{display:flex;flex-direction:column;gap:12px}
+.etape{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--sakura);font-weight:800}
+.tirages{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.tirage{
+  text-align:left;background:var(--voile);border:1.5px solid rgba(255,255,255,.12);border-radius:14px;
+  padding:14px;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:8px;
+}
+.tirage:hover{border-color:var(--or-doux)}
+.tirage[aria-pressed="true"]{border-color:var(--or);background:rgba(232,189,99,.10)}
+.tirage b{font:400 18px/1.2 var(--titre)}
+.tirage small{color:var(--brume);font-size:14px;line-height:1.4}
+.schema{display:grid;gap:3px;height:54px;align-content:center;justify-content:start}
+.schema i{width:13px;height:22px;border-radius:3px;border:1.5px solid var(--or);background:rgba(232,189,99,.18)}
+.schema.ligne{grid-auto-flow:column}
+.schema.croix,.schema.retour{grid-template:repeat(3,16px)/repeat(3,11px)}
+.schema.croix i,.schema.retour i{width:11px;height:16px}
+.schema.celtique{grid-template:repeat(4,12px)/repeat(4,8px);gap:2px}
+.schema.celtique i{width:8px;height:12px;border-radius:2px}
+.choix{display:flex;gap:8px;flex-wrap:wrap}
+.choix label{display:flex;align-items:center;gap:8px;background:var(--voile);border:1.5px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px}
+.choix input{accent-color:var(--or)}
+.choix label:has(input:checked){border-color:var(--or)}
+textarea{
+  display:block;width:100%;max-width:520px;min-height:50px;height:50px;resize:vertical;border-radius:12px;border:1.5px solid rgba(255,255,255,.16);
+  background:rgba(0,0,0,.25);color:var(--ivoire);font:inherit;padding:12px 14px;
+}
+textarea::placeholder{color:#9a8dba}
+.bouton{
+  align-self:flex-start;background:var(--or);color:#2a1650;border:0;border-radius:999px;padding:14px 26px;
+  font:800 17px/1 var(--texte);cursor:pointer;box-shadow:0 8px 22px rgba(232,189,99,.25);
+}
+.bouton:hover{filter:brightness(1.07)}
+.bouton:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.consigne{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.consigne p{color:var(--brume)}
+.compte{font-weight:800;color:var(--or);font-variant-numeric:tabular-nums}
+.tapis{
+  border:1.5px solid var(--or-doux);border-radius:18px;padding:18px 12px;
+  background:linear-gradient(180deg,rgba(42,22,80,.75),rgba(21,12,43,.75));
+  display:grid;gap:14px 12px;justify-content:center;
+}
+.tapis.ligne{grid-auto-flow:column;grid-auto-columns:var(--cw)}
+.tapis.croix{grid-template-columns:repeat(3,var(--cw));grid-template-areas:". c ." "a e b" ". d ."}
+.tapis.retour{grid-template-columns:repeat(3,var(--cw));grid-template-areas:"a b c" ". d ." "e f g"}
+.tapis.celtique{--cw:clamp(66px, 19.5vw, 116px);grid-template-columns:repeat(4,var(--cw));grid-template-areas:". e . j" "d a f i" ". b . h" ". c . g"}
+.tapis.celtique .nom{font-size:12px}
+.case{display:flex;flex-direction:column;gap:6px;align-items:center;width:var(--cw)}
+.case .nom{font-size:13px;color:var(--brume);text-align:center;line-height:1.25;min-height:2.5em}
+.case .nom b{color:var(--sakura);font-weight:800}
+.emplacement{
+  width:var(--cw);aspect-ratio:480/860;border-radius:10px;border:1.5px dashed var(--or-doux);
+  display:grid;place-items:center;color:var(--or);font:400 22px var(--titre);perspective:900px;position:relative;
+}
+.carte{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.carte.vue{transform:rotateY(180deg)}
+.carte img{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;backface-visibility:hidden;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.carte .face{transform:rotateY(180deg)}
+.carte.envers .face{transform:rotateY(180deg) rotate(180deg)}
+.paquet{display:flex;flex-wrap:wrap;box-sizing:border-box;margin:0 auto;padding:calc(18px - var(--mt,0px)) 0 8px}
+.paquet button{
+  flex:none;width:var(--pw,64px);aspect-ratio:480/860;margin-left:var(--ml,-34px);margin-top:var(--mt,0px);padding:0;border:0;border-radius:6px;cursor:pointer;
+  background:url(cartes/dos.webp) center/cover;box-shadow:-2px -1px 6px rgba(0,0,0,.5);
+  transform:translateY(var(--lift,0px));transition:transform .15s ease;-webkit-tap-highlight-color:transparent;
+}
+.paquet button:hover,.paquet button:focus-visible{--lift:-10px}
+.paquet button.prise{visibility:hidden}
+.paquet.fini button{cursor:default;opacity:.35}
+.paquet.attente button{filter:brightness(.72)}
+.actions.centre{justify-content:center}
+.vitrine{border:1.5px solid var(--or-doux);border-radius:18px;padding:18px;display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,rgba(232,189,99,.10),rgba(42,22,80,.5))}
+.vitrine p{color:var(--brume);max-width:48ch}
+.eventail.mini{flex:none;order:0;padding:0}
+.eventail.mini img{width:62px}
+.precommande{border:1.5px solid var(--or-doux);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;background:rgba(232,189,99,.07)}
+.precommande p{color:var(--brume);max-width:60ch}
+.precommande .bientot{color:var(--or)}
+#reserver{scroll-margin:16px}
+.precommande .bientot.erreur{color:#ffb4a8}
+.precommande .petit{font-size:14px}
+.ligne-mail{display:flex;gap:10px;flex-wrap:wrap}
+.mail{flex:1 1 220px;min-width:0;padding:12px 14px;border-radius:12px;border:1.5px solid var(--or-doux);background:rgba(10,5,24,.5);color:inherit;font:inherit}
+.mail:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.mail::placeholder{color:var(--brume);opacity:.7}
+.famille{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.vignettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.vignettes button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px;aspect-ratio:480/860;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.45);transition:transform .15s ease}
+.vignettes button:hover,.vignettes button:focus-visible{transform:translateY(-4px)}
+.vignettes img{width:100%;height:100%;object-fit:cover;display:block}
+dialog#zoom{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;overflow:visible;color:inherit}
+dialog#zoom::backdrop{background:rgba(10,5,24,.9)}
+dialog#zoom[open]{display:flex;flex-direction:column;align-items:center;gap:10px}
+#zoom-img{height:min(76vh,150vw);aspect-ratio:480/860;max-width:92vw;object-fit:contain;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.7)}
+.zoom-bas{display:flex;align-items:center;gap:14px;justify-content:center}
+.zoom-bas b{font:400 20px/1.2 var(--titre);color:var(--or);min-width:12ch;text-align:center}
+.fleche,.fermer{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--or-doux);background:rgba(42,22,80,.9);color:var(--or);font-size:26px;line-height:1;cursor:pointer}
+.fermer{align-self:flex-end}
+.lien{background:none;border:0;padding:6px 0;color:var(--or);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.entete{display:flex;flex-direction:column;gap:6px}
+.entete p,.aide{color:var(--brume);max-width:60ch}
+.tour{border:1.5px solid var(--or-doux);border-radius:14px;padding:12px 14px;text-align:center;display:flex;flex-direction:column;gap:2px;background:rgba(232,189,99,.07)}
+.tour[hidden]{display:none}
+.tour span{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brume)}
+.tour b{font:400 24px/1.2 var(--titre);color:var(--or)}
+.tour p{color:var(--brume);max-width:52ch;margin:0 auto;min-height:3em;display:flex;align-items:center;justify-content:center}
+#tapis-lecture{--cw:clamp(58px, 17vw, 92px);padding:14px 8px}
+#tapis-lecture .case{cursor:pointer}
+#tapis-lecture .carte{transition:none}
+.lame{scroll-margin-top:12px}
+.case.active .emplacement{border-color:var(--or);border-style:solid;box-shadow:0 0 0 3px rgba(232,189,99,.25)}
+@keyframes appel{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bouton.appel{animation:appel .3s 2}
+.glisse{color:var(--brume);font-size:14px;text-align:center;margin-top:-10px}
+
+/* Lecture */
+.question{border-left:3px solid var(--sakura);padding:4px 0 4px 14px;color:var(--ivoire);font-style:italic}
+.lecture{display:flex;flex-direction:column;gap:14px}
+.lame{display:grid;grid-template-columns:104px 1fr;gap:16px;background:var(--voile);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px}
+.lame img{width:104px;border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.lame img.envers{transform:rotate(180deg)}
+.lame .place{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--sakura);font-weight:800}
+.lame .role{color:var(--brume);font-size:15px}
+.lame h3{font-size:23px;margin:6px 0 2px}
+.sens{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;border:1.5px solid var(--lagon);color:var(--lagon)}
+.sens.envers{border-color:var(--sakura);color:var(--sakura)}
+.mots{color:var(--or);font-size:15px;margin:8px 0 6px}
+.lame p.texte{max-width:62ch}
+.lame p.texte + p.texte{margin-top:10px}
+.volet{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.volet h4{margin:0 0 3px;font:800 13px/1.3 var(--texte);letter-spacing:.1em;text-transform:uppercase;color:var(--lagon)}
+.volet p.court{margin-top:8px}
+.volet p.court b{color:var(--or);font-weight:700}
+.mentions{font-size:14px;text-align:left}
+.mentions summary{cursor:pointer;color:var(--or);text-decoration:underline;text-underline-offset:4px}
+.mentions p{margin-top:8px}
+.interroge{margin-top:14px;font:400 19px/1.35 var(--titre);color:var(--ivoire);max-width:44ch}
+.interroge span{display:block;font:800 13px/1.3 var(--texte);letter-spacing:.1em;text-transform:uppercase;color:var(--sakura);margin-bottom:4px}
+.suite{border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(135deg,rgba(246,169,198,.16),rgba(99,214,200,.10));border:1.5px solid rgba(246,169,198,.4)}
+.suite p{max-width:65ch}
+.demande{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.demande .champ{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid var(--or-doux);background:rgba(10,5,24,.5);color:inherit;font:inherit}
+.demande textarea.champ{min-height:80px;resize:vertical}
+.demande select.champ{flex:0 0 150px;width:auto}
+.ligne-contact{display:flex;gap:8px;flex-wrap:wrap}
+.ligne-contact input{flex:1 1 160px}
+.demande .case{display:flex;flex-direction:row;flex-wrap:nowrap;gap:10px;align-items:center;color:var(--brume);font-size:15px;cursor:pointer}
+.demande .case span{white-space:nowrap;flex:1 1 auto}
+.demande .case input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--or)}
+.demande .petit{font-size:14px;color:var(--brume)}
+.demande .bientot{color:var(--or)}
+.demande .bientot.erreur{color:#ffb4a8}
+.merci{display:flex;flex-direction:column;gap:8px}
+.offre{border:1.5px solid var(--or);border-radius:14px;padding:14px;background:rgba(232,189,99,.08);display:flex;flex-direction:column;gap:8px}
+.offre b{color:var(--or)}
+.offre .actions{flex-direction:column;align-items:flex-start;gap:6px}
+a.bouton{text-decoration:none;display:inline-block}
+.merci a{color:var(--or);text-underline-offset:4px}
+.verdict{border:1.5px solid var(--or);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;background:rgba(232,189,99,.08)}
+.verdict[hidden]{display:none}
+.verdict b{font:400 clamp(40px,12vw,64px)/1.05 var(--titre);color:var(--or)}
+.verdict p{max-width:52ch}
+.sens.rep{border-color:var(--or);color:var(--or);margin-left:6px}
+.synthese{border:1.5px solid var(--or-doux);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.synthese p{max-width:65ch}
+.rituel{font:400 20px/1.3 var(--titre);color:var(--or)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:16px;display:flex;flex-direction:column;gap:6px}
+@media (max-width:560px){
+  .intro{grid-template-columns:1fr}
+  .eventail{order:-1;justify-content:center;padding:6px 0 0}
+  .intro h1{text-align:center}
+  .eventail img{width:74px;margin-left:-26px;border-radius:7px}
+  .page{padding:18px 12px 48px}
+  .lame{grid-template-columns:1fr;gap:12px;padding:14px 12px}
+  .lame img{width:min(64%,240px);justify-self:center;border-radius:12px}
+  .lame p.texte,.interroge{max-width:none}
+  .tapis{gap:10px 8px;padding:14px 6px}
+  .tour{display:block;padding:8px 12px;border-radius:12px;scroll-margin-top:8px}
+  .tour span{font-size:11px;margin-right:8px}
+  .tour b{font-size:19px}
+  .tour p{display:block;min-height:2.8em;font-size:14px;line-height:1.4;margin-top:2px}
+  .paquet{scroll-margin-top:8px}
+  .vitrine{flex-direction:column;text-align:center}
+  .vitrine .actions{justify-content:center}
+  .vitrine .bouton{align-self:center}
+  .vignettes{grid-template-columns:repeat(4,1fr);gap:7px}
+  :root{--cw:clamp(78px, 27vw, 110px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .carte,.paquet button{transition:none}
+}
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="e7a27c4d-14c2-42f3-b5c7-86c16753e57a"></script>
+</head>
+<body>
+<div class="page">
+  <header class="marque">
+    <a href="#" id="logo">Tarot Sakura</a>
+    <span>Tirage gratuit, guidance et divertissement</span>
+  </header>
+
+  <!-- 1. Choisir -->
+  <section class="ecran" id="accueil">
+    <div class="intro">
+      <div>
+        <h1><span class="sur-titre">Tirage de tarot gratuit en ligne</span>Ce que les cartes savent déjà</h1>
+        <p>Choisis ton tirage pour commencer. Tu mélangeras le jeu, puis tu piocheras tes cartes à la main.</p>
+      </div>
+      <div class="eventail" aria-hidden="true">
+        <img src="cartes/mini/18-la-lune.webp" width="220" height="394" alt="">
+        <img src="cartes/mini/17-l-etoile.webp" width="220" height="394" alt="">
+        <img src="cartes/mini/19-le-soleil.webp" width="220" height="394" alt="">
+      </div>
+    </div>
+
+    <div class="bloc">
+      <span class="etape">Choisis ton tirage</span>
+      <div class="tirages" id="tirages"></div>
+    </div>
+
+    <div class="vitrine">
+      <div class="eventail mini" aria-hidden="true">
+        <img src="cartes/mini/03-l-imperatrice.webp" width="220" height="394" alt="" loading="lazy">
+        <img src="cartes/mini/dos.webp" width="220" height="394" alt="" loading="lazy">
+        <img src="cartes/mini/coupes-01-as.webp" width="220" height="394" alt="" loading="lazy">
+      </div>
+      <div class="bloc">
+        <h2>Le jeu Tarot Sakura</h2>
+        <p>Les 78 cartes de ce site, en vrai, entre tes mains. Découvre toutes les lames et réserve ton jeu.</p>
+        <div class="actions"><button class="bouton" id="vers-boutique" type="button">Découvrir et réserver le jeu</button></div>
+      </div>
+    </div>
+
+
+    <div class="bloc apropos">
+      <h2>Un tirage de cartes gratuit, sans inscription</h2>
+      <p>Tarot Sakura te propose un tirage de tarot gratuit et immédiat, sans compte et sans e-mail. Tu choisis ton tirage, tu mélanges le jeu de 78 cartes, tu pioches tes cartes à la main, et chacune se retourne à l'endroit ou à l'envers, tirée au hasard.</p>
+      <p>Chaque carte est ensuite expliquée en détail : son sens profond, ce qu'elle dit pour toi dans le sens où elle est sortie, et la question qu'elle te pose. Carte du jour, tirage oui ou non, tirage de l'amour, retour de l'être aimé, tirage en croix ou croix celtique : à toi de choisir.</p>
+      <span class="etape">En savoir plus sur chaque tirage</span>
+      <nav class="liens" aria-label="Les tirages">
+        <a href="tirages/carte-du-jour.html">La carte du jour</a>
+        <a href="tirages/passe-present-futur.html">Passé, présent, futur</a>
+        <a href="tirages/oui-ou-non.html">Tirage oui ou non</a>
+        <a href="tirages/tirage-amour.html">Tirage de l'amour</a>
+        <a href="tirages/retour-de-l-etre-aime.html">Retour de l'être aimé</a>
+        <a href="tirages/tirage-en-croix.html">Tirage en croix</a>
+        <a href="tirages/croix-celtique.html">Croix celtique</a>
+      </nav>
+      <span class="etape">Comprendre les cartes</span>
+      <nav class="liens" aria-label="Les cartes">
+        <a href="signification/toutes-les-cartes.html">Signification des 78 cartes du tarot</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 2. Tirer -->
+  <section class="ecran" id="table" hidden>
+    <div class="actions"><button class="lien" id="retour" type="button">← Changer de tirage</button></div>
+    <div class="entete">
+      <div class="h1" role="heading" aria-level="2" id="titre-table"></div>
+      <p id="desc-table"></p>
+    </div>
+
+    <div class="bloc">
+      <span class="etape">1. Ton jeu</span>
+      <div class="choix">
+        <label><input type="radio" name="jeu" id="jeu-78" value="78" checked> Jeu complet, 78 cartes</label>
+        <label><input type="radio" name="jeu" id="jeu-22" value="22"> Arcanes majeurs, 22 cartes</label>
+      </div>
+    </div>
+
+    <div class="bloc">
+      <label class="etape" for="question">2. Ta question (facultatif)</label>
+      <textarea id="question" maxlength="240"></textarea>
+    </div>
+
+    <div class="bloc">
+      <span class="etape">3. Tu es (facultatif)</span>
+      <div class="choix">
+        <label><input type="radio" name="genre" id="genre-f" value="f"> Une femme</label>
+        <label><input type="radio" name="genre" id="genre-m" value="m"> Un homme</label>
+        <label><input type="radio" name="genre" id="genre-n" value="n" checked> Je préfère ne pas le dire</label>
+      </div>
+    </div>
+
+    <span class="etape">4. Mélange et tire tes cartes</span>
+    <p class="aide"><span id="aide" aria-live="polite"></span> <span class="compte" id="compte"></span></p>
+    <div class="actions centre">
+      <button class="bouton" id="melanger" type="button">Mélanger les cartes</button>
+    </div>
+    <div class="tour" id="tour" hidden aria-live="polite"><span id="tour-num"></span><b id="tour-nom"></b><p id="tour-role"></p></div>
+    <div class="paquet" id="paquet"></div>
+    <div class="tapis" id="tapis"></div>
+  </section>
+
+  <!-- Le jeu à acheter -->
+  <section class="ecran" id="boutique" hidden>
+    <div class="actions"><button class="lien" id="retour-boutique" type="button">← Retour aux tirages</button></div>
+    <div class="entete">
+      <div class="h1" role="heading" aria-level="2">Le jeu Tarot Sakura</div>
+      <p>78 cartes illustrées : les 22 arcanes majeurs et les quatre familles, Coupes, Épées, Bâtons et Deniers. Touche une carte pour la voir en grand.</p>
+    </div>
+    <div class="actions"><button class="bouton" id="vers-reserver" type="button">Réserver mon jeu</button></div>
+    <div id="galerie" class="bloc"></div>
+    <form class="precommande reserver" id="reserver" name="reservation" method="POST" data-netlify="true" netlify-honeypot="site-web" novalidate>
+      <input type="hidden" name="form-name" value="reservation">
+      <p hidden><label>Ne pas remplir : <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
+      <h2>Réserve ton jeu</h2>
+      <p>Le jeu est en préparation. Laisse ton e-mail pour être parmi les premières personnes prévenues à l'ouverture des pré-commandes.</p>
+      <input type="hidden" name="jeu" value="Anime Sakura, 78 cartes">
+      <label class="etape" for="mail-1">Ton adresse e-mail</label>
+      <div class="ligne-mail">
+        <input type="email" id="mail-1" class="mail" name="email" autocomplete="email" inputmode="email" placeholder="prenom@exemple.fr" maxlength="120" required>
+        <button class="bouton" type="submit">Je réserve mon jeu</button>
+      </div>
+      <p class="petit">Sans paiement et sans engagement. Ton e-mail sert uniquement à te prévenir de l'ouverture des pré-commandes, et tu peux demander sa suppression à tout moment.</p>
+      <p class="bientot" hidden aria-live="polite"></p>
+    </form>
+  </section>
+
+  <dialog id="zoom" aria-label="Carte en grand">
+    <button class="fermer" id="zoom-fermer" type="button" aria-label="Fermer">×</button>
+    <img id="zoom-img" alt="">
+    <div class="zoom-bas">
+      <button class="fleche" id="zoom-prec" type="button" aria-label="Carte précédente">‹</button>
+      <b id="zoom-nom"></b>
+      <button class="fleche" id="zoom-suiv" type="button" aria-label="Carte suivante">›</button>
+    </div>
+  </dialog>
+
+  <!-- 3. Lire -->
+  <section class="ecran" id="lecture" hidden>
+    <div class="h1" role="heading" aria-level="2" id="titre-lecture"></div>
+    <p class="question" id="rappel" hidden></p>
+    <div class="bloc">
+      <span class="etape">Tes cartes</span>
+      <div class="tapis" id="tapis-lecture"></div>
+      <p class="aide">Touche une carte pour aller à son explication.</p>
+    </div>
+    <div class="verdict" id="verdict" hidden>
+      <span class="etape">La réponse de la carte</span>
+      <b id="verdict-mot"></b>
+      <p id="verdict-texte"></p>
+      <p class="aide">Chaque carte porte un oui, un peut-être ou un non ; sortie à l'envers, sa réponse baisse d'un cran. La carte éclaire, la décision reste la tienne.</p>
+    </div>
+    <div class="lecture" id="lames"></div>
+    <div class="synthese">
+      <h2>L'ensemble de ton tirage</h2>
+      <p id="synthese"></p>
+      <p class="rituel">Prends ce qui te parle, laisse le reste.</p>
+    </div>
+    <div class="suite" id="suite">
+      <span class="etape">Et après ?</span>
+      <h2>Tu veux que je lise ce tirage pour toi ?</h2>
+      <p id="suite-question"></p>
+      <p>Je regarde tes cartes ensemble, ce qu'elles se répondent et ce qu'elles disent de ta question, et je te réponds en message privé.</p>
+      <div class="offre" id="offre" hidden>
+        <p><b id="offre-titre"></b> <span id="offre-texte"></span></p>
+        <div class="actions"><a class="bouton" id="offre-lien" href="#" target="_blank" rel="noopener"></a><button class="lien" id="vers-demande" type="button">Ou demander une lecture gratuite en message privé</button></div>
+      </div>
+      <div class="actions" id="sans-offre"><button class="bouton" id="vers-demande-2" type="button">Demander ma lecture</button></div>
+      <form class="demande" id="demande" name="lecture-gratuite" method="POST" data-netlify="true" netlify-honeypot="site-web" novalidate hidden>
+        <input type="hidden" name="form-name" value="lecture-gratuite">
+        <p hidden><label>Ne pas remplir : <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
+        <input type="hidden" name="tirage" id="d-tirage">
+        <input type="hidden" name="cartes" id="d-cartes">
+        <input type="hidden" name="genre" id="d-genre">
+        <label class="etape" for="d-prenom">Ton prénom</label>
+        <input class="champ" type="text" id="d-prenom" name="prenom" maxlength="40" autocomplete="given-name" required>
+        <label class="etape" for="d-reseau">Où je te réponds</label>
+        <div class="ligne-contact">
+          <select class="champ" id="d-reseau" name="reseau">
+            <option value="Instagram">Instagram</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Facebook">Facebook</option>
+            <option value="E-mail">E-mail</option>
+          </select>
+          <input class="champ" type="text" id="d-contact" name="contact" maxlength="120" placeholder="ton pseudo" autocomplete="off" required>
+        </div>
+        <label class="etape" for="d-question">Ta question</label>
+        <textarea class="champ" id="d-question" name="question" maxlength="400" placeholder="Ce que tu veux vraiment savoir" required></textarea>
+        <label class="case"><input type="checkbox" id="d-age" name="majeure" value="oui" required> <span>J'ai 18 ans ou plus</span></label>
+        <div class="actions"><button class="bouton" type="submit">Envoyer ma demande</button></div>
+        <p class="petit">Tes cartes partent avec ta demande. Ton prénom et ton pseudo servent uniquement à te répondre, et tu peux demander leur suppression à tout moment.</p>
+        <p class="bientot" hidden aria-live="polite"></p>
+      </form>
+      <div class="merci" id="demande-merci" hidden>
+        <p><b>C'est noté 🌸</b> Je te réponds en message privé sous 48 h. Pense à accepter ma demande de message si on ne se suit pas encore.</p>
+        <p id="merci-offre"></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="bouton" id="nouveau">Faire un nouveau tirage</button>
+    </div>
+  </section>
+
+  <footer>
+    <span>Ces interprétations sont générales : elles décrivent chaque carte et la place qu'elle occupe dans ton tirage.</span>
+    <span>Le tarot est une guidance et un divertissement. Il ne remplace pas l'avis d'un professionnel pour ta santé, ton argent ou tes décisions importantes.</span>
+    <details class="mentions">
+      <summary>Mentions légales et confidentialité</summary>
+      <p><b>Éditeur du site :</b> Tarot Sakura. Contact : @tarot__sakura sur TikTok.</p>
+      <p><b>Hébergeur :</b> Netlify, Inc., San Francisco, Californie, États-Unis.</p>
+      <p><b>Tes données :</b> le site ne demande aucun compte et n'enregistre ni tes tirages ni ta question, qui restent sur ton appareil. Seule l'adresse e-mail que tu laisses pour réserver le jeu est conservée, uniquement pour te prévenir de l'ouverture des pré-commandes. Elle n'est transmise à personne d'autre. Tu peux demander sa suppression à tout moment en écrivant à @tarot__sakura.</p>
+      <p><b>Mesure d'audience :</b> ce site utilise Umami pour mesurer son audience de façon anonyme, sans cookies et sans suivi publicitaire. Aucune donnée ne permet de t'identifier.</p>
+    </details>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script src="offres.js"></script>
+<script>
+(function(){
+  var T = window.TAROT, $ = function(id){ return document.getElementById(id); };
+  var etat = { tirage:T.spreads[1], cartes:[], prises:[] };
+  var PART_ENVERS = 0.35; // part de cartes qui sortent à l'envers
+
+  function hasard(){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }
+  function melanger(l){ for(var i=l.length-1;i>0;i--){ var j=Math.floor(hasard()*(i+1)); var t=l[i]; l[i]=l[j]; l[j]=t; } return l; }
+  function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  // Tout se passe sur la même page : la table puis la lecture s'ajoutent sous l'accueil
+  // Trois pages : le choix du tirage, la table (mélange et pioche), puis la lecture
+  var PAGES=["accueil","table","lecture","boutique"];
+  function afficher(id){
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    PAGES.forEach(function(p){ $(p).hidden = (p!==id); });
+    // Retour tout en haut, sans animation, et on insiste : certains téléphones gardent sinon l'ancienne position
+    function haut(){ try{ window.scrollTo({top:0,left:0,behavior:"instant"}); }catch(e){ window.scrollTo(0,0); } document.documentElement.scrollTop=0; document.body.scrollTop=0; }
+    haut(); requestAnimationFrame(haut); setTimeout(haut,80); setTimeout(haut,300);
+    if(id==="table") disposer();
+  }
+  // Statistiques anonymes (Umami) : on compte les tirages, jamais les questions
+  function suivre(nom, d){ try{ if(window.umami && umami.track) umami.track(nom, d); }catch(e){} }
+  function montrer(id){
+    afficher(id);
+    if(id==="table" && etat.tirage) suivre("tirage-ouvert",{tirage:etat.tirage.id});
+    if(id==="lecture" && etat.tirage) suivre("tirage-termine",{tirage:etat.tirage.id});
+    if(id==="boutique") suivre("page-jeu");
+    try{ if((history.state||{}).page!==id) history.pushState({page:id},"",""); }catch(e){}
+  }
+  try{ history.replaceState({page:"accueil"},"",""); }catch(e){}
+  window.addEventListener("popstate",function(e){
+    // On ne réagit qu'à un vrai changement de page : sinon l'écran remonterait en haut sans raison (clavier du téléphone, par exemple)
+    if(!e.state || !e.state.page) return;
+    var id=e.state.page;
+    if(id==="lecture" && etat.prises.length<etat.tirage.pos.length) id="table";
+    if(!$(id).hidden) return;
+    if(id!=="lecture" && etat.prises.length) preparer(false);
+    afficher(id);
+  });
+  function g(x){ var m=$("genre-m").checked; return x.replace(/\{([^|{}]*)\|([^{}]*)\}/g,function(_,a,b){ return m?a:b; }); }
+
+  // Accueil : les tirages proposés
+  T.spreads.forEach(function(s){
+    var b=el("button","tirage"); b.type="button"; b.setAttribute("aria-pressed", false);
+    var sch=el("span","schema "+s.forme);
+    var motif={croix:[0,1,0,1,1,1,0,1,0],retour:[1,1,1,0,1,0,1,1,1],celtique:[0,1,0,1,1,1,1,1,0,1,0,1,0,1,0,1]}[s.forme];
+    if(motif){ motif.forEach(function(v){ var i=el("i"); if(!v) i.style.visibility="hidden"; sch.appendChild(i); }); }
+    else s.pos.forEach(function(){ sch.appendChild(el("i")); });
+    b.appendChild(sch); b.appendChild(el("b",null,s.nom));
+    b.appendChild(el("small",null,(s.court||s.desc)+" "+s.pos.length+(s.pos.length>1?" cartes.":" carte.")));
+    b.addEventListener("click",function(){ etat.tirage=s; montrer("table"); preparer(false); Array.prototype.forEach.call($("tirages").children,function(c){ c.setAttribute("aria-pressed", c===b); }); });
+    $("tirages").appendChild(b);
+  });
+
+  function tapis(cible, avecCartes){
+    var s=etat.tirage; cible.className="tapis "+s.forme; cible.textContent="";
+    s.pos.forEach(function(p,i){
+      var c=el("div","case"); if(p.z) c.style.gridArea=p.z;
+      var e=el("div","emplacement", avecCartes? "" : String(i+1));
+      var n=el("div","nom"); n.appendChild(el("b",null,(i+1)+". ")); n.appendChild(document.createTextNode(p.t));
+      c.appendChild(e); c.appendChild(n); cible.appendChild(c);
+      if(avecCartes){ var t=etat.prises[i]; e.style.border="0"; e.appendChild(carte(t,true)); }
+    });
+  }
+  function carte(t, vue){
+    var c=el("div","carte"+(t.envers?" envers":"")+(vue?" vue":""));
+    var d=new Image(); d.src="cartes/dos.webp"; d.alt="Carte face cachée";
+    var f=new Image(); f.className="face"; f.src="cartes/"+t.c.id+".webp"; f.alt=t.c.nom+(t.envers?" à l'envers":"");
+    c.appendChild(d); c.appendChild(f); return c;
+  }
+
+  // Le jeu est toujours posé sur la table, sur plusieurs étages. On le mélange, puis on y choisit ses cartes.
+  function preparer(melange){
+    etat.majeursSeuls = $("jeu-22").checked;
+    var jeu = etat.majeursSeuls ? T.cards.filter(function(c){ return c.fam==="majeurs"; }) : T.cards.slice();
+    etat.cartes = melanger(jeu).map(function(c){ return { c:c, envers: hasard()<PART_ENVERS }; });
+    etat.prises = []; etat.melange = !!melange;
+    etat.tour=(etat.tour||0)+1;
+    $("titre-table").textContent = etat.tirage.nom; $("desc-table").textContent = etat.tirage.desc;
+    document.querySelector('label[for="question"]').textContent = etat.tirage.ouinon ? "2. Ta question (réponse par oui ou par non)" : "2. Ta question (facultatif)";
+    tapis($("tapis"), false);
+    var p=$("paquet"); p.textContent=""; p.className="paquet"+(melange?"":" attente");
+    etat.cartes.forEach(function(t,i){
+      var b=el("button"); b.type="button"; b.setAttribute("aria-label","Carte "+(i+1)+", face cachée");
+      b.addEventListener("click",function(){ prendre(t,b); }); p.appendChild(b);
+    });
+    $("melanger").className = melange ? "bouton second" : "bouton";
+    $("melanger").textContent = melange ? "Mélanger encore" : "Mélanger les cartes";
+    majAide(); disposer();
+  }
+  // Les cartes se chevauchent, sur autant d'étages qu'il en faut pour la largeur de l'écran
+  function disposer(){
+    var p=$("paquet"), n=p.children.length; if(!n) return;
+    var Wd=p.parentNode.clientWidth, petit=Wd<560, pw=petit?50:64, pasMin=petit?24:28, pasMax=petit?34:40;
+    var parRangMax=Math.max(1, Math.floor((Wd-pw)/pasMin)+1), rangs=Math.ceil(n/parRangMax), parRang=Math.ceil(n/rangs);
+    var pas=parRang>1? Math.min(pasMax, Math.floor((Wd-pw)/(parRang-1))) : pw;
+    var h=pw*860/480, mt=rangs>1? (petit? -Math.round(h*.5) : 14) : 0;
+    p.style.setProperty("--pw",pw+"px"); p.style.setProperty("--ml",(pas-pw)+"px"); p.style.setProperty("--mt",mt+"px");
+    p.style.paddingLeft=(pw-pas)+"px"; p.style.width=(parRang*pas+(pw-pas)+1)+"px";
+  }
+  window.addEventListener("resize", disposer);
+  // Mélange : les cartes de la table se rassemblent en un tas, on coupe trois fois, puis elles se reposent à leur place
+  var enCours=false;
+  function melangerJeu(){
+    if(enCours) return;
+    preparer(true);
+    var p=$("paquet"), bs=p.children;
+    $("paquet").scrollIntoView({block:"nearest"});
+    if(!bs[0].animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    enCours=true; $("melanger").disabled=true; p.style.pointerEvents="none";
+    $("aide").textContent="Les cartes se mélangent…"; $("compte").textContent="";
+    var pr=p.getBoundingClientRect(), cx=pr.left+pr.width/2, cy=pr.top+pr.height/2, large=pr.width>500;
+    var n=bs.length, d=2900, fin=0;
+    Array.prototype.forEach.call(bs,function(b,i){
+      var r=b.getBoundingClientRect(), dx=cx-(r.left+r.width/2), dy=cy-(r.top+r.height/2);
+      var s=(i%2?1:-1), k=(large?80:46)+(i%4)*7, rot=s*(4+i%3), a=Math.round(i*(220/n)), z=Math.round((n-i)*(260/n));
+      function tas(x,y,q){ return "translate("+(dx+x)+"px,"+(dy+y)+"px) rotate("+q+"deg)"; }
+      b.animate([
+        {transform:"none"},
+        {transform:tas(0,0,0), offset:.2},
+        {transform:tas(s*k,4,rot), offset:.32},
+        {transform:tas(0,0,0), offset:.44},
+        {transform:tas(-s*k,8,-rot), offset:.56},
+        {transform:tas(0,0,0), offset:.68},
+        {transform:tas(s*k*.7,4,rot), offset:.76},
+        {transform:tas(0,0,0), offset:.84},
+        {transform:"none"}
+      ],{duration:d, delay:a, endDelay:z, easing:"ease-in-out", fill:"backwards"});
+      fin=Math.max(fin,d+a);
+    });
+    setTimeout(function(){ enCours=false; $("melanger").disabled=false; p.style.pointerEvents=""; majAide();
+      // Sur téléphone, on cale l'écran pour voir à la fois le jeu et les cartes tirées juste en dessous
+      if(window.innerWidth<560) ($("tour").hidden? p : $("tour")).scrollIntoView({behavior:"smooth",block:"start"});
+    }, fin+60);
+  }
+  function majAide(){
+    var n=etat.tirage.pos.length, k=etat.prises.length, quoi=(n>1? "tes "+n+" cartes":"ta carte");
+    if(!etat.melange){ $("aide").textContent = "Mélange le jeu, puis choisis "+quoi+"."; $("compte").textContent=""; }
+    else if(k<n){ $("aide").textContent = "Le jeu est mélangé. Choisis "+quoi+"."; $("compte").textContent = k+" / "+n; }
+    else { $("aide").textContent = "Tes cartes se retournent, ta lecture arrive."; $("compte").textContent=""; }
+    // Tirage à plusieurs cartes : on dit à quoi correspond la carte qu'on est en train de tirer
+    var actif = etat.melange && k<n && n>1, pos=etat.tirage.pos[k];
+    $("tour").hidden = !actif;
+    if(actif){ $("tour-num").textContent="Carte "+(k+1)+" sur "+n; $("tour-nom").textContent=pos.t; $("tour-role").textContent=pos.m||pos.i; }
+    Array.prototype.forEach.call($("tapis").children,function(c,i){ c.classList.toggle("active", actif && i===k); });
+  }
+  function prendre(t, bouton){
+    if(!etat.melange){ var m=$("melanger"); m.classList.remove("appel"); void m.offsetWidth; m.classList.add("appel"); $("aide").textContent="Mélange d'abord le jeu avec le bouton, puis choisis."; return; }
+    var n=etat.tirage.pos.length; if(etat.prises.length>=n || bouton.classList.contains("prise")) return;
+    var i=etat.prises.length; etat.prises.push(t);
+    var e=$("tapis").children[i].querySelector(".emplacement");
+    var depart=bouton.getBoundingClientRect();
+    bouton.classList.add("prise"); bouton.disabled=true;
+    e.textContent=""; e.style.border="0";
+    var c=carte(t,false); e.appendChild(c);
+    var arrivee=e.getBoundingClientRect();
+    if(c.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+      c.animate([{transform:"translate("+(depart.left-arrivee.left)+"px,"+(depart.top-arrivee.top)+"px) scale("+(depart.width/arrivee.width)+")",transformOrigin:"0 0"},{transform:"none",transformOrigin:"0 0"}],{duration:420,easing:"cubic-bezier(.2,.7,.2,1)"});
+    }
+    majAide();
+    if(etat.prises.length===n) reveler();
+  }
+  function reveler(){
+    var tour=etat.tour;
+    $("paquet").classList.add("fini");
+    Array.prototype.forEach.call($("paquet").children,function(b){ b.disabled=true; });
+    $("tapis").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+    var cartes=$("tapis").querySelectorAll(".carte"), pas=cartes.length>5?420:650;
+    Array.prototype.forEach.call(cartes,function(c,i){ setTimeout(function(){ if(etat.tour===tour) c.classList.add("vue"); }, 700+i*pas); });
+    // Une fois les cartes retournées, la lecture s'ouvre toute seule
+    setTimeout(function(){ if(etat.tour===tour && !$("table").hidden) interpreter(); }, 700+cartes.length*pas+1500);
+  }
+
+  function paragraphes(parent, texte){
+    var phrases=texte.match(/[^.!?…]+[.!?…]+[»"]?\s*/g)||[texte], courant="", n=0;
+    function poser(){ if(courant.trim()){ parent.appendChild(el("p","texte",courant.trim())); } courant=""; n=0; }
+    phrases.forEach(function(ph,i){
+      courant+=ph; n++;
+      var reste=phrases.length-1-i;
+      if((courant.length>210 && n>=2 && reste>=2) || n>=3 && reste>=2) poser();
+    });
+    poser();
+  }
+  function bloc(parent, titre, texte){ var b=el("div","volet"); b.appendChild(el("h4",null,titre)); paragraphes(b,texte); parent.appendChild(b); }
+  // Tirage oui/non : chaque carte répond oui (1), peut-être (0) ou non (-1) ; à l'envers, sa réponse baisse d'un cran
+  var NOMS_REP={"1":"oui","0":"peut-être","-1":"non"};
+  function reponse(t){ return t.envers ? Math.max(-1, t.c.v-1) : t.c.v; }
+  function verdict(){
+    var s=etat.tirage; $("verdict").hidden=!s.ouinon; if(!s.ouinon) return;
+    var t=etat.prises[0], r=reponse(t), sens=t.envers?"à l'envers":"à l'endroit";
+    $("verdict-mot").textContent = r>0?"Oui":(r<0?"Non":"Peut-être");
+    $("verdict-texte").textContent = t.c.nom+", "+sens+" : "+(r>0?"la carte te répond oui.":(r<0?"la carte te répond non, du moins pour l'instant.":"rien n'est joué, la réponse dépend encore de ce qui va bouger."));
+  }
+  function interpreter(){
+    var s=etat.tirage, q=$("question").value.trim();
+    $("titre-lecture").textContent = s.nom;
+    $("rappel").hidden = !q; $("rappel").textContent = q ? "Ta question : « "+q+" »" : "";
+    var L=$("lames"); L.textContent=""; verdict();
+    tapis($("tapis-lecture"), true);
+    Array.prototype.forEach.call($("tapis-lecture").children,function(c,i){
+      c.setAttribute("role","button"); c.tabIndex=0; c.setAttribute("aria-label","Voir l'explication de la carte "+(i+1));
+      function aller(){ var a=$("lame-"+i); if(a) a.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}); }
+      c.addEventListener("click",aller); c.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); aller(); } });
+    });
+    var compte={}, envers=0;
+    etat.prises.forEach(function(t,i){
+      var p=s.pos[i]; compte[t.c.fam]=(compte[t.c.fam]||0)+1; if(t.envers) envers++;
+      var a=el("article","lame"); a.id="lame-"+i;
+      var im=new Image(); im.src="cartes/"+t.c.id+".webp"; im.alt=t.c.nom; if(t.envers) im.className="envers";
+      var d=el("div");
+      d.appendChild(el("div","place",(i+1)+". "+p.t));
+      d.appendChild(el("div","role",p.i));
+      d.appendChild(el("h3",null,t.c.nom));
+      d.appendChild(el("span","sens"+(t.envers?" envers":""), t.envers?"À l'envers":"À l'endroit"));
+      if(s.ouinon) d.appendChild(el("span","sens rep","Sa réponse : "+NOMS_REP[String(reponse(t))]));
+      d.appendChild(el("p","mots",t.c.mots));
+      paragraphes(d,g(t.c.sens));
+      bloc(d, t.envers?"Sortie à l'envers, pour toi":"Sortie à l'endroit, pour toi", g(t.envers? t.c.envers : t.c.endroit));
+      if(t.c.temp){
+        bloc(d,"Son tempérament",g(t.c.temp));
+        var v=d.lastChild;
+        [["Si elle te représente : ",t.c.toi],["Si elle représente quelqu'un d'autre : ",t.c.autre]].forEach(function(x){
+          var p=el("p","texte court"); p.appendChild(el("b",null,x[0])); var tx=g(x[1]); p.appendChild(document.createTextNode(tx.charAt(0).toLowerCase()+tx.slice(1))); v.appendChild(p);
+        });
+      }
+      var q=el("p","interroge"); q.appendChild(el("span",null,"La question qu'elle te pose")); q.appendChild(document.createTextNode(g(t.c.question))); d.appendChild(q);
+      a.appendChild(im); a.appendChild(d); L.appendChild(a);
+    });
+    var n=etat.prises.length, phrases=[];
+    if(n>1){
+      var top=Object.keys(compte).sort(function(a,b){ return compte[b]-compte[a]; })[0];
+      if(compte[top]*2>n && !etat.majeursSeuls) phrases.push(T.familles[top]);
+      if(envers===0) phrases.push("Toutes tes cartes sont à l'endroit : les énergies circulent librement.");
+      else if(envers*2>n) phrases.push("La plupart de tes cartes sont à l'envers : quelque chose demande à être regardé de l'intérieur avant d'avancer.");
+      else phrases.push(envers+(envers>1?" cartes sont":" carte est")+" à l'envers : c'est là que le tirage te demande un peu plus d'attention.");
+      phrases.push("Relis tes cartes dans l'ordre, de la première à la dernière : ensemble, elles racontent une seule histoire.");
+    } else {
+      phrases.push(etat.prises[0].envers ? "Ta carte est sortie à l'envers : son message se vit plutôt à l'intérieur aujourd'hui." : "Ta carte est sortie à l'endroit : son message est direct, tu peux t'y fier pour la journée.");
+    }
+    $("synthese").textContent = phrases.join(" ");
+    $("suite-question").textContent = q ? "Tu as demandé : « "+q+" ». Cette lecture te donne le sens de chaque carte, mais elle ne répond pas encore à ta question à toi." : "Cette lecture te donne le sens de chaque carte, mais elle ne les relie pas encore entre elles ni à ta situation.";
+    $("d-tirage").value = s.nom;
+    $("d-cartes").value = etat.prises.map(function(t,i){ return (s.pos[i]&&s.pos[i].t? s.pos[i].t+" : " : "")+t.c.nom+(t.envers?" (à l'envers)":""); }).join(" | ");
+    $("d-genre").value = $("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit");
+    if(!$("d-question").value.trim()) $("d-question").value = q;
+    $("demande").hidden=true; $("demande-merci").hidden=true;
+    var o = (typeof offrePour==="function") ? offrePour(s.id) : null, dispo = o && o.lien && o.lien.indexOf("http")===0;
+    $("offre").hidden=!dispo; $("sans-offre").hidden=dispo; $("vers-demande").hidden=false;
+    if(dispo){
+      var n=etat.prises.length;
+      $("offre-titre").textContent="Tu veux la lecture de ce tirage, tout de suite ?";
+      $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+(q?", lues sur ta question":"")+", dans une lecture écrite rien que pour toi, en une minute. "+o.prix+" €.";
+      $("offre-lien").href=o.lien+(o.lien.indexOf("?")>=0?"&":"?")+"utm_source=site&utm_content="+s.id; $("offre-lien").textContent="Lire mon tirage · "+o.prix+" €";
+      $("merci-offre").textContent="Et si tu veux la lecture de ce tirage tout de suite, elle est toujours là : "+o.prix+" € avec le bouton au-dessus, puis ta clé t'attend sur tarot-sakura.com/lecture.";
+    } else {
+      $("merci-offre").textContent="";
+    }
+    montrer("lecture");
+  }
+
+  $("melanger").addEventListener("click", melangerJeu);
+  $("melanger").addEventListener("click", function(){ if(etat.tirage) suivre("cartes-melangees",{tirage:etat.tirage.id}); });
+  function versAccueil(){ preparer(false); montrer("accueil"); }
+  $("jeu-78").addEventListener("change", function(){ preparer(false); }); $("jeu-22").addEventListener("change", function(){ preparer(false); });
+  $("retour").addEventListener("click", versAccueil);
+  // La case de la question reste petite et grandit seulement si on écrit plusieurs lignes
+  $("question").addEventListener("input",function(){ this.style.height="50px"; this.style.height=Math.min(160,Math.max(50,this.scrollHeight+3))+"px"; });
+  // Sur téléphone, quand le clavier s'ouvre, on garde le champ où l'on écrit bien visible
+  Array.prototype.forEach.call(document.querySelectorAll("textarea, input[type=email]"),function(c){
+    c.addEventListener("focus",function(){
+      [350,800].forEach(function(d){ setTimeout(function(){ if(document.activeElement===c) c.scrollIntoView({block:"center"}); }, d); });
+    });
+  });
+
+  // Le jeu à acheter : toutes les cartes, à agrandir, et la pré-commande
+  var NOMS_FAM={majeurs:"Les 22 arcanes majeurs",coupes:"Les Coupes",epees:"Les Épées",batons:"Les Bâtons",deniers:"Les Deniers"}, zoomI=0, ORDRE=[];
+  Object.keys(NOMS_FAM).forEach(function(f){
+    var d=el("div","famille"); d.appendChild(el("span","etape",NOMS_FAM[f])); var gr=el("div","vignettes");
+    T.cards.forEach(function(c,i){ if(c.fam!==f) return;
+      var b=el("button"); b.type="button"; b.setAttribute("aria-label","Agrandir "+c.nom);
+      var im=new Image(); im.alt=c.nom; im.decoding="async"; im.width=220; im.height=394; im.src="cartes/mini/"+c.id+".webp"; b.appendChild(im);
+      var rang=ORDRE.push(c)-1;
+      b.addEventListener("click",function(){ zoomer(rang); if($("zoom").showModal) $("zoom").showModal(); else $("zoom").setAttribute("open",""); });
+      gr.appendChild(b); });
+    d.appendChild(gr); $("galerie").appendChild(d);
+  });
+  // Les grandes images se chargent en avance, par petits groupes, dès qu'on ouvre la page du jeu : la carte agrandie est nette tout de suite
+  var NETTES={}, fileGrandes=[], enVol=0;
+  function chargerGrande(c, apres){
+    if(NETTES[c.id]===true){ if(apres) apres(); return; }
+    var im=new Image(); im.onload=function(){ NETTES[c.id]=true; if(apres) apres(); }; im.onerror=function(){ if(apres) apres(); };
+    im.src="cartes/"+c.id+".webp";
+  }
+  function avancerFile(){
+    while(enVol<4 && fileGrandes.length){ enVol++; chargerGrande(fileGrandes.shift(), function(){ enVol--; avancerFile(); }); }
+  }
+  function prechargerGrandes(){ if(prechargerGrandes.fait) return; prechargerGrandes.fait=true; fileGrandes=ORDRE.slice(); avancerFile(); }
+  function zoomer(i){
+    var n=ORDRE.length; zoomI=(i+n)%n; var c=ORDRE[zoomI], z=$("zoom-img"), grande="cartes/"+c.id+".webp";
+    z.alt=c.nom; $("zoom-nom").textContent=c.nom;
+    if(NETTES[c.id]===true) z.src=grande;
+    else { z.src="cartes/mini/"+c.id+".webp"; chargerGrande(c,function(){ if(ORDRE[zoomI]===c) z.src=grande; }); }
+    // les voisines d'abord, pour les flèches
+    [ORDRE[(zoomI+1)%n], ORDRE[(zoomI+n-1)%n]].forEach(function(v){ chargerGrande(v); });
+  }
+  function fermerZoom(){ if($("zoom").close) $("zoom").close(); else $("zoom").removeAttribute("open"); }
+  $("zoom-prec").addEventListener("click",function(){ zoomer(zoomI-1); });
+  $("zoom-suiv").addEventListener("click",function(){ zoomer(zoomI+1); });
+  $("zoom-fermer").addEventListener("click",fermerZoom);
+  $("zoom").addEventListener("click",function(e){ if(e.target===$("zoom")) fermerZoom(); });
+  $("zoom").addEventListener("keydown",function(e){ if(e.key==="ArrowLeft") zoomer(zoomI-1); if(e.key==="ArrowRight") zoomer(zoomI+1); });
+  $("vers-boutique").addEventListener("click",function(){ montrer("boutique"); prechargerGrandes(); });
+  $("vers-reserver").addEventListener("click",function(){
+    $("reserver").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+  });
+  $("retour-boutique").addEventListener("click",versAccueil);
+  // Réserver le jeu : on garde l'e-mail pour prévenir de l'ouverture des pré-commandes
+  function enregistrer(email){
+    // Sur le vrai site (Netlify), l'adresse part dans le formulaire « reservation » du tableau de bord Netlify
+    if(!window.claude || !window.claude.use){
+      return fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:new URLSearchParams({"form-name":"reservation", email:email, jeu:"Anime Sakura, 78 cartes"}).toString()
+      }).then(function(r){ if(!r.ok) throw new Error("refus"); });
+    }
+    return Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function(r){
+      var db=r[0], user=r[1]; if(!db || !user) throw new Error("absent");
+      return user.id().then(function(id){
+        return db.doc("reservations/"+id).set({ email:email, date:new Date().toISOString(), jeu:"Anime Sakura, 78 cartes" });
+      });
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("form.reserver"),function(f){
+    var champ=f.querySelector(".mail"), bouton=f.querySelector("button"), msg=f.querySelector(".bientot");
+    function dire(t,erreur){ msg.textContent=t; msg.hidden=false; msg.classList.toggle("erreur",!!erreur); }
+    f.addEventListener("submit",function(e){
+      e.preventDefault();
+      var email=champ.value.trim();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){ dire("Cette adresse ne semble pas complète. Vérifie-la et réessaie.",true); champ.focus(); return; }
+      bouton.disabled=true; dire("Un instant…");
+      enregistrer(email).then(function(){
+        dire("C'est noté. Tu recevras un e-mail dès l'ouverture des pré-commandes."); suivre("reservation-envoyee");
+        Array.prototype.forEach.call(document.querySelectorAll("form.reserver .mail"),function(c){ c.value=email; });
+      }).catch(function(){
+        dire("La réservation n'a pas pu être enregistrée ici. Réessaie plus tard, ou écris à @tarot__sakura sur TikTok.",true);
+      }).then(function(){ bouton.disabled=false; });
+    });
+  });
+  // Demande de lecture : le formulaire s'ouvre sous la lecture, les cartes partent avec
+  function ouvrirDemande(){
+    $("demande").hidden=false; $("vers-demande").hidden=true; $("sans-offre").hidden=true; suivre("demande-ouverte",{tirage:etat.tirage.id});
+    $("d-prenom").focus(); $("demande").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+  }
+  $("vers-demande").addEventListener("click",ouvrirDemande); $("vers-demande-2").addEventListener("click",ouvrirDemande);
+  $("offre-lien").addEventListener("click",function(){ suivre("offre-cliquee",{tirage:etat.tirage.id}); });
+  (function(){
+    var f=$("demande"), msg=f.querySelector(".bientot"), bouton=f.querySelector("button[type=submit]");
+    function dire(t,erreur){ msg.textContent=t; msg.hidden=false; msg.classList.toggle("erreur",!!erreur); }
+    f.addEventListener("submit",function(e){
+      e.preventDefault();
+      var prenom=$("d-prenom").value.trim(), contact=$("d-contact").value.trim(), question=$("d-question").value.trim();
+      if(!prenom){ dire("Dis-moi ton prénom pour que je puisse te répondre.",true); $("d-prenom").focus(); return; }
+      if(!contact){ dire("Il me faut ton pseudo (ou ton e-mail) pour t'envoyer la lecture.",true); $("d-contact").focus(); return; }
+      if(!question){ dire("Écris ta question, même en quelques mots.",true); $("d-question").focus(); return; }
+      if(!$("d-age").checked){ dire("Les lectures sont réservées aux personnes majeures.",true); return; }
+      bouton.disabled=true; dire("Un instant…");
+      var data=new URLSearchParams(); Array.prototype.forEach.call(f.querySelectorAll("input[name],select[name],textarea[name]"),function(c){ if(c.type==="checkbox"&&!c.checked) return; data.append(c.name,c.value); });
+      fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:data.toString() })
+      .then(function(r){ if(!r.ok) throw new Error("refus"); f.hidden=true; $("demande-merci").hidden=false; suivre("demande-envoyee",{tirage:etat.tirage.id, reseau:$("d-reseau").value}); })
+      .catch(function(){ dire("La demande n'a pas pu partir. Réessaie dans un instant, ou écris-moi directement à @tarot__sakura.",true); suivre("demande-echouee"); })
+      .then(function(){ bouton.disabled=false; });
+    });
+  })();
+  $("nouveau").addEventListener("click", versAccueil);
+  $("logo").addEventListener("click", function(e){ e.preventDefault(); versAccueil(); });
+  preparer(false);
+  // Un lien « index.html#tirage-ouinon » ouvre directement ce tirage ; « #jeu » ouvre la page du jeu
+  (function(){
+    var h=(location.hash||"").replace("#","");
+    if(h==="jeu"){ montrer("boutique"); prechargerGrandes(); return; }
+    if(h.indexOf("tirage-")!==0) return;
+    var s=T.spreads.filter(function(x){ return x.id===h.slice(7); })[0]; if(!s) return;
+    etat.tirage=s; montrer("table"); preparer(false);
+  })();
+})();
+</script>
+</body>
+</html>

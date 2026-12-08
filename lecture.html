@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ta lecture – Tarot Sakura</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#150c2b">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="e7a27c4d-14c2-42f3-b5c7-86c16753e57a"></script>
+<style>
+/* Page de lecture : après l'achat sur Payhip, la personne colle sa clé, écrit sa question, tire ses 5 cartes,
+   et la lecture s'écrit sous ses yeux (fonction /api/lecture). Une clé = une lecture. */
+:root{
+  color-scheme: dark;
+  --nuit:#150c2b; --prune:#2a1650; --voile:rgba(255,255,255,.06);
+  --or:#e8bd63; --or-doux:rgba(232,189,99,.35); --sakura:#f6a9c6; --lagon:#63d6c8; --ivoire:#f6efe6; --brume:#bfb2d9;
+  --titre:"Yeseva One", Georgia, "Times New Roman", serif;
+  --texte:"Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cw:clamp(84px, 27vw, 124px);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(1200px 500px at 50% -10%, #5a2a86 0%, transparent 70%),
+    radial-gradient(900px 500px at 100% 100%, rgba(214,82,140,.28) 0%, transparent 70%),
+    var(--nuit);
+  background-attachment:fixed;color:var(--ivoire);font:400 17px/1.55 var(--texte);min-height:100vh;
+}
+.page{max-width:760px;margin:0 auto;padding:22px 18px 56px;display:flex;flex-direction:column;gap:24px}
+header.marque{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.marque a{font:400 26px/1 var(--titre);color:var(--or);text-decoration:none;letter-spacing:.5px}
+.marque span{color:var(--brume);font-size:14px}
+h1,h2{font-family:var(--titre);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.1}
+h2{font-size:22px;color:var(--or)}
+p{margin:0}
+[hidden]{display:none !important}
+section{display:flex;flex-direction:column;gap:20px}
+.doux{color:var(--brume);max-width:60ch}
+.etape{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--sakura);font-weight:800}
+.bloc{display:flex;flex-direction:column;gap:10px}
+.choix{display:flex;gap:8px;flex-wrap:wrap}
+.choix label{display:flex;align-items:center;gap:8px;background:var(--voile);border:1.5px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px}
+.choix input{accent-color:var(--or)}
+.choix label:has(input:checked){border-color:var(--or)}
+input[type=text],textarea{
+  display:block;width:100%;max-width:560px;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.16);
+  background:rgba(10,5,24,.5);color:inherit;font:inherit;
+}
+textarea{min-height:110px;resize:vertical}
+textarea.court{min-height:72px}
+input[type=text]:focus-visible,textarea:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+::placeholder{color:#9a8dba}
+.coche{display:flex;gap:10px;align-items:flex-start;max-width:60ch;cursor:pointer}
+.coche input{margin-top:5px;width:18px;height:18px;accent-color:var(--or);flex:none}
+.note{font-size:14px;color:var(--brume);max-width:62ch}
+.erreur{color:#ffb4a8}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.actions.centre{justify-content:center}
+.bouton{
+  border:0;border-radius:999px;padding:14px 26px;background:var(--or);color:#2a1650;font:800 17px/1 var(--texte);cursor:pointer;
+  box-shadow:0 8px 22px rgba(232,189,99,.25);
+}
+.bouton:hover{filter:brightness(1.07)}
+.bouton:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.bouton.second{background:transparent;color:var(--or);border:1.5px solid var(--or);box-shadow:none}
+.lien{background:none;border:0;padding:6px 0;color:var(--or);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.option{
+  text-align:left;border:1.5px solid var(--or-doux);border-radius:16px;padding:16px;background:rgba(232,189,99,.07);color:inherit;font:inherit;cursor:pointer;
+  display:flex;flex-direction:column;gap:6px;
+}
+.option:hover,.option:focus-visible{border-color:var(--or)}
+.option b{font:400 20px/1.2 var(--titre);color:var(--or)}
+.option span{color:var(--brume);font-size:15px}
+
+/* Table de tirage */
+.tour{border:1.5px solid var(--or-doux);border-radius:14px;padding:10px 14px;text-align:center;background:rgba(232,189,99,.07);scroll-margin-top:8px}
+.tour span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--brume);margin-right:8px}
+.tour b{font:400 21px/1.2 var(--titre);color:var(--or)}
+.tour p{color:var(--brume);font-size:15px;min-height:2.9em;margin-top:2px}
+.paquet{display:flex;flex-wrap:wrap;margin:0 auto;padding:calc(18px - var(--mt,0px)) 0 8px;scroll-margin-top:8px}
+.paquet button{
+  flex:none;width:var(--pw,64px);aspect-ratio:480/860;margin-left:var(--ml,-34px);margin-top:var(--mt,0px);padding:0;border:0;border-radius:6px;cursor:pointer;
+  background:url(cartes/dos.webp) center/cover;box-shadow:-2px -1px 6px rgba(0,0,0,.5);
+  transform:translateY(var(--lift,0px));transition:transform .15s ease;-webkit-tap-highlight-color:transparent;
+}
+.paquet button:hover,.paquet button:focus-visible{--lift:-10px}
+.paquet button.prise{visibility:hidden}
+.paquet.fini button{cursor:default;opacity:.35}
+.paquet.attente button{filter:brightness(.72)}
+.tapis{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;padding:14px 6px;border-radius:18px;background:rgba(10,5,24,.35);border:1px solid rgba(255,255,255,.08)}
+.tapis.dix{--cw:clamp(66px, 20vw, 108px)}
+.case{display:flex;flex-direction:column;gap:6px;align-items:center;width:var(--cw)}
+.case .nom{font-size:13px;color:var(--brume);text-align:center;line-height:1.25;min-height:2.5em}
+.case .nom b{color:var(--sakura);font-weight:800}
+.emplacement{position:relative;width:100%;aspect-ratio:480/860;border-radius:10px;border:1.5px dashed var(--or-doux);perspective:900px}
+.case.active .emplacement{border-color:var(--or);border-style:solid;box-shadow:0 0 0 3px rgba(232,189,99,.25)}
+.carte{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.carte.vue{transform:rotateY(180deg)}
+.carte img{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;backface-visibility:hidden;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.carte .face{transform:rotateY(180deg)}
+.carte.envers .face{transform:rotateY(180deg) rotate(180deg)}
+@keyframes appel{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bouton.appel{animation:appel .3s 2}
+
+.lecture{border:1.5px solid rgba(246,169,198,.45);border-radius:18px;padding:20px 18px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(135deg,rgba(246,169,198,.12),rgba(99,214,200,.08))}
+.lecture h3{font:400 22px/1.25 var(--titre);color:var(--or);margin:8px 0 0}
+.lecture p{max-width:66ch;white-space:pre-wrap}
+.lecture .finale{color:var(--sakura);font-style:italic}
+.lecture .curseur::after{content:"▍";color:var(--or);animation:cl 1s steps(2) infinite}
+@keyframes cl{to{opacity:0}}
+.attente{display:flex;gap:12px;align-items:center;color:var(--brume)}
+.attente i{width:14px;height:14px;border-radius:50%;border:2px solid var(--or);border-top-color:transparent;animation:tourne .9s linear infinite;flex:none}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.cle{font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+@media print{ body{background:#fff;color:#222} .marque,.actions,footer,.note,.attente{display:none!important} .lecture{border:0;background:none;padding:0} .lecture h3{color:#7a4b8f} .tapis{background:none;border:0} .carte img{box-shadow:none} }
+.recu{border:1.5px solid var(--or);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;background:rgba(232,189,99,.08)}
+.recu ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px}
+.recu li b{color:var(--sakura)}
+footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:16px;display:flex;flex-direction:column;gap:6px}
+footer a{color:var(--or)}
+@media (max-width:560px){
+  .page{padding:18px 12px 48px}
+  .deux{grid-template-columns:1fr}
+  h1{text-align:center}
+}
+@media (prefers-reduced-motion: reduce){ .carte{transition:none} .paquet button{transition:none} }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="marque"><a href="/">Tarot Sakura</a><span>Ta lecture</span></header>
+
+  <!-- 1. La question -->
+  <section id="e-question">
+    <div class="bloc">
+      <span class="etape" id="sur-titre">Ta lecture écrite</span>
+      <h1>Ta question, tes cartes, ta lecture</h1>
+      <p class="doux">Merci pour ta confiance 🌸 Colle ici la clé reçue avec ton achat, écris ta question, puis mélange et tire tes cartes à la main. Ta lecture s'écrit ensuite sous tes yeux, en une minute.</p>
+    </div>
+
+    <div class="bloc">
+      <label class="etape" for="cle">Ta clé (reçue par e-mail après l'achat)</label>
+      <input type="text" id="cle" class="cle" maxlength="60" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">
+      <p class="note" id="sans-cle">Pas encore de clé ? Fais d'abord <a href="/">ton tirage gratuit</a> : la lecture écrite t'est proposée juste en dessous, de 2 à 9 € selon le tirage. La clé arrive dans l'e-mail de confirmation.</p>
+    </div>
+
+    <div class="bloc">
+      <label class="etape" for="prenom">Ton prénom</label>
+      <input type="text" id="prenom" maxlength="40" autocomplete="given-name">
+    </div>
+
+    <div class="bloc">
+      <span class="etape">Tu es (facultatif)</span>
+      <div class="choix" id="genres">
+        <label><input type="radio" name="genre" value="femme"> Une femme</label>
+        <label><input type="radio" name="genre" value="homme"> Un homme</label>
+        <label><input type="radio" name="genre" value="non dit" checked> Je préfère ne pas le dire</label>
+      </div>
+    </div>
+
+    <div class="bloc">
+      <label class="etape" for="question">Ta question</label>
+      <textarea id="question" maxlength="600"></textarea>
+      <p class="note">Une seule question, avec tes mots. Plus elle est précise, plus ta lecture le sera.</p>
+    </div>
+
+    <div class="bloc">
+      <label class="etape" for="contexte">Ce que tu veux bien me raconter (facultatif)</label>
+      <textarea id="contexte" class="court" maxlength="1200"></textarea>
+    </div>
+
+    <label class="coche"><input type="checkbox" id="majeure"> <span>J'ai 18 ans ou plus.</span></label>
+
+    <p class="note">Tes cartes sont tirées au hasard, par toi. C'est une guidance, pas une certitude : rien sur la santé ni l'argent, et la décision te revient toujours.</p>
+    <p class="note">Ta question sert uniquement à écrire ta lecture. Elle n'est transmise à personne d'autre.</p>
+
+    <p class="erreur" id="err-question" hidden aria-live="polite"></p>
+    <div class="actions"><button class="bouton" id="continuer" type="button">Continuer vers mes cartes</button></div>
+  </section>
+
+  <!-- 2. Le tirage à lire -->
+  <section id="e-choix" hidden>
+    <div class="actions"><button class="lien" id="retour-question-2" type="button">← Modifier ma question</button></div>
+    <div class="bloc">
+      <span class="etape" id="choix-etape">Ta clé est bonne</span>
+      <h1>Quel tirage veux-tu lire ?</h1>
+      <p class="doux" id="choix-texte"></p>
+    </div>
+    <div class="deux" id="choix-tirages"></div>
+  </section>
+
+  <!-- 3. Le tirage -->
+  <section id="e-table" hidden>
+    <div class="actions"><button class="lien" id="retour-question" type="button">← Modifier ma question</button></div>
+    <div class="bloc">
+      <span class="etape">Mélange et tire tes cartes</span>
+      <p class="doux"><span id="aide" aria-live="polite"></span></p>
+    </div>
+    <div class="actions centre"><button class="bouton" id="melanger" type="button">Mélanger les cartes</button></div>
+    <div class="tour" id="tour" hidden aria-live="polite"><span id="tour-num"></span><b id="tour-nom"></b><p id="tour-role"></p></div>
+    <div class="paquet" id="paquet"></div>
+    <div class="tapis" id="tapis"></div>
+  </section>
+
+  <!-- 3. La lecture -->
+  <section id="e-fin" hidden>
+    <div class="bloc">
+      <span class="etape" id="fin-etape">Ta lecture</span>
+      <h1 id="fin-titre"></h1>
+      <p class="doux" id="fin-question"></p>
+    </div>
+    <div class="tapis" id="tapis-fin"></div>
+    <ol id="fin-cartes" class="note" hidden></ol>
+    <p class="attente" id="attente"><i></i><span>Je regarde tes cartes…</span></p>
+    <div class="lecture" id="texte" hidden></div>
+    <p class="erreur" id="fin-erreur" hidden aria-live="polite"></p>
+    <div class="actions" id="fin-reessayer" hidden><button class="bouton" id="reessayer" type="button">Réessayer</button></div>
+    <div class="actions" id="fin-actions" hidden><button class="bouton second" id="imprimer" type="button">Enregistrer ma lecture (PDF)</button></div>
+    <p class="note" id="fin-note" hidden>Enregistre ta lecture maintenant : cette page ne la garde pas une fois fermée. Prends ce qui te parle, laisse le reste 🤍</p>
+  </section>
+
+  <footer>
+    <span>Le tarot est une guidance et un divertissement. Il ne remplace pas l'avis d'un professionnel pour ta santé, ton argent ou tes décisions importantes.</span>
+    <span><a href="/">tarot-sakura.com</a></span>
+  </footer>
+</div>
+
+<!-- Formulaire lu par Netlify au dépôt : garde une trace de chaque lecture livrée (prénom, question, cartes, texte). Jamais affiché. -->
+<form name="lecture-payee" method="POST" data-netlify="true" netlify-honeypot="site-web" hidden>
+  <input type="hidden" name="form-name" value="lecture-payee">
+  <input name="site-web">
+  <input name="reference"><input name="prenom"><input name="genre"><input name="cle"><input name="tirage">
+  <textarea name="question"></textarea><textarea name="contexte"></textarea>
+  <textarea name="cartes"></textarea><textarea name="lecture"></textarea>
+</form>
+
+<script src="data.js"></script>
+<script src="offres.js"></script>
+<script>
+(function(){
+  "use strict";
+  var T = window.TAROT, PART_ENVERS = 0.35;
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  function hasard(){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }
+  function melanger(l){ l=l.slice(); for(var i=l.length-1;i>0;i--){ var j=Math.floor(hasard()*(i+1)), t=l[i]; l[i]=l[j]; l[j]=t; } return l; }
+  function suivre(nom, d){ try{ if(window.umami && umami.track) umami.track(nom, d); }catch(e){} }
+
+  // Deux formules : 5 cartes (par défaut) ou croix celtique, avec le lien …/tirage-prive.html#celtique
+  var CINQ = [
+    {t:"Toi en ce moment", i:"Là où tu en es, au fond."},
+    {t:"Ce que tu ne vois pas", i:"Ce qui t'échappe pour l'instant."},
+    {t:"Ce qui bloque", i:"Ce qui retient les choses."},
+    {t:"Ce qui peut t'aider", i:"L'appui sur lequel tu peux compter."},
+    {t:"Vers quoi ça va", i:"La tendance, si rien ne change."}
+  ];
+  var PRIVE = { id:"prive", nom:"Lecture privée", desc:"Toi en ce moment, ce que tu ne vois pas, ce qui bloque, ce qui peut t'aider, vers quoi ça va.", pos:CINQ };
+  function tirageParId(id){ if(id==="prive") return PRIVE; var s=T.spreads.filter(function(x){ return x.id===id; })[0]; return s||null; }
+  var POS = CINQ, FORMULE = "Lecture privée, 5 cartes", TIRAGE = PRIVE, PALIER = 5;
+  function choisirTirage(s){
+    TIRAGE=s; POS=s.pos.map(function(p){ return {t:p.t, i:p.i}; }); FORMULE=s.nom+", "+POS.length+" carte"+(POS.length>1?"s":"");
+    $("tapis").classList.toggle("dix", POS.length>=7); $("tapis-fin").classList.toggle("dix", POS.length>=7);
+    $("sur-titre").textContent = s.nom;
+  }
+  var voulu = ""; try{ voulu = new URLSearchParams(location.search).get("tirage")||""; }catch(e){}
+
+  var etat = { cartes:[], prises:[], melange:false, mode:"", tour:0 };
+  var REF = "TS-" + String(Math.floor(hasard()*9000)+1000) + "-" + String(Math.floor(hasard()*90)+10);
+  var ECRANS = ["e-question","e-choix","e-table","e-fin"];
+  function montrer(id){
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    ECRANS.forEach(function(x){ $(x).hidden = (x!==id); });
+    function haut(){ try{ window.scrollTo({top:0,left:0,behavior:"instant"}); }catch(e){ window.scrollTo(0,0); } }
+    haut(); requestAnimationFrame(haut); setTimeout(haut,80);
+    if(id==="e-table") disposer();
+  }
+
+  // ----- 1. La question
+  function genre(){ var r="non dit"; Array.prototype.forEach.call(document.querySelectorAll('input[name="genre"]'),function(x){ if(x.checked) r=x.value; }); return r; }
+  function lire(){
+    return { cle:$("cle").value.trim().toUpperCase(), prenom:$("prenom").value.trim(), genre:genre(),
+             question:$("question").value.trim(), contexte:$("contexte").value.trim() };
+  }
+  if(location.search){ try{ var k=new URLSearchParams(location.search).get("cle"); if(k) $("cle").value=k; }catch(e){} }
+  function erreurCle(code){
+    return code==="utilisee" ? "Cette clé a déjà servi pour une lecture. Chaque clé donne droit à une lecture ; pour une nouvelle question, il faut une nouvelle lecture."
+         : code==="desactivee" ? "Cette clé n'est plus active. Si tu penses que c'est une erreur, écris-moi avec ton e-mail d'achat."
+         : code==="config" ? "La page n'est pas encore prête à écrire des lectures. Réessaie un peu plus tard."
+         : "Je ne reconnais pas cette clé. Vérifie-la dans ton e-mail d'achat (elle ressemble à XXXXX-XXXXX-XXXXX-XXXXX).";
+  }
+  $("continuer").addEventListener("click",function(){
+    var d=lire(), m="", cible=null;
+    if(d.cle.length<8){ m="Il me faut ta clé, reçue avec ton achat."; cible=$("cle"); }
+    else if(!d.prenom){ m="Il me manque ton prénom."; cible=$("prenom"); }
+    else if(d.question.length<8){ m="Écris ta question, même en une phrase."; cible=$("question"); }
+    else if(!$("majeure").checked){ m="Cette lecture est réservée aux personnes majeures : coche la case pour continuer."; cible=$("majeure"); }
+    $("err-question").hidden = !m; $("err-question").textContent = m;
+    if(m){ cible.focus(); return; }
+    var b=$("continuer"); b.disabled=true; b.textContent="Je vérifie ta clé…";
+    fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:d.cle}) })
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(x){
+        if(!x.ok){ $("err-question").hidden=false; $("err-question").textContent=erreurCle(x.j&&x.j.erreur); $("cle").focus(); suivre("lecture-cle-refusee",{raison:x.j&&x.j.erreur}); return; }
+        PALIER = x.j.palier||5; suivre("lecture-question-ecrite",{palier:PALIER}); proposerTirages();
+      })
+      .catch(function(){ $("err-question").hidden=false; $("err-question").textContent="La connexion a coupé. Réessaie dans un instant."; })
+      .then(function(){ b.disabled=false; b.textContent="Continuer vers mes cartes"; });
+  });
+  $("retour-question").addEventListener("click",function(){ montrer("e-question"); });
+  $("retour-question-2").addEventListener("click",function(){ montrer("e-question"); });
+
+  // ----- 2. Le tirage à lire, selon le palier de la clé
+  function proposerTirages(){
+    var ids=(OFFRES.paliers[PALIER]||OFFRES.paliers[5]).tirages, z=$("choix-tirages"); z.textContent="";
+    var liste=ids.map(tirageParId).filter(Boolean);
+    if(voulu && liste.some(function(s){ return s.id===voulu; })){ choisirTirage(tirageParId(voulu)); montrer("e-table"); preparer(false); return; }
+    if(liste.length===1){ choisirTirage(liste[0]); montrer("e-table"); preparer(false); return; }
+    $("choix-texte").textContent="Ta clé ouvre une lecture en "+liste[0].pos.length+(liste.every(function(s){ return s.pos.length===liste[0].pos.length; })?"":" à "+liste[liste.length-1].pos.length)+" cartes. Choisis le tirage qui va avec ta question.";
+    liste.forEach(function(s){
+      var b=el("button","option"); b.type="button";
+      b.appendChild(el("b",null,s.nom+" · "+s.pos.length+" carte"+(s.pos.length>1?"s":""))); b.appendChild(el("span",null,s.desc||s.court||""));
+      b.addEventListener("click",function(){ choisirTirage(s); montrer("e-table"); preparer(false); });
+      z.appendChild(b);
+    });
+    montrer("e-choix");
+  }
+
+  // ----- 3. La table
+  function tapis(cible, avecCartes){
+    cible.textContent="";
+    POS.forEach(function(p,i){
+      var c=el("div","case"), e=el("div","emplacement");
+      if(avecCartes && etat.prises[i]){ e.style.border="0"; e.appendChild(carte(etat.prises[i], true)); }
+      c.appendChild(e);
+      var n=el("div","nom"); n.appendChild(el("b",null,(i+1)+". ")); n.appendChild(document.createTextNode(p.t)); c.appendChild(n);
+      cible.appendChild(c);
+    });
+  }
+  function carte(t, vue){
+    var c=el("div","carte"+(t.envers?" envers":"")+(vue?" vue":""));
+    var d=new Image(); d.src="cartes/dos.webp"; d.alt=""; d.className="dos";
+    var f=new Image(); f.src="cartes/"+t.c.id+".webp"; f.alt=t.c.nom+(t.envers?", à l'envers":", à l'endroit"); f.className="face";
+    c.appendChild(d); c.appendChild(f); return c;
+  }
+  function preparer(melange){
+    etat.cartes = melanger(T.cards).map(function(c){ return { c:c, envers: hasard()<PART_ENVERS }; });
+    etat.prises=[]; etat.melange=!!melange; etat.tour++;
+    tapis($("tapis"), false);
+    var p=$("paquet"); p.textContent=""; p.className="paquet"+(melange?"":" attente");
+    etat.cartes.forEach(function(t,i){
+      var b=el("button"); b.type="button"; b.setAttribute("aria-label","Carte "+(i+1)+", face cachée");
+      b.addEventListener("click",function(){ prendre(t,b); }); p.appendChild(b);
+    });
+    $("melanger").className = melange ? "bouton second" : "bouton";
+    $("melanger").textContent = melange ? "Mélanger encore" : "Mélanger les cartes";
+    majAide(); disposer();
+  }
+  function disposer(){
+    var p=$("paquet"), n=p.children.length; if(!n) return;
+    var Wd=p.parentNode.clientWidth, petit=Wd<560, pw=petit?50:64, pasMin=petit?24:28, pasMax=petit?34:40;
+    var parRangMax=Math.max(1, Math.floor((Wd-pw)/pasMin)+1), rangs=Math.ceil(n/parRangMax), parRang=Math.ceil(n/rangs);
+    var pas=parRang>1? Math.min(pasMax, Math.floor((Wd-pw)/(parRang-1))) : pw;
+    var h=pw*860/480, mt=rangs>1? (petit? -Math.round(h*.5) : 14) : 0;
+    p.style.setProperty("--pw",pw+"px"); p.style.setProperty("--ml",(pas-pw)+"px"); p.style.setProperty("--mt",mt+"px");
+    p.style.paddingLeft=(pw-pas)+"px"; p.style.width=(parRang*pas+(pw-pas)+1)+"px";
+  }
+  window.addEventListener("resize", disposer);
+  var enCours=false;
+  function melangerJeu(){
+    if(enCours) return;
+    preparer(true); suivre("lecture-cartes-melangees");
+    var p=$("paquet"), bs=p.children;
+    if(!bs[0].animate || matchMedia("(prefers-reduced-motion: reduce)").matches){ caler(); return; }
+    enCours=true; $("melanger").disabled=true; p.style.pointerEvents="none";
+    $("aide").textContent="Les cartes se mélangent…"; $("tour").hidden=true;
+    var pr=p.getBoundingClientRect(), cx=pr.left+pr.width/2, cy=pr.top+pr.height/2, large=pr.width>500, n=bs.length, d=2900, fin=0;
+    Array.prototype.forEach.call(bs,function(b,i){
+      var r=b.getBoundingClientRect(), dx=cx-(r.left+r.width/2), dy=cy-(r.top+r.height/2);
+      var s=(i%2?1:-1), k=(large?80:46)+(i%4)*7, rot=s*(4+i%3), a=Math.round(i*(220/n));
+      function tas(x,y,q){ return "translate("+(dx+x)+"px,"+(dy+y)+"px) rotate("+q+"deg)"; }
+      b.animate([{transform:"none"},{transform:tas(0,0,0),offset:.2},{transform:tas(s*k,4,rot),offset:.32},{transform:tas(0,0,0),offset:.44},
+        {transform:tas(-s*k,8,-rot),offset:.56},{transform:tas(0,0,0),offset:.68},{transform:tas(s*k*.7,4,rot),offset:.76},{transform:tas(0,0,0),offset:.84},{transform:"none"}],
+        {duration:d, delay:a, easing:"ease-in-out", fill:"backwards"});
+      fin=Math.max(fin,d+a);
+    });
+    setTimeout(function(){ enCours=false; $("melanger").disabled=false; p.style.pointerEvents=""; majAide(); caler(); }, fin+60);
+  }
+  function caler(){ if(window.innerWidth<560) $("tour").scrollIntoView({behavior:"smooth",block:"start"}); }
+  $("melanger").addEventListener("click", melangerJeu);
+  function majAide(){
+    var n=POS.length, k=etat.prises.length;
+    var quoi = n>1 ? "tes "+n+" cartes" : "ta carte";
+    if(!etat.melange) $("aide").textContent = "Pense à ta question, mélange le jeu, puis choisis "+quoi+".";
+    else if(k<n) $("aide").textContent = "Le jeu est mélangé. Choisis "+quoi+(n>1?", une par une.":".");
+    else $("aide").textContent = n>1 ? "Tes cartes se retournent." : "Ta carte se retourne.";
+    var actif = etat.melange && k<n;
+    $("tour").hidden = !actif;
+    if(actif){ $("tour-num").textContent="Carte "+(k+1)+" sur "+n; $("tour-nom").textContent=POS[k].t; $("tour-role").textContent=POS[k].i; }
+    Array.prototype.forEach.call($("tapis").children,function(c,i){ c.classList.toggle("active", actif && i===k); });
+  }
+  function prendre(t, bouton){
+    if(!etat.melange){ var m=$("melanger"); m.classList.remove("appel"); void m.offsetWidth; m.classList.add("appel"); $("aide").textContent="Mélange d'abord le jeu avec le bouton, puis choisis."; return; }
+    var n=POS.length; if(etat.prises.length>=n || bouton.classList.contains("prise")) return;
+    var i=etat.prises.length; etat.prises.push(t);
+    var e=$("tapis").children[i].querySelector(".emplacement"), dep=bouton.getBoundingClientRect();
+    bouton.classList.add("prise"); bouton.disabled=true;
+    e.style.border="0"; var c=carte(t,false); e.appendChild(c);
+    var arr=e.getBoundingClientRect();
+    if(c.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+      c.animate([{transform:"translate("+(dep.left-arr.left)+"px,"+(dep.top-arr.top)+"px) scale("+(dep.width/arr.width)+")", transformOrigin:"top left"},{transform:"none", transformOrigin:"top left"}],{duration:420,easing:"cubic-bezier(.2,.7,.2,1)"});
+    }
+    majAide();
+    if(etat.prises.length===n) reveler();
+  }
+  function reveler(){
+    var tour=etat.tour;
+    $("paquet").classList.add("fini"); $("melanger").disabled=true;
+    Array.prototype.forEach.call($("paquet").children,function(b){ b.disabled=true; });
+    $("tapis").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+    var cartes=$("tapis").querySelectorAll(".carte"), pas=cartes.length>5?420:650;
+    Array.prototype.forEach.call(cartes,function(c,i){ setTimeout(function(){ if(etat.tour===tour) c.classList.add("vue"); }, 700+i*pas); });
+    setTimeout(function(){ if(etat.tour===tour) envoyer(); }, 700+cartes.length*pas+1400);
+  }
+
+  // ----- 3. La lecture
+  function lignesCartes(){
+    return etat.prises.map(function(t,i){ return (i+1)+". "+POS[i].t+" : "+t.c.nom+" ("+(t.envers?"à l'envers":"à l'endroit")+")"; });
+  }
+  function rendre(texte, enCours){
+    var z=$("texte"); z.textContent=""; z.hidden=false;
+    var blocs=texte.split(/\n+/), dernierP=null;
+    blocs.forEach(function(l){
+      l=l.trim(); if(!l) return;
+      if(/^##\s*/.test(l)){ z.appendChild(el("h3",null,l.replace(/^##\s*/,""))); }
+      else { dernierP=el("p",null,l); z.appendChild(dernierP); }
+    });
+    if(!enCours && dernierP) dernierP.classList.add("finale");
+    if(enCours){ var c=dernierP||z; c.classList.add("curseur"); }
+  }
+  var tentative=0;
+  function envoyer(){
+    var d=lire(), lignes=lignesCartes(); tentative++;
+    $("fin-titre").textContent=(POS.length>1?"Tes cartes, ":"Ta carte, ")+d.prenom;
+    $("fin-question").textContent="Ta question : « "+d.question+" »";
+    tapis($("tapis-fin"), true);
+    var ol=$("fin-cartes"); ol.textContent=""; ol.hidden=false;
+    etat.prises.forEach(function(t,i){ var li=el("li"); li.appendChild(el("b",null,POS[i].t+" : ")); li.appendChild(document.createTextNode(t.c.nom+(t.envers?", à l'envers":", à l'endroit"))); ol.appendChild(li); });
+    $("attente").hidden=false; $("texte").hidden=true; $("fin-erreur").hidden=true; $("fin-reessayer").hidden=true; $("fin-actions").hidden=true; $("fin-note").hidden=true;
+    montrer("e-fin");
+    var phrases=["Je regarde tes cartes…","Je lis la première…","J'écris ta lecture, ça arrive…"], pi=0;
+    var minuteur=setInterval(function(){ pi=(pi+1)%phrases.length; $("attente").lastChild.textContent=phrases[pi]; },4000);
+    var corps={ cle:d.cle, prenom:d.prenom, genre:d.genre, question:d.question, contexte:d.contexte, tirage:FORMULE,
+      cartes: etat.prises.map(function(t,i){ return { position:POS[i].t, nom:t.c.nom, envers:!!t.envers, mots:t.c.mots||"", sens:(t.envers? t.c.envers : t.c.endroit)||"" }; }) };
+    var texte="";
+    function rate(msg){
+      clearInterval(minuteur); $("attente").hidden=true;
+      $("fin-erreur").hidden=false; $("fin-erreur").textContent=msg; $("fin-reessayer").hidden=false;
+      suivre("lecture-echouee");
+    }
+    fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps) })
+      .then(function(r){
+        if(!r.ok){ return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.erreur||"http"); }); }
+        var lecteur=r.body.getReader(), dec=new TextDecoder();
+        function suite(){
+          return lecteur.read().then(function(x){
+            if(x.done) return;
+            texte+=dec.decode(x.value,{stream:true});
+            if($("attente").hidden===false){ clearInterval(minuteur); $("attente").hidden=true; }
+            rendre(texte,true); return suite();
+          });
+        }
+        return suite();
+      })
+      .then(function(){
+        if(texte.trim().length<200) throw new Error("vide");
+        rendre(texte,false); $("fin-actions").hidden=false; $("fin-note").hidden=false;
+        suivre("lecture-livree");
+        // trace pour Tarot Sakura (formulaire Netlify), sans bloquer l'affichage
+        try{
+          fetch("/",{ method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
+            body:new URLSearchParams({"form-name":"lecture-payee", reference:REF, prenom:d.prenom, genre:d.genre, cle:d.cle, tirage:FORMULE, question:d.question, contexte:d.contexte, cartes:lignes.join("\n"), lecture:texte}).toString() });
+        }catch(e){}
+      })
+      .catch(function(e){
+        var code=String(e&&e.message||"");
+        if(code==="utilisee"||code==="inconnue"||code==="desactivee") rate(erreurCle(code));
+        else if(texte.trim().length>200){ rendre(texte,false); $("fin-actions").hidden=false; $("fin-note").hidden=false; }
+        else rate("La lecture n'a pas pu s'écrire jusqu'au bout. Tes cartes restent les mêmes : réessaie avec le bouton, ta clé n'est pas décomptée tant que la lecture n'est pas arrivée.");
+      });
+  }
+  $("reessayer").addEventListener("click",function(){ if(tentative>=3){ $("fin-erreur").textContent="Ça ne passe toujours pas. Fais une capture de cet écran et envoie-la-moi en message privé avec ton e-mail d'achat : je t'écris ta lecture moi-même."; return; } envoyer(); });
+  $("imprimer").addEventListener("click",function(){ suivre("lecture-enregistree"); window.print(); });
+})();
+</script>
+</body>
+</html>
