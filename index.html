@@ -449,32 +449,32 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <div class="offre" id="offre" hidden>
         <p><b id="offre-titre"></b> <span id="offre-texte"></span></p>
         <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">J'ai déjà payé : lire mes cartes</button><button class="lien" id="vers-demande" type="button">Ou demander une lecture gratuite en message privé</button></div>
-        <form class="demande" id="payee" novalidate hidden>
-          <p class="petit" id="p-intro"></p>
-          <label class="etape" for="p-email">L'e-mail que tu as utilisé pour payer</label>
-          <input class="champ" type="email" id="p-email" maxlength="120" autocomplete="email" inputmode="email" placeholder="prenom@exemple.fr">
-          <button class="lien" id="vers-p-cle" type="button">J'ai une clé plutôt qu'un e-mail</button>
-          <div id="p-cle-bloc" hidden>
-            <label class="etape" for="p-cle">Ta clé</label>
-            <input class="champ cle" type="text" id="p-cle" maxlength="60" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">
-          </div>
-          <label class="etape" for="p-prenom">Ton prénom</label>
-          <input class="champ" type="text" id="p-prenom" maxlength="40" autocomplete="given-name">
-          <label class="etape" for="p-question">Ta question</label>
-          <textarea class="champ" id="p-question" maxlength="600" placeholder="Ce que tu veux vraiment savoir"></textarea>
-          <label class="etape" for="p-contexte">Ce que tu veux bien me raconter (facultatif)</label>
-          <textarea class="champ" id="p-contexte" maxlength="1200"></textarea>
-          <label class="case"><input type="checkbox" id="p-age"> <span>J'ai 18 ans ou plus</span></label>
-          <div class="actions"><button class="bouton" type="submit" id="p-lire">Lire mes cartes</button></div>
-          <p class="petit">C'est une guidance, pas une certitude : rien sur la santé ni l'argent, et la décision te revient toujours. Ta question sert uniquement à écrire ta lecture.</p>
-          <p class="bientot" hidden aria-live="polite"></p>
-        </form>
       </div>
+      <div class="actions" id="sans-offre"><button class="bouton" id="vers-demande-2" type="button">Demander ma lecture</button><button class="lien" id="vers-cle-2" type="button">J'ai déjà payé : lire mes cartes</button></div>
+      <form class="demande" id="payee" novalidate hidden>
+        <p class="petit" id="p-intro"></p>
+        <label class="etape" for="p-email">L'e-mail que tu as utilisé pour payer</label>
+        <input class="champ" type="email" id="p-email" maxlength="120" autocomplete="email" inputmode="email" placeholder="prenom@exemple.fr">
+        <button class="lien" id="vers-p-cle" type="button">J'ai une clé plutôt qu'un e-mail</button>
+        <div id="p-cle-bloc" hidden>
+          <label class="etape" for="p-cle">Ta clé</label>
+          <input class="champ cle" type="text" id="p-cle" maxlength="60" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">
+        </div>
+        <label class="etape" for="p-prenom">Ton prénom</label>
+        <input class="champ" type="text" id="p-prenom" maxlength="40" autocomplete="given-name">
+        <label class="etape" for="p-question">Ta question</label>
+        <textarea class="champ" id="p-question" maxlength="600" placeholder="Ce que tu veux vraiment savoir"></textarea>
+        <label class="etape" for="p-contexte">Ce que tu veux bien me raconter (facultatif)</label>
+        <textarea class="champ" id="p-contexte" maxlength="1200"></textarea>
+        <label class="case"><input type="checkbox" id="p-age"> <span>J'ai 18 ans ou plus</span></label>
+        <div class="actions"><button class="bouton" type="submit" id="p-lire">Lire mes cartes</button></div>
+        <p class="petit">C'est une guidance, pas une certitude : rien sur la santé ni l'argent, et la décision te revient toujours. Ta question sert uniquement à écrire ta lecture.</p>
+        <p class="bientot" hidden aria-live="polite"></p>
+      </form>
       <p class="attente" id="p-attente" hidden><i></i><span>Je regarde tes cartes…</span></p>
       <div class="lecture" id="p-texte" hidden></div>
       <div class="actions" id="p-actions" hidden><button class="bouton" id="p-imprimer" type="button">Enregistrer ma lecture (PDF)</button></div>
       <p class="petit" id="p-note" hidden>Enregistre ta lecture maintenant : la page ne la garde pas une fois fermée. Prends ce qui te parle, laisse le reste 🤍</p>
-      <div class="actions" id="sans-offre"><button class="bouton" id="vers-demande-2" type="button">Demander ma lecture</button></div>
       <form class="demande" id="demande" name="lecture-gratuite" method="POST" data-netlify="true" netlify-honeypot="site-web" novalidate hidden>
         <input type="hidden" name="form-name" value="lecture-gratuite">
         <p hidden><label>Ne pas remplir : <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
@@ -775,7 +775,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     try{ localStorage.setItem("ts_dernier_tirage", JSON.stringify({ tirage:s.id, nom:s.nom, question:q, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"),
       cartes: etat.prises.map(function(t){ return { id:t.c.id, envers:!!t.envers }; }), date:new Date().toISOString() })); }catch(e){}
     var o = (typeof offrePour==="function") ? offrePour(s.id) : null, dispo = o && o.lien && o.lien.indexOf("http")===0;
-    $("offre").hidden=!dispo; $("sans-offre").hidden=dispo; $("vers-demande").hidden=false; $("vers-cle").hidden=false; $("offre-lien").hidden=false;
+    $("offre").hidden=!dispo; $("sans-offre").hidden=dispo; $("vers-demande").hidden=false; $("vers-cle").hidden=false; $("vers-cle-2").hidden=false; $("offre-lien").hidden=false;
     $("payee").hidden=true; $("p-attente").hidden=true; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
     if(dispo){
       var n=etat.prises.length;
@@ -885,7 +885,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   // Lecture payante directement sous le tirage : la clé, puis la lecture des cartes affichées
   var retourPaiement=false;
   function ouvrirPayee(apresPaiement){
-    var f=$("payee"); f.hidden=false; $("vers-cle").hidden=true;
+    var f=$("payee"); f.hidden=false; $("vers-cle").hidden=true; $("vers-cle-2").hidden=true;
     if(apresPaiement){ $("offre-lien").hidden=true; $("vers-demande").hidden=true; $("offre-titre").textContent="Ta lecture arrive 🌸"; $("offre-texte").textContent="Tes cartes sont au-dessus, ta question est notée."; }
     $("p-intro").textContent = apresPaiement ? "Merci 🌸 Entre l'e-mail que tu viens d'utiliser pour payer : je retrouve ton achat et j'écris ta lecture." : "Entre l'e-mail que tu as utilisé pour payer, et je lis les cartes ci-dessus.";
     if(!$("p-question").value) $("p-question").value=$("question").value.trim();
@@ -894,7 +894,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     ($("p-cle-bloc").hidden ? $("p-email") : $("p-cle")).focus();
     f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
   }
-  $("vers-cle").addEventListener("click",function(){ ouvrirPayee(false); });
+  $("vers-cle").addEventListener("click",function(){ ouvrirPayee(false); }); $("vers-cle-2").addEventListener("click",function(){ ouvrirPayee(false); });
   $("vers-p-cle").addEventListener("click",function(){ $("p-cle-bloc").hidden=false; this.hidden=true; $("p-cle").focus(); });
   // Retour de Payhip (?paye=1) : on remet le tirage gardé en mémoire et on ouvre directement le formulaire
   function restaurerTirage(){
