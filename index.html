@@ -849,7 +849,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   function enregistrer(email){
     // Sur le vrai site (Netlify), l'adresse part dans le formulaire « reservation » du tableau de bord Netlify
     if(!window.claude || !window.claude.use){
-      return fetch("/api/demande",{ method:"POST", headers:{"Content-Type":"application/json"},
+      return fetch(api("/api/demande"),{ method:"POST", headers:{"Content-Type":"application/json"},
         body:JSON.stringify({ prenom:"(réservation du jeu)", reseau:"E-mail", contact:email, question:"Réserver le jeu Anime Sakura, 78 cartes", majeure:"oui", tirage:"reservation" })
       }).then(function(r){ if(!r.ok) throw new Error("refus"); });
     }
@@ -942,7 +942,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       bouton.disabled=true; dire(email?"Je vérifie ton paiement…":"Je vérifie ta clé…"); tentative++;
       // Après un paiement, le signal de Payhip peut mettre quelques secondes à arriver : on réessaie jusqu'à 45 s
       function verifier(essai){
-        return fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:corps.cle, email:email, cartes:corps.cartes}) })
+        return fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:corps.cle, email:email, cartes:corps.cartes}) })
         .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
           if(!r.ok){
             if(j.erreur==="aucun_achat" && retourPaiement && essai<9){ dire("Je vérifie ton paiement… ("+(essai+1)+")"); return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return verifier(essai+1); }); }
@@ -964,7 +964,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
           texte=tx; $("p-attente").hidden=true;
           if(texte.trim().length<120) throw new Error("vide");
           rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; suivre("lecture-livree",{tirage:s.id, ou:"accueil"});
-          try{ fetch("/api/trace",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, email:email, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte }) }); }catch(e){}
+          try{ fetch(api("/api/trace"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, email:email, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte }) }); }catch(e){}
         })
         .catch(function(e){
           $("p-attente").hidden=true;
@@ -992,7 +992,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       if(!$("d-age").checked){ dire("Les lectures sont réservées aux personnes majeures.",true); return; }
       bouton.disabled=true; dire("Un instant…");
       var data={}; Array.prototype.forEach.call(f.querySelectorAll("input[name],select[name],textarea[name]"),function(c){ if(c.type==="checkbox"&&!c.checked) return; data[c.name]=c.value; });
-      fetch("/api/demande",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data) })
+      fetch(api("/api/demande"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data) })
       .then(function(r){ if(!r.ok) throw new Error("refus"); f.hidden=true; $("demande-merci").hidden=false; suivre("demande-envoyee",{tirage:etat.tirage.id, reseau:$("d-reseau").value}); })
       .catch(function(){ dire("La demande n'a pas pu partir. Réessaie dans un instant, ou écris-moi directement à @tarot__sakura.",true); suivre("demande-echouee"); })
       .then(function(){ bouton.disabled=false; });

@@ -1,7 +1,5 @@
 # tarot-sakura.com
 
-Site de tirages de tarot (fichiers statiques) + API sur Deno Deploy (`main.ts`).
-
-- Lancer en local : `deno task start` (variables d'environnement : voir en tête de `main.ts`).
-- Consignes d'écriture des lectures : `server/consignes.js`.
-- Offres et prix : `offres.js`.
+- Site (pages, cartes, images) : à la racine, publié sur GitHub Pages à chaque push sur `main`.
+- API (lecture écrite, webhook Payhip, demandes, coulisses) : dossier `worker/`, déployée sur Cloudflare Workers.
+- Consignes d'écriture des lectures : `server/consignes.js`. Offres, prix et adresse de l'API : `offres.js`.

@@ -235,6 +235,7 @@ footer a{color:var(--or)}
 </form>
 
 <script src="data.js"></script>
+<script src="offres.js"></script>
 <script>
 (function(){
   "use strict";
@@ -436,7 +437,7 @@ footer a{color:var(--or)}
       }
       montrer("e-fin");
     }
-    fetch("/api/demande", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ prenom:d.prenom, reseau:d.reseau, contact:d.contact, question:"["+REF+" · "+FORMULE+" · "+(etat.mode==="moi"?"cartes tirées":"à tirer")+"] "+d.question+(d.contexte?" — "+d.contexte:""), majeure:"oui", tirage:"tirage-prive", cartes:lignes.join(" | ") }) })
+    fetch(api("/api/demande"), { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ prenom:d.prenom, reseau:d.reseau, contact:d.contact, question:"["+REF+" · "+FORMULE+" · "+(etat.mode==="moi"?"cartes tirées":"à tirer")+"] "+d.question+(d.contexte?" — "+d.contexte:""), majeure:"oui", tirage:"tirage-prive", cartes:lignes.join(" | ") }) })
       .then(function(r){ fin(r.ok); })
       .catch(function(){ fin(false); });
   }

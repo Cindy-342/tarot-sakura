@@ -1,0 +1,6 @@
+{
+  "name": "tarot-sakura-api",
+  "private": true,
+  "scripts": { "dev": "wrangler dev --local", "deploy": "wrangler deploy" },
+  "devDependencies": { "@cloudflare/workers-types": "^5.0.0", "typescript": "^5.0.0", "wrangler": "^4.0.0" }
+}

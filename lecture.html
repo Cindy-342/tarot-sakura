@@ -306,7 +306,7 @@ footer a{color:var(--or)}
     $("err-question").hidden = !m; $("err-question").textContent = m;
     if(m){ cible.focus(); return; }
     var b=$("continuer"); b.disabled=true; b.textContent="Je vérifie ta clé…";
-    fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:d.cle}) })
+    fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:d.cle}) })
       .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
       .then(function(x){
         if(!x.ok){ $("err-question").hidden=false; $("err-question").textContent=erreurCle(x.j&&x.j.erreur); $("cle").focus(); suivre("lecture-cle-refusee",{raison:x.j&&x.j.erreur}); return; }
@@ -505,7 +505,7 @@ footer a{color:var(--or)}
       rendre(texte,false); $("fin-actions").hidden=false; $("fin-note").hidden=false;
       suivre("lecture-livree");
       try{
-        fetch("/api/trace",{ method:"POST", headers:{"Content-Type":"application/json"},
+        fetch(api("/api/trace"),{ method:"POST", headers:{"Content-Type":"application/json"},
           body:JSON.stringify({ reference:REF, prenom:d.prenom, genre:d.genre, cle:d.cle, tirage:FORMULE, question:d.question, contexte:d.contexte, cartes:lignes.join("\n"), lecture:texte }) });
       }catch(e){}
     })
