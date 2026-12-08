@@ -113,7 +113,7 @@ async function ouvrirFlux(user) {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-      body: JSON.stringify({ model: modele, max_tokens: 3400, temperature: 0.8, stream: true, system: SYSTEME, messages: [{ role: "user", content: user }] })
+      body: JSON.stringify({ model: modele, max_tokens: 3400, stream: true, system: SYSTEME, messages: [{ role: "user", content: user }] })
     });
     if (r.ok && r.body) return r;
     const j = await r.json().catch(() => ({}));
