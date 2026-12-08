@@ -241,8 +241,8 @@ footer a{color:var(--or)}
     <div class="lecture" id="texte" hidden></div>
     <p class="erreur" id="fin-erreur" hidden aria-live="polite"></p>
     <div class="actions" id="fin-reessayer" hidden><button class="bouton" id="reessayer" type="button">Réessayer</button></div>
-    <div class="actions" id="fin-actions" hidden><button class="bouton second" id="imprimer" type="button">Enregistrer ma lecture (PDF)</button></div>
-    <p class="note" id="fin-note" hidden>Enregistre ta lecture maintenant : cette page ne la garde pas une fois fermée. Prends ce qui te parle, laisse le reste 🤍</p>
+    <div class="actions" id="fin-actions" hidden><button class="bouton second" id="imprimer" type="button">Télécharger ma lecture (PDF)</button></div>
+    <p class="note" id="fin-note" hidden>Télécharge ta lecture maintenant : cette page ne la garde pas une fois fermée. Prends ce qui te parle, laisse le reste 🤍</p>
   </section>
 
   <footer>
@@ -254,6 +254,7 @@ footer a{color:var(--or)}
 
 <script src="data.js"></script>
 <script src="offres.js"></script>
+<script src="pdf.js"></script>
 <script>
 (function(){
   "use strict";
@@ -532,7 +533,14 @@ footer a{color:var(--or)}
     });
   }
   $("reessayer").addEventListener("click",function(){ if(tentative>=3){ $("fin-erreur").textContent="Ça ne passe toujours pas. Fais une capture de cet écran et envoie-la-moi en message privé avec ton e-mail d'achat : je t'écris ta lecture moi-même."; return; } envoyer(); });
-  $("imprimer").addEventListener("click",function(){ suivre("lecture-enregistree"); window.print(); });
+  $("imprimer").addEventListener("click",function(){
+    var b=this; b.disabled=true; b.textContent="Je prépare ton PDF…"; suivre("lecture-enregistree");
+    var cartes=etat.prises.map(function(t,i){ return { nom:t.c.nom, position:(POS[i]||{}).t||"", envers:!!t.envers }; });
+    var pr=(document.getElementById("prenom")||{}).value||"", qu=(document.getElementById("question")||{}).value||"";
+    telechargerLecturePdf({ titre:"Ta lecture", prenom:String(pr).trim(), question:String(qu).trim(), cartes:cartes, blocs:$("texte"), fichier:"lecture-tarot-sakura" })
+      .catch(function(){ window.print(); })
+      .then(function(){ b.disabled=false; b.textContent="Télécharger ma lecture (PDF)"; });
+  });
 })();
 </script>
 </body>

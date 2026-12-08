@@ -484,8 +484,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       </form>
       <p class="attente" id="p-attente" hidden><i></i><span>Je regarde tes cartes…</span></p>
       <div class="lecture" id="p-texte" hidden></div>
-      <div class="actions" id="p-actions" hidden><button class="bouton" id="p-imprimer" type="button">Enregistrer ma lecture (PDF)</button></div>
-      <p class="petit" id="p-note" hidden>Enregistre ta lecture maintenant : la page ne la garde pas une fois fermée. Prends ce qui te parle, laisse le reste 🤍</p>
+      <div class="actions" id="p-actions" hidden><button class="bouton" id="p-imprimer" type="button">Télécharger ma lecture (PDF)</button></div>
+      <p class="petit" id="p-note" hidden>Télécharge ta lecture maintenant : la page ne la garde pas une fois fermée. Prends ce qui te parle, laisse le reste 🤍</p>
       <form class="demande" id="demande" name="lecture-gratuite" method="POST" novalidate hidden>
         <input type="hidden" name="form-name" value="lecture-gratuite">
         <p hidden><label>Ne pas remplir : <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
@@ -536,6 +536,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
 
 <script src="data.js"></script>
 <script src="offres.js"></script>
+<script src="pdf.js"></script>
 <script>
 (function(){
   var T = window.TAROT, $ = function(id){ return document.getElementById(id); };
@@ -1014,7 +1015,13 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       .catch(function(e){ dire(erreurCle(String(e&&e.message||"")),true); $("p-cle").focus(); suivre("lecture-cle-refusee",{raison:String(e&&e.message||"")}); })
       .then(function(){ bouton.disabled=false; });
     });
-    $("p-imprimer").addEventListener("click",function(){ suivre("lecture-enregistree",{ou:"accueil"}); window.print(); });
+    $("p-imprimer").addEventListener("click",function(){
+      var b=this; b.disabled=true; b.textContent="Je prépare ton PDF…"; suivre("lecture-enregistree",{ou:"accueil"});
+      var s=etat.tirage, cartes=etat.prises.map(function(t,i){ return { nom:t.c.nom, position:s.pos[i].t, envers:!!t.envers }; });
+      telechargerLecturePdf({ titre:"Ta lecture · "+s.nom, prenom:$("p-prenom").value.trim(), question:$("p-question").value.trim(), cartes:cartes, blocs:$("p-texte"), fichier:"lecture-tarot-sakura" })
+        .catch(function(){ window.print(); })
+        .then(function(){ b.disabled=false; b.textContent="Télécharger ma lecture (PDF)"; });
+    });
   })();
   $("offre-lien").addEventListener("click",function(){ suivre("offre-cliquee",{tirage:etat.tirage.id}); });
   (function(){
