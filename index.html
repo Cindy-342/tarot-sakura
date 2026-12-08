@@ -960,7 +960,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         var texte="";
         return fetch("/api/lecture",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps) })
         .then(function(r){
-          if(!r.ok){ return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.erreur||"http"); }); }
+          if(!r.ok){ return r.json().catch(function(){ return {}; }).then(function(j){ var e=new Error(j.erreur||"http"); e.detail=(j.erreur||"")+" "+(j.detail||"")+" (HTTP "+r.status+")"; throw e; }); }
           var lecteur=r.body.getReader(), dec=new TextDecoder();
           function suite(){ return lecteur.read().then(function(x){ if(x.done) return; texte+=dec.decode(x.value,{stream:true}); if(!$("p-attente").hidden){ clearInterval(minuteur); $("p-attente").hidden=true; } rendreLecture(texte,true); return suite(); }); }
           return suite();
@@ -974,8 +974,9 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         .catch(function(e){
           clearInterval(minuteur); $("p-attente").hidden=true;
           if(texte.trim().length>120){ rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; return; }
-          f.hidden=false; dire(tentative>=3 ? "Ça ne passe toujours pas. Fais une capture de cet écran et écris-moi en message privé avec ton e-mail d'achat : je t'écris ta lecture moi-même." : "La lecture n'a pas pu s'écrire jusqu'au bout. Tes cartes restent les mêmes et ta clé n'est pas décomptée : réessaie.", true);
-          suivre("lecture-echouee",{ou:"accueil"});
+          var det=(e&&e.detail)||String(e&&e.message||"");
+          f.hidden=false; dire((tentative>=3 ? "Ça ne passe toujours pas. Fais une capture de cet écran et écris-moi en message privé avec ton e-mail d'achat : je t'écris ta lecture moi-même." : "La lecture n'a pas pu s'écrire jusqu'au bout. Tes cartes restent les mêmes et ta clé n'est pas décomptée : réessaie.")+(det?" ["+det.trim()+"]":""), true);
+          suivre("lecture-echouee",{ou:"accueil", detail:det.slice(0,80)});
         });
       })
       .catch(function(e){ dire(erreurCle(String(e&&e.message||"")),true); $("p-cle").focus(); suivre("lecture-cle-refusee",{raison:String(e&&e.message||"")}); })
