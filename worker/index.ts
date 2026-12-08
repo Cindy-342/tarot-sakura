@@ -91,10 +91,12 @@ async function ecrireEtape(d: any, etape: string, index: number, deja: string) {
       headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
       body: JSON.stringify({ model: modele, max_tokens: 900, system: SYSTEME, messages: [{ role: "user", content: user }] }),
     });
-    const j: any = await r.json().catch(() => ({}));
-    if (r.ok && j.content?.[0]?.text) return String(j.content[0].text).trim();
-    derniere = j.error?.message || ("HTTP " + r.status);
-    console.error("anthropic", modele, derniere);
+    const brut = await r.text();
+    let j: any = {}; try { j = JSON.parse(brut); } catch { j = {}; }
+    const texte = Array.isArray(j.content) ? j.content.filter((c: any) => c && c.type === "text" && c.text).map((c: any) => c.text).join("\n").trim() : "";
+    if (r.ok && texte) return texte;
+    derniere = j.error?.message || ("HTTP " + r.status + (j.stop_reason ? " " + j.stop_reason : ""));
+    console.error("anthropic", modele, derniere, brut.slice(0, 400));
     if (j.error?.type !== "not_found_error") break;
   }
   throw new Error(derniere || "modele");
