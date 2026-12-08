@@ -452,12 +452,12 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     </div>
     <div class="suite" id="suite">
       <span class="etape">Et après ?</span>
-      <h2>Tu veux que je lise ce tirage pour toi ?</h2>
+      <h2>Fais interpréter ton tirage</h2>
       <p id="suite-question"></p>
-      <p>Je regarde tes cartes ensemble, ce qu'elles se répondent et ce qu'elles disent de ta question, et je te réponds en message privé.</p>
+      <p>Une lecture écrite de tes cartes, celles-ci exactement : ce qu'elles se répondent, ce qu'elles disent de ta question, et par quoi commencer. Elle s'écrit ici, sous tes cartes, en une minute.</p>
       <div class="offre" id="offre" hidden>
         <p><b id="offre-titre"></b> <span id="offre-texte"></span></p>
-        <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">J'ai déjà payé : lire mes cartes</button><button class="lien" id="vers-demande" type="button">Ou demander une lecture gratuite en message privé</button></div>
+        <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">J'ai déjà payé : lire mes cartes</button><button class="lien" id="vers-demande" type="button" hidden>Ou demander une lecture gratuite en message privé</button></div>
       </div>
       <div class="actions" id="sans-offre"><button class="bouton" id="vers-demande-2" type="button">Demander ma lecture</button><button class="lien" id="vers-cle-2" type="button">J'ai déjà payé : lire mes cartes</button></div>
       <form class="demande" id="payee" novalidate hidden>
@@ -774,7 +774,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       phrases.push(etat.prises[0].envers ? "Ta carte est sortie à l'envers : son message se vit plutôt à l'intérieur aujourd'hui." : "Ta carte est sortie à l'endroit : son message est direct, tu peux t'y fier pour la journée.");
     }
     $("synthese").textContent = phrases.join(" ");
-    $("suite-question").textContent = q ? "Tu as demandé : « "+q+" ». Cette lecture te donne le sens de chaque carte, mais elle ne répond pas encore à ta question à toi." : "Cette lecture te donne le sens de chaque carte, mais elle ne les relie pas encore entre elles ni à ta situation.";
+    $("suite-question").textContent = q ? "Tu as demandé : « "+q+" ». Ce que tu viens de lire, c'est le sens de chaque carte. Ta question, elle, attend encore sa réponse." : "Ce que tu viens de lire, c'est le sens de chaque carte. Il reste à les relier entre elles, et à ta situation.";
     $("d-tirage").value = s.nom;
     $("d-cartes").value = etat.prises.map(function(t,i){ return (s.pos[i]&&s.pos[i].t? s.pos[i].t+" : " : "")+t.c.nom+(t.envers?" (à l'envers)":""); }).join(" | ");
     $("d-genre").value = $("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit");
@@ -784,12 +784,12 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     try{ localStorage.setItem("ts_dernier_tirage", JSON.stringify({ tirage:s.id, nom:s.nom, question:q, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"),
       cartes: etat.prises.map(function(t){ return { id:t.c.id, envers:!!t.envers }; }), date:new Date().toISOString() })); }catch(e){}
     var o = (typeof offrePour==="function") ? offrePour(s.id) : null, dispo = o && o.lien && o.lien.indexOf("http")===0;
-    $("offre").hidden=!dispo; $("sans-offre").hidden=dispo; $("vers-demande").hidden=false; $("vers-cle").hidden=false; $("vers-cle-2").hidden=false; $("offre-lien").hidden=false;
+    $("offre").hidden=!dispo; $("sans-offre").hidden=dispo; $("vers-demande").hidden=true; $("vers-cle").hidden=false; $("vers-cle-2").hidden=false; $("offre-lien").hidden=false;
     $("payee").hidden=true; $("p-attente").hidden=true; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
     if(dispo){
       var n=etat.prises.length;
-      $("offre-titre").textContent="Tu veux la lecture de ce tirage, tout de suite ?";
-      $("offre-texte").textContent=(n>1?"Ces "+n+" cartes, celles que tu viens de tirer":"Cette carte, celle que tu viens de tirer")+(q?", lues sur ta question":"")+", dans une lecture écrite rien que pour toi, en une minute. "+o.prix+" €.";
+      $("offre-titre").textContent="Ta lecture écrite · "+o.prix+" €";
+      $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+(q?", lues sur ta question":"")+", dans une lecture écrite rien que pour toi. Tu paies, tu reviens ici, et elle s'écrit sous tes cartes.";
       $("offre-lien").href=o.lien+(o.lien.indexOf("?")>=0?"&":"?")+"utm_source=site&utm_content="+s.id; $("offre-lien").textContent="Lire mon tirage · "+o.prix+" €";
       $("merci-offre").textContent="Et si tu veux la lecture de ces cartes tout de suite, elle est toujours là : "+o.prix+" € avec le bouton au-dessus. Avec ta clé, tarot-sakura.com/lecture retrouve ton tirage et l'écrit pour toi.";
     } else {
