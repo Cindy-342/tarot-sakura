@@ -89,7 +89,7 @@ async function ecrireEtape(d: any, etape: string, index: number, deja: string) {
     const r = await fetch((env("ANTHROPIC_URL") || "https://api.anthropic.com/v1/messages"), {
       method: "POST",
       headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-      body: JSON.stringify({ model: modele, max_tokens: 900, system: SYSTEME, messages: [{ role: "user", content: user }] }),
+      body: JSON.stringify({ model: modele, max_tokens: 4000, system: SYSTEME, messages: [{ role: "user", content: user }] }),
     });
     const brut = await r.text();
     let j: any = {}; try { j = JSON.parse(brut); } catch { j = {}; }
