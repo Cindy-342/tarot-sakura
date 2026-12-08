@@ -6,7 +6,7 @@
     { "binding": "KV", "id": "41763f09915549a2a1a0b754ef857ab2" }
   ],
   "vars": {
-    "CLES_TEST": "5:SAKURA-TEST-5,3:SAKURA-TEST-3,1:SAKURA-TEST-1,9:SAKURA-TEST-9"
+    "CLES_TEST": "5:SAKURA-TEST-5,3:SAKURA-TEST-3,1:SAKURA-TEST-1,9:SAKURA-TEST-9", "PAYHIP_PRODUITS": "1:MouU0,3:GCxaq,5:ZzoqC,9:yhgD3"
   },
   "observability": { "enabled": true }
 }
