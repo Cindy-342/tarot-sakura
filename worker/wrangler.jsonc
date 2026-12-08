@@ -3,7 +3,7 @@
   "main": "index.ts",
   "compatibility_date": "2026-11-01",
   "kv_namespaces": [
-    { "binding": "KV", "id": "A_COMPLETER" }
+    { "binding": "KV", "id": "41763f09915549a2a1a0b754ef857ab2" }
   ],
   "observability": { "enabled": true }
 }
