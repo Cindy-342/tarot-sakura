@@ -187,8 +187,6 @@ footer a{color:var(--or)}
       <textarea id="contexte" class="court" maxlength="1200"></textarea>
     </div>
 
-    <label class="coche"><input type="checkbox" id="majeure"> <span>J'ai 18 ans ou plus.</span></label>
-
     <p class="note">Tes cartes sont tirées au hasard, par toi. C'est une guidance, pas une certitude : rien sur la santé ni l'argent, et la décision te revient toujours.</p>
     <p class="note">Ta question sert uniquement à écrire ta lecture. Elle n'est transmise à personne d'autre.</p>
 
@@ -312,7 +310,6 @@ footer a{color:var(--or)}
     if(d.cle.length<8){ m="Il me faut ta clé, reçue avec ton achat."; cible=$("cle"); }
     else if(!d.prenom){ m="Il me manque ton prénom."; cible=$("prenom"); }
     else if(d.question.length<8){ m="Écris ta question, même en une phrase."; cible=$("question"); }
-    else if(!$("majeure").checked){ m="Cette lecture est réservée aux personnes majeures : coche la case pour continuer."; cible=$("majeure"); }
     $("err-question").hidden = !m; $("err-question").textContent = m;
     if(m){ cible.focus(); return; }
     var b=$("continuer"); b.disabled=true; b.textContent="J'analyse tes cartes…";

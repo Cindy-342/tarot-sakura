@@ -491,9 +491,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         <textarea class="champ" id="p-question" maxlength="600" placeholder="Ce que tu veux vraiment savoir"></textarea>
         <label class="etape" for="p-contexte">Ce que tu veux bien me raconter (facultatif)</label>
         <textarea class="champ" id="p-contexte" maxlength="1200"></textarea>
-        <label class="case"><input type="checkbox" id="p-age"> <span>J'ai 18 ans ou plus</span></label>
         <div class="actions"><button class="bouton" type="submit" id="p-lire">Lire mes cartes</button></div>
-        <p class="petit">C'est une guidance, pas une certitude : rien sur la santé ni l'argent, et la décision te revient toujours. Ta question sert uniquement à écrire ta lecture.</p>
+        <p class="petit">C'est une guidance, pas une certitude, réservée aux adultes : rien sur la santé ni l'argent, et la décision te revient toujours. Ta question sert uniquement à écrire ta lecture.</p>
         <p class="bientot" hidden aria-live="polite"></p>
       </form>
       <p class="attente" id="p-attente" hidden><i></i><span>Je regarde tes cartes…</span></p>
@@ -996,7 +995,6 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       if(email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){ dire("Cette adresse e-mail ne semble pas complète.",true); $("p-email").focus(); return; }
       if(!prenom){ dire("Dis-moi ton prénom.",true); $("p-prenom").focus(); return; }
       if(question.length<8){ dire("Écris ta question, même en une phrase.",true); $("p-question").focus(); return; }
-      if(!$("p-age").checked){ dire("Cette lecture est réservée aux personnes majeures.",true); return; }
       var n=etat.prises.length, o=offrePour(s.id);
       var corps={ cle:email?"":cle, email:email, achat:parCode?codeAchat:"", prenom:prenom, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"), question:question, contexte:$("p-contexte").value.trim(), tirage:s.nom+", "+n+" carte"+(n>1?"s":""),
         cartes: etat.prises.map(function(t,i){ return { position:s.pos[i].t, nom:t.c.nom, envers:!!t.envers, mots:t.c.mots||"", sens:(t.envers? t.c.envers : t.c.endroit)||"" }; }) };

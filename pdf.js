@@ -29,7 +29,7 @@
         } else if(b.tagName==="P"){ page.appendChild(el("p","font-style:italic;color:#c0567f;margin:6px 0 0", b.textContent)); }
       });
       page.appendChild(el("div","margin-top:26px;font-size:12px;color:#9a8aa8;border-top:1px solid #e9d7e3;padding-top:10px","C'est une guidance, pas une certitude : la décision te revient toujours. Prends ce qui te parle, laisse le reste 🌸"));
-      var cache=el("div","position:absolute;left:0;top:0;z-index:-1000;pointer-events:none;width:720px"); cache.appendChild(page); document.body.appendChild(cache);
+      var cache=el("div","position:absolute;left:0;top:0;width:720px;pointer-events:none;clip-path:inset(100%);-webkit-clip-path:inset(100%)"); cache.appendChild(page); document.body.appendChild(cache);
       var imgs=Array.prototype.map.call(page.querySelectorAll("img"),function(i){ return i.complete?Promise.resolve():new Promise(function(r){ i.onload=i.onerror=r; }); });
       return Promise.all(imgs).then(function(){ return new Promise(function(r){ setTimeout(r, 250); }); }).then(function(){
         var w=window.html2pdf().set({ margin:[10,8,12,8], filename:(o.fichier||"lecture-tarot-sakura")+".pdf", image:{type:"jpeg",quality:0.92}, html2canvas:{scale:2,useCORS:true,backgroundColor:"#fffaf4"}, jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}, pagebreak:{mode:["css","legacy"]} }).from(page);

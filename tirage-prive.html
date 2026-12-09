@@ -164,8 +164,6 @@ footer a{color:var(--or)}
       <textarea id="contexte" class="court" maxlength="1200"></textarea>
     </div>
 
-    <label class="coche"><input type="checkbox" id="majeure"> <span>J'ai 18 ans ou plus.</span></label>
-
     <p class="note">En toute transparence : tes cartes sont tirées au hasard, et je rédige ta lecture avec l'aide d'un outil d'IA, que je relis et ajuste moi-même. C'est une guidance, pas une certitude : rien sur la santé ni l'argent, et la décision te revient toujours.</p>
     <p class="note">Ta question et ton contact servent uniquement à préparer ta lecture et à te l'envoyer. Ils ne sont transmis à personne d'autre, et tu peux me demander de les supprimer à tout moment.</p>
 
@@ -287,7 +285,6 @@ footer a{color:var(--or)}
     else if(!d.contact){ m="Dis-moi où t'envoyer ta lecture : ton pseudo ou ton adresse e-mail."; cible=$("contact"); }
     else if(d.reseau==="E-mail" && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(d.contact)){ m="Cette adresse e-mail ne semble pas complète."; cible=$("contact"); }
     else if(d.question.length<8){ m="Écris ta question, même en une phrase."; cible=$("question"); }
-    else if(!$("majeure").checked){ m="Ce tirage est réservé aux personnes majeures : coche la case pour continuer."; cible=$("majeure"); }
     $("err-question").hidden = !m; $("err-question").textContent = m;
     if(m){ cible.focus(); return; }
     suivre("prive-question-ecrite", {formule:FORMULE});
