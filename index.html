@@ -249,7 +249,7 @@ dialog#zoom[open]{display:flex;flex-direction:column;align-items:center;gap:10px
 @keyframes cl{to{opacity:0}}
 .attente{display:flex;gap:12px;align-items:center;color:var(--brume);margin-top:10px}
 /* Retour de paiement : seulement les cartes, « J'analyse tes cartes… » et la progression */
-body.mode-paye #lames, body.mode-paye .synthese, body.mode-paye #verdict, body.mode-paye #suite > .etape, body.mode-paye #suite > h2, body.mode-paye #suite-question, body.mode-paye #suite > p.intro-offre, body.mode-paye #offre, body.mode-paye #sans-offre, body.mode-paye .aide-tapis{display:none}
+body.mode-paye #lames, body.mode-paye .synthese, body.mode-paye #verdict, body.mode-paye #suite > .etape, body.mode-paye #suite > h2, body.mode-paye #suite-question, body.mode-paye #suite > p.intro-offre, body.mode-paye #offre, body.mode-paye #sans-offre, body.mode-paye .aide-tapis, body.mode-paye #vers-sens{display:none}
 .progression{margin:18px 0 6px}
 .progression .barre{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
 .progression .barre i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--or),var(--sakura));transition:width .6s ease}
@@ -453,12 +453,6 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <p id="verdict-texte"></p>
       <p class="aide">Chaque carte porte un oui, un peut-être ou un non ; sortie à l'envers, sa réponse baisse d'un cran. La carte éclaire, la décision reste la tienne.</p>
     </div>
-    <div class="lecture" id="lames"></div>
-    <div class="synthese">
-      <h2>L'ensemble de ton tirage</h2>
-      <p id="synthese"></p>
-      <p class="rituel">Prends ce qui te parle, laisse le reste.</p>
-    </div>
     <div class="suite" id="suite">
       <span class="etape">Et après ?</span>
       <h2>Fais interpréter ton tirage</h2>
@@ -467,7 +461,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <div class="offre" id="offre" hidden>
         <p><b id="offre-titre"></b> <span id="offre-texte"></span></p>
         <p class="petit" id="offre-navigateur" hidden>📱 Tu es dans l'application : pour payer sans accroc, ouvre d'abord cette page dans Safari ou Chrome (menu <strong>···</strong> en haut → « Ouvrir dans le navigateur »). Ton tirage t'y attendra.</p>
-        <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">Relire mon dernier tirage</button><button class="lien" id="vers-demande" type="button" hidden>Ou demander une lecture gratuite en message privé</button></div>
+        <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">Relire mon dernier tirage</button><a class="lien" id="vers-sens" href="#lames">↓ Voir le sens de chaque carte, gratuit</a><button class="lien" id="vers-demande" type="button" hidden>Ou demander une lecture gratuite en message privé</button></div>
       </div>
       <div class="actions" id="sans-offre"><button class="bouton" id="vers-demande-2" type="button">Demander ma lecture</button><button class="lien" id="vers-cle-2" type="button">Relire mon dernier tirage</button></div>
       <div class="progression" id="progression" hidden>
@@ -528,6 +522,12 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         <p><b>C'est noté 🌸</b> Je te réponds en message privé sous 48 h. Pense à accepter ma demande de message si on ne se suit pas encore.</p>
         <p id="merci-offre"></p>
       </div>
+    </div>
+    <div class="lecture" id="lames"></div>
+    <div class="synthese">
+      <h2>L'ensemble de ton tirage</h2>
+      <p id="synthese"></p>
+      <p class="rituel">Prends ce qui te parle, laisse le reste.</p>
     </div>
     <div class="actions">
       <button class="bouton" id="nouveau">Faire un nouveau tirage</button>
@@ -790,7 +790,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       phrases.push(etat.prises[0].envers ? "Ta carte est sortie à l'envers : son message se vit plutôt à l'intérieur aujourd'hui." : "Ta carte est sortie à l'endroit : son message est direct, tu peux t'y fier pour la journée.");
     }
     $("synthese").textContent = phrases.join(" ");
-    $("suite-question").textContent = q ? "Tu as demandé : « "+q+" ». Ce que tu viens de lire, c'est le sens de chaque carte. Ta question, elle, attend encore sa réponse." : "Ce que tu viens de lire, c'est le sens de chaque carte. Il reste à les relier entre elles, et à ta situation.";
+    $("suite-question").textContent = q ? "Tu as demandé : « "+q+" ». Le sens de chaque carte est expliqué plus bas. Ta question, elle, attend encore sa réponse." : "Le sens de chaque carte est expliqué plus bas. Il reste à les relier entre elles, et à ta situation.";
     $("d-tirage").value = s.nom;
     $("d-cartes").value = etat.prises.map(function(t,i){ return (s.pos[i]&&s.pos[i].t? s.pos[i].t+" : " : "")+t.c.nom+(t.envers?" (à l'envers)":""); }).join(" | ");
     $("d-genre").value = $("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit");
@@ -807,7 +807,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     if(dispo){
       var n=etat.prises.length;
       $("offre-titre").textContent="Ta lecture écrite · "+o.prix+" €";
-      $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+(q?", lues sur ta question":"")+", dans une lecture écrite rien que pour toi. Tu paies, tu reviens ici, et elle s'écrit sous tes cartes.";
+      $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+(q?(n>1?", lues":", lue")+" sur ta question":"")+", dans une lecture écrite rien que pour toi. Tu paies, tu reviens ici, et elle s'écrit sous tes cartes.";
       var codeProduit=(o.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1];
       $("offre-lien").href = codeProduit ? "https://payhip.com/buy?link="+codeProduit+"&metadata[sakura]="+encodeURIComponent(codeAchat) : o.lien;
       $("offre-lien").textContent="Lire mon tirage";
