@@ -28,8 +28,11 @@ type Achat = { email: string; palier: number; transaction: string; produit: stri
 
 async function webhookPayhip(req: Request) {
   let d: any; try { d = await req.json(); } catch { return new Response("corps", { status: 400 }); }
-  const api = env("PAYHIP_API_KEY");
-  if (!api || d.signature !== await sha256(api)) return new Response("signature", { status: 401 });
+  const api = env("PAYHIP_API_KEY").trim();
+  if (!api || String(d.signature || "").trim().toLowerCase() !== await sha256(api)) {
+    console.error("webhook refusé : signature ≠ sha256(PAYHIP_API_KEY)", "clé configurée :", api ? api.length + " caractères" : "absente", "champs reçus :", Object.keys(d || {}).join(","));
+    return new Response("signature", { status: 401 });
+  }
   if (d.type !== "paid" || !d.email || !Array.isArray(d.items)) return new Response("ok", { status: 200 });
   const map = produits(); const email = String(d.email).trim().toLowerCase(); let n = 0;
   // Code glissé par le site dans le lien de paiement (metadata[sakura]=…) : permet de retrouver l'achat sans e-mail
@@ -205,12 +208,23 @@ async function admin(url: URL) {
       note = `<p style="background:#2a5a3a;padding:10px 14px;border-radius:10px">Achat ajouté : ${esc(email)}, palier ${palier}.</p>`;
     } else note = `<p style="background:#6a2a2a;padding:10px 14px;border-radius:10px">E-mail ou palier invalide.</p>`;
   }
+  // Contrôle de la clé API Payhip : on appelle l'API Payhip avec la clé ; une clé fausse est refusée
+  let etatCle = "non configurée";
+  const apiKey = env("PAYHIP_API_KEY").trim();
+  if (apiKey) {
+    try {
+      const r = await fetch("https://payhip.com/api/v2/license/verify?product_link=x&license_key=x", { headers: { "payhip-api-key": apiKey } });
+      const t = await r.text();
+      etatCle = (r.status === 401 || r.status === 403 || /api key|unauthori|invalid key/i.test(t)) ? "REFUSÉE par Payhip (recopie la clé de Payhip → Developer, puis Save et Deploy)" : "acceptée par Payhip (HTTP " + r.status + ")";
+    } catch (e) { etatCle = "impossible à vérifier (" + String(e).slice(0, 80) + ")"; }
+  }
   const demandes = await tous("demandes:"), traces = await tous("traces:"), achats = await tous("achats:");
   demandes.sort((x, y) => y.date - x.date); traces.sort((x, y) => y.date - x.date); achats.sort((x, y) => (y.date || 0) - (x.date || 0));
   const dt = (t: number) => new Date(t).toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
   const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tarot Sakura · coulisses</title>
 <style>body{font:15px/1.5 system-ui;margin:0;padding:18px;background:#150c2b;color:#f6efe6}h1,h2{font-weight:600}section{margin-bottom:28px}article{background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px;margin:10px 0;white-space:pre-wrap}small{color:#bfb2d9}b{color:#e8bd63}details summary{cursor:pointer;color:#f6a9c6}</style>
 <h1>Coulisses · Tarot Sakura</h1>${note}
+<section><h2>Réglages</h2><p>Clé API Payhip : <strong>${esc(etatCle)}</strong> · Produits : ${esc(Object.entries(produits()).map(([k, v]) => k + "→" + v).join(", ") || "aucun")}</p></section>
 <section><h2>Ajouter un achat à la main</h2><small>Si le signal Payhip s'est perdu : l'e-mail de la commande (Payhip → Customers) et la formule.</small>
 <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input type="hidden" name="cle" value="${esc(a)}"><input type="hidden" name="ajouter" value="1"><input name="email" type="email" placeholder="e-mail de l'acheteuse" required style="padding:8px;border-radius:8px;border:1px solid #666;min-width:260px"><select name="palier" style="padding:8px;border-radius:8px"><option value="1">1 carte (2 €)</option><option value="3">3 cartes (3 €)</option><option value="5">5 cartes (5 €)</option><option value="9">7 ou 10 cartes (9 €)</option></select><button style="padding:8px 14px;border-radius:8px;border:0;background:#e8bd63;font-weight:600">Ajouter</button></form></section>
 <section><h2>Demandes de lecture gratuite (${demandes.length})</h2>${demandes.map(d => `<article><b>${esc(d.prenom)}</b> · ${esc(d.reseau)} <b>${esc(d.contact)}</b> · <small>${dt(d.date)}</small>\n${esc(d.tirage)} — ${esc(d.cartes)}\n<i>« ${esc(d.question)} »</i></article>`).join("") || "<small>Aucune pour l'instant.</small>"}</section>
