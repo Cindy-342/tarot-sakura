@@ -205,7 +205,8 @@ async function admin(url: URL) {
     if (EMAIL_RE.test(email) && PALIERS[palier]) {
       const id = "manuel-" + Date.now().toString(36);
       await kv.put(`achats:${email}:${id}`, JSON.stringify({ email, palier, transaction: id, produit: "manuel", date: Math.floor(Date.now() / 1000), utilise: false }));
-      note = `<p style="background:#2a5a3a;padding:10px 14px;border-radius:10px">Achat ajouté : ${esc(email)}, palier ${palier}.</p>`;
+      // On revient sur la page sans les paramètres, pour qu'un rechargement ne recrée pas l'achat
+      return new Response(null, { status: 303, headers: { Location: url.pathname + "?cle=" + encodeURIComponent(a) + "&note=" + encodeURIComponent("Achat ajouté : " + email + ", palier " + palier) } });
     } else note = `<p style="background:#6a2a2a;padding:10px 14px;border-radius:10px">E-mail ou palier invalide.</p>`;
   }
   // Contrôle de la clé API Payhip : on appelle l'API Payhip avec la clé ; une clé fausse est refusée
@@ -218,6 +219,7 @@ async function admin(url: URL) {
       etatCle = (r.status === 401 || r.status === 403 || /api key|unauthori|invalid key/i.test(t)) ? "REFUSÉE par Payhip (recopie la clé de Payhip → Developer, puis Save et Deploy)" : "acceptée par Payhip (HTTP " + r.status + ")";
     } catch (e) { etatCle = "impossible à vérifier (" + String(e).slice(0, 80) + ")"; }
   }
+  if (url.searchParams.get("note")) note = `<p style="background:#2a5a3a;padding:10px 14px;border-radius:10px">${esc(url.searchParams.get("note") || "")}</p>`;
   const demandes = await tous("demandes:"), traces = await tous("traces:"), achats = await tous("achats:");
   demandes.sort((x, y) => y.date - x.date); traces.sort((x, y) => y.date - x.date); achats.sort((x, y) => (y.date || 0) - (x.date || 0));
   const dt = (t: number) => new Date(t).toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
