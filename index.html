@@ -257,6 +257,11 @@ body.mode-paye #lames, body.mode-paye .synthese, body.mode-paye #verdict, body.m
 @keyframes glisse{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 .progression .etat{display:flex;justify-content:space-between;gap:12px;color:var(--brume);font-size:.95rem;margin-top:8px}
 .progression .etat b{color:var(--ivoire);font-weight:600}
+.progression.a-valider .barre i{background:var(--sakura)}
+.progression.a-valider .etat span{color:var(--sakura);font-weight:700;animation:pulse 1.2s ease-in-out 3}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+#payee.a-valider{box-shadow:0 0 0 3px rgba(246,169,198,.55);animation:halo 1.2s ease-in-out 3}
+@keyframes halo{0%,100%{box-shadow:0 0 0 3px rgba(246,169,198,.55)}50%{box-shadow:0 0 0 8px rgba(246,169,198,.15)}}
 .attente i{width:14px;height:14px;border-radius:50%;border:2px solid var(--or);border-top-color:transparent;animation:tourne .9s linear infinite;flex:none}
 @keyframes tourne{to{transform:rotate(360deg)}}
 @media print{ body{background:#fff;color:#222} header,.actions,footer,.offre,.demande,.lames,.lecture-aide,.synthese,.suite>p,.suite>h2,.suite>.etape,.attente,#p-note{display:none!important} .suite{border:0;background:none;padding:0} .lecture{border:0;background:none;padding:0} .lecture h3{color:#7a4b8f} .lecture .bloc-carte{break-inside:avoid} .lecture .bloc-carte img{box-shadow:none;position:static} .tapis{background:none;border:0} }
@@ -962,7 +967,13 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     var tic=function(){
       if(Date.now()-debut>150000){ stopAttente(); achatReconnu=false; attenteAchat=null; formulaireValide=false; $("p-lire").disabled=false; $("p-lire").textContent="Lire mes cartes"; $("p-email-bloc").hidden=false; $("vers-p-cle").hidden=false; progression("Je ne retrouve pas ton paiement : entre l'e-mail utilisé pour payer, puis clique « Lire mes cartes ».", 0); $("p-email").focus(); return; }
       var t=(Date.now()-debut)/25000, pct=3 + 32*Math.min(1, 1-Math.pow(1-Math.min(t,1),2));
-      if(!formulaireValide){ progression(pct>=35 ? "Pour continuer, valide ton prénom et ta question ci-dessous." : texte, pct); }
+      if(!formulaireValide){
+        progression(pct>=35 ? "Pour continuer, valide ton prénom et ta question ci-dessous." : texte, pct);
+        if(pct>=35 && !$("progression").classList.contains("a-valider")){
+          $("progression").classList.add("a-valider"); $("payee").classList.add("a-valider");
+          $("payee").scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(function(){ try{ $("p-prenom").focus({preventScroll:true}); }catch(e){} }, 500);
+        }
+      }
       else { var t2=(Date.now()-debut)/120000; progression(texte, Math.max(35, Math.min(45, 35 + 10*Math.min(1,t2)))); }
     };
     tic(); progMinuteur=setInterval(tic, 800);
@@ -1017,7 +1028,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       if(!prenom){ dire("Dis-moi ton prénom.",true); $("p-prenom").focus(); return; }
       if(question.length<8){ dire("Écris ta question, même en une phrase.",true); $("p-question").focus(); return; }
       if(parCode && attenteAchat){
-        bouton.disabled=true; dire(""); formulaireValide=true; bouton.textContent="Validé ✓"; progression("J'analyse tes cartes…", 35);
+        bouton.disabled=true; dire(""); formulaireValide=true; bouton.textContent="Validé ✓"; $("progression").classList.remove("a-valider"); $("payee").classList.remove("a-valider"); progression("J'analyse tes cartes…", 35);
         var attente=attenteAchat; attenteAchat=null;
         attente.then(function(ok){ bouton.disabled=false; if(ok){ f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit",{cancelable:true})); } else { formulaireValide=false; bouton.textContent="Valider"; dire("Je ne retrouve pas encore ton paiement : entre l'e-mail utilisé pour payer, puis réessaie.", true); $("p-email").focus(); } });
         return;
@@ -1025,7 +1036,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       var n=etat.prises.length, o=offrePour(s.id);
       var corps={ cle:email?"":cle, email:email, achat:parCode?codeAchat:"", prenom:prenom, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"), question:question, contexte:$("p-contexte").value.trim(), tirage:s.nom+", "+n+" carte"+(n>1?"s":""),
         cartes: etat.prises.map(function(t,i){ return { position:s.pos[i].t, nom:t.c.nom, envers:!!t.envers, mots:t.c.mots||"", sens:(t.envers? t.c.envers : t.c.endroit)||"" }; }) };
-      bouton.disabled=true; dire(""); formulaireValide=true; if(document.body.classList.contains("mode-paye")) bouton.textContent="Validé ✓"; tentative++;
+      bouton.disabled=true; dire(""); formulaireValide=true; $("progression").classList.remove("a-valider"); $("payee").classList.remove("a-valider"); if(document.body.classList.contains("mode-paye")) bouton.textContent="Validé ✓"; tentative++;
       // Après un paiement, le signal de Payhip peut mettre quelques secondes à arriver : on réessaie jusqu'à 45 s
       function verifier(essai){
         return fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:corps.cle, email:email, achat:corps.achat, cartes:corps.cartes}) })
