@@ -810,7 +810,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+(q?", lues sur ta question":"")+", dans une lecture écrite rien que pour toi. Tu paies, tu reviens ici, et elle s'écrit sous tes cartes.";
       var codeProduit=(o.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1];
       $("offre-lien").href = codeProduit ? "https://payhip.com/buy?link="+codeProduit+"&metadata[sakura]="+encodeURIComponent(codeAchat) : o.lien;
-      $("offre-lien").textContent="Lire mon tirage · "+o.prix+" €";
+      $("offre-lien").textContent="Lire mon tirage";
       $("offre-navigateur").hidden = !/FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\//i.test(navigator.userAgent||"");
       $("merci-offre").textContent="Et si tu veux la lecture de ces cartes tout de suite, elle est toujours là : "+o.prix+" € avec le bouton au-dessus. Avec ta clé, tarot-sakura.com/lecture retrouve ton tirage et l'écrit pour toi.";
     } else {
