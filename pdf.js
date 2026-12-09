@@ -1,5 +1,6 @@
 // Téléchargement de la lecture en PDF (généré dans le navigateur, fond clair, cartes incluses).
-// telechargerLecturePdf({ titre, question, prenom, cartes:[{nom,position,envers,src}], blocs:HTMLElement }) → promesse
+// telechargerLecturePdf({ titre, question, prenom, cartes:[{nom,position,envers,src}], blocs:HTMLElement }) → promesse d'un Blob PDF
+// proposerPdf(bouton, blob, nomFichier) : remplace le bouton par un lien « Ouvrir mon PDF » (geste direct de l'utilisateur, iPhone compris)
 (function(){
   var CDN="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
   function charger(){
@@ -7,6 +8,13 @@
     return new Promise(function(res,rej){ var s=document.createElement("script"); s.src=CDN; s.onload=res; s.onerror=rej; document.head.appendChild(s); });
   }
   function el(tag, style, txt){ var e=document.createElement(tag); if(style) e.setAttribute("style",style); if(txt!=null) e.textContent=txt; return e; }
+  window.proposerPdf=function(bouton, blob, nom){
+    var url=URL.createObjectURL(blob), a=document.createElement("a");
+    a.className=bouton.className; a.href=url; a.download=nom||"lecture-tarot-sakura.pdf"; a.textContent="Ouvrir mon PDF 🌸"; a.setAttribute("role","button");
+    a.addEventListener("click",function(){ setTimeout(function(){ a.textContent="Télécharger à nouveau"; }, 1500); });
+    bouton.parentNode.insertBefore(a, bouton); bouton.hidden=true;
+    return a;
+  };
   window.telechargerLecturePdf=function(o){
     return charger().then(function(){
       var page=el("div","width:720px;padding:40px 44px;background:#fffaf4;color:#2a1b3d;font:15px/1.6 Georgia,'Times New Roman',serif;box-sizing:border-box");
@@ -31,11 +39,15 @@
       page.appendChild(el("div","margin-top:26px;font-size:12px;color:#9a8aa8;border-top:1px solid #e9d7e3;padding-top:10px","C'est une guidance, pas une certitude : la décision te revient toujours. Prends ce qui te parle, laisse le reste 🌸"));
       var cache=el("div","position:absolute;left:0;top:0;width:720px;pointer-events:none;clip-path:inset(100%);-webkit-clip-path:inset(100%)"); cache.appendChild(page); document.body.appendChild(cache);
       var imgs=Array.prototype.map.call(page.querySelectorAll("img"),function(i){ return i.complete?Promise.resolve():new Promise(function(r){ i.onload=i.onerror=r; }); });
-      return Promise.all(imgs).then(function(){ return new Promise(function(r){ setTimeout(r, 250); }); }).then(function(){
+      // La capture échoue si la page est défilée : on remonte en haut le temps de la capture, puis on revient où on était.
+      var defil={x:window.pageXOffset||0, y:window.pageYOffset||0};
+      return Promise.all(imgs).then(function(){ window.scrollTo(0,0); return new Promise(function(r){ setTimeout(r, 250); }); }).then(function(){
         var w=window.html2pdf().set({ margin:[10,8,12,8], filename:(o.fichier||"lecture-tarot-sakura")+".pdf", image:{type:"jpeg",quality:0.92}, html2canvas:{scale:2,useCORS:true,backgroundColor:"#fffaf4"}, jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}, pagebreak:{mode:["css","legacy"]} }).from(page);
-        if(o.debug) return w.toCanvas().get("canvas").then(function(c){ o.debug(c); return w.save(); });
-        return w.save();
-      }).then(function(){ cache.remove(); }, function(e){ cache.remove(); throw e; });
+        // On fabrique le fichier (blob) sans déclencher nous-mêmes le téléchargement : c'est la page qui propose un lien
+        // à toucher, ce qui marche aussi sur iPhone (Safari bloque les téléchargements lancés hors d'un geste direct).
+        var minuteur=new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("delai")); }, 25000); });
+        return Promise.race([ w.outputPdf("blob"), minuteur ]);
+      }).then(function(blob){ cache.remove(); window.scrollTo(defil.x, defil.y); return blob; }, function(e){ cache.remove(); window.scrollTo(defil.x, defil.y); throw e; });
     });
   };
 })();

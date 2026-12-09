@@ -919,10 +919,11 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     var f=$("payee"); f.hidden=false; $("vers-cle").hidden=true; $("vers-cle-2").hidden=true;
     if(apresPaiement){ document.body.classList.add("mode-paye"); if(!achatReconnu) progression("Il me manque l'e-mail de ton paiement.", 0); }
     var bloc=$("p-email-bloc"); bloc.hidden=!!achatReconnu; $("vers-p-cle").hidden=!!achatReconnu;
-    $("p-intro").textContent = achatReconnu ? "Merci 🌸 Pendant que j'analyse tes cartes, dis-moi ton prénom et vérifie ta question." : apresPaiement ? "Merci 🌸 Entre l'e-mail que tu viens d'utiliser pour payer : je retrouve ton achat et j'écris ta lecture." : "Tu as déjà payé ta lecture ? Entre l'e-mail utilisé pour payer, et je lis les cartes ci-dessus.";
+    $("p-intro").textContent = achatReconnu ? "Valide ton prénom et ta question 🌸" : apresPaiement ? "Merci 🌸 Entre l'e-mail que tu viens d'utiliser pour payer : je retrouve ton achat et j'écris ta lecture." : "Tu as déjà payé ta lecture ? Entre l'e-mail utilisé pour payer, et je lis les cartes ci-dessus.";
     if(!$("p-question").value) $("p-question").value=$("question").value.trim();
     try{ var k=new URLSearchParams(location.search).get("cle"); if(k&&!$("p-cle").value){ $("p-cle").value=k; $("p-cle-bloc").hidden=false; } }catch(e){}
     suivre("cle-ouverte",{tirage:etat.tirage.id, retour:!!apresPaiement});
+    $("p-lire").textContent = (apresPaiement && achatReconnu) ? "Valider" : "Lire mes cartes";
     (achatReconnu ? $("p-prenom") : $("p-cle-bloc").hidden ? $("p-email") : $("p-cle")).focus();
     f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
   }
@@ -1056,8 +1057,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       var b=this; b.disabled=true; b.textContent="Je prépare ton PDF…"; suivre("lecture-enregistree",{ou:"accueil"});
       var s=etat.tirage, cartes=etat.prises.map(function(t,i){ return { nom:t.c.nom, position:s.pos[i].t, envers:!!t.envers }; });
       telechargerLecturePdf({ titre:"Ta lecture · "+s.nom, prenom:$("p-prenom").value.trim(), question:$("p-question").value.trim(), cartes:cartes, blocs:$("p-texte"), fichier:"lecture-tarot-sakura" })
-        .catch(function(){ window.print(); })
-        .then(function(){ b.disabled=false; b.textContent="Télécharger ma lecture (PDF)"; });
+        .then(function(blob){ b.disabled=false; b.textContent="Télécharger ma lecture (PDF)"; proposerPdf(b, blob, "lecture-tarot-sakura.pdf"); })
+        .catch(function(e){ b.disabled=false; b.textContent="Télécharger ma lecture (PDF)"; suivre("pdf-echec",{detail:String(e&&e.message||e).slice(0,60)}); window.print(); });
     });
   })();
   $("offre-lien").addEventListener("click",function(){ suivre("offre-cliquee",{tirage:etat.tirage.id}); });

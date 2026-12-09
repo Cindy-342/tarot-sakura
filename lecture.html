@@ -535,8 +535,8 @@ footer a{color:var(--or)}
     var cartes=etat.prises.map(function(t,i){ return { nom:t.c.nom, position:(POS[i]||{}).t||"", envers:!!t.envers }; });
     var pr=(document.getElementById("prenom")||{}).value||"", qu=(document.getElementById("question")||{}).value||"";
     telechargerLecturePdf({ titre:"Ta lecture", prenom:String(pr).trim(), question:String(qu).trim(), cartes:cartes, blocs:$("texte"), fichier:"lecture-tarot-sakura" })
-      .catch(function(){ window.print(); })
-      .then(function(){ b.disabled=false; b.textContent="Télécharger ma lecture (PDF)"; });
+      .then(function(blob){ b.disabled=false; b.textContent="Télécharger ma lecture (PDF)"; proposerPdf(b, blob, "lecture-tarot-sakura.pdf"); })
+      .catch(function(e){ b.disabled=false; b.textContent="Télécharger ma lecture (PDF)"; suivre("pdf-echec",{detail:String(e&&e.message||e).slice(0,60)}); window.print(); });
   });
 })();
 </script>
