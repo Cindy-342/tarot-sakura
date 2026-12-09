@@ -467,9 +467,9 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <div class="offre" id="offre" hidden>
         <p><b id="offre-titre"></b> <span id="offre-texte"></span></p>
         <p class="petit" id="offre-navigateur" hidden>📱 Tu es dans l'application : pour payer sans accroc, ouvre d'abord cette page dans Safari ou Chrome (menu <strong>···</strong> en haut → « Ouvrir dans le navigateur »). Ton tirage t'y attendra.</p>
-        <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">J'ai déjà payé : lire mes cartes</button><button class="lien" id="vers-demande" type="button" hidden>Ou demander une lecture gratuite en message privé</button></div>
+        <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">Relire mon dernier tirage</button><button class="lien" id="vers-demande" type="button" hidden>Ou demander une lecture gratuite en message privé</button></div>
       </div>
-      <div class="actions" id="sans-offre"><button class="bouton" id="vers-demande-2" type="button">Demander ma lecture</button><button class="lien" id="vers-cle-2" type="button">J'ai déjà payé : lire mes cartes</button></div>
+      <div class="actions" id="sans-offre"><button class="bouton" id="vers-demande-2" type="button">Demander ma lecture</button><button class="lien" id="vers-cle-2" type="button">Relire mon dernier tirage</button></div>
       <div class="progression" id="progression" hidden>
         <div class="barre indeterminee"><i></i></div>
         <div class="etat"><span id="prog-texte">J'analyse tes cartes…</span><b id="prog-compte"></b></div>
@@ -919,7 +919,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     var f=$("payee"); f.hidden=false; $("vers-cle").hidden=true; $("vers-cle-2").hidden=true;
     if(apresPaiement){ document.body.classList.add("mode-paye"); if(!achatReconnu) progression("Il me manque l'e-mail de ton paiement.", 0); }
     var bloc=$("p-email-bloc"); bloc.hidden=!!achatReconnu; $("vers-p-cle").hidden=!!achatReconnu;
-    $("p-intro").textContent = achatReconnu ? "Merci 🌸 Pendant que j'analyse tes cartes, dis-moi ton prénom et vérifie ta question." : apresPaiement ? "Merci 🌸 Entre l'e-mail que tu viens d'utiliser pour payer : je retrouve ton achat et j'écris ta lecture." : "Entre l'e-mail que tu as utilisé pour payer, et je lis les cartes ci-dessus.";
+    $("p-intro").textContent = achatReconnu ? "Merci 🌸 Pendant que j'analyse tes cartes, dis-moi ton prénom et vérifie ta question." : apresPaiement ? "Merci 🌸 Entre l'e-mail que tu viens d'utiliser pour payer : je retrouve ton achat et j'écris ta lecture." : "Tu as déjà payé ta lecture ? Entre l'e-mail utilisé pour payer, et je lis les cartes ci-dessus.";
     if(!$("p-question").value) $("p-question").value=$("question").value.trim();
     try{ var k=new URLSearchParams(location.search).get("cle"); if(k&&!$("p-cle").value){ $("p-cle").value=k; $("p-cle-bloc").hidden=false; } }catch(e){}
     suivre("cle-ouverte",{tirage:etat.tirage.id, retour:!!apresPaiement});
