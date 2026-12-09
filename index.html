@@ -248,6 +248,15 @@ dialog#zoom[open]{display:flex;flex-direction:column;align-items:center;gap:10px
 .lecture .curseur::after{content:"▍";color:var(--or);animation:cl 1s steps(2) infinite}
 @keyframes cl{to{opacity:0}}
 .attente{display:flex;gap:12px;align-items:center;color:var(--brume);margin-top:10px}
+/* Retour de paiement : seulement les cartes, « J'analyse tes cartes… » et la progression */
+body.mode-paye #lames, body.mode-paye .synthese, body.mode-paye #verdict, body.mode-paye #suite > .etape, body.mode-paye #suite > h2, body.mode-paye #suite-question, body.mode-paye #suite > p.intro-offre, body.mode-paye #offre, body.mode-paye #sans-offre, body.mode-paye .aide-tapis{display:none}
+.progression{margin:18px 0 6px}
+.progression .barre{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.progression .barre i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--or),var(--sakura));transition:width .6s ease}
+.progression .barre.indeterminee i{width:35%;animation:glisse 1.4s ease-in-out infinite}
+@keyframes glisse{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.progression .etat{display:flex;justify-content:space-between;gap:12px;color:var(--brume);font-size:.95rem;margin-top:8px}
+.progression .etat b{color:var(--ivoire);font-weight:600}
 .attente i{width:14px;height:14px;border-radius:50%;border:2px solid var(--or);border-top-color:transparent;animation:tourne .9s linear infinite;flex:none}
 @keyframes tourne{to{transform:rotate(360deg)}}
 @media print{ body{background:#fff;color:#222} header,.actions,footer,.offre,.demande,.lames,.lecture-aide,.synthese,.suite>p,.suite>h2,.suite>.etape,.attente,#p-note{display:none!important} .suite{border:0;background:none;padding:0} .lecture{border:0;background:none;padding:0} .lecture h3{color:#7a4b8f} .lecture .bloc-carte{break-inside:avoid} .lecture .bloc-carte img{box-shadow:none;position:static} .tapis{background:none;border:0} }
@@ -436,7 +445,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     <div class="bloc">
       <span class="etape">Tes cartes</span>
       <div class="tapis" id="tapis-lecture"></div>
-      <p class="aide">Touche une carte pour aller à son explication.</p>
+      <p class="aide aide-tapis">Touche une carte pour aller à son explication.</p>
     </div>
     <div class="verdict" id="verdict" hidden>
       <span class="etape">La réponse de la carte</span>
@@ -454,13 +463,17 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <span class="etape">Et après ?</span>
       <h2>Fais interpréter ton tirage</h2>
       <p id="suite-question"></p>
-      <p>Une lecture écrite de tes cartes, celles-ci exactement : ce qu'elles se répondent, ce qu'elles disent de ta question, et par quoi commencer. Elle s'écrit ici, sous tes cartes, en une minute.</p>
+      <p class="intro-offre">Une lecture écrite de tes cartes, celles-ci exactement : ce qu'elles se répondent, ce qu'elles disent de ta question, et par quoi commencer. Elle s'écrit ici, sous tes cartes, en une minute.</p>
       <div class="offre" id="offre" hidden>
         <p><b id="offre-titre"></b> <span id="offre-texte"></span></p>
         <p class="petit" id="offre-navigateur" hidden>📱 Tu es dans l'application : pour payer sans accroc, ouvre d'abord cette page dans Safari ou Chrome (menu <strong>···</strong> en haut → « Ouvrir dans le navigateur »). Ton tirage t'y attendra.</p>
         <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">J'ai déjà payé : lire mes cartes</button><button class="lien" id="vers-demande" type="button" hidden>Ou demander une lecture gratuite en message privé</button></div>
       </div>
       <div class="actions" id="sans-offre"><button class="bouton" id="vers-demande-2" type="button">Demander ma lecture</button><button class="lien" id="vers-cle-2" type="button">J'ai déjà payé : lire mes cartes</button></div>
+      <div class="progression" id="progression" hidden>
+        <div class="barre indeterminee"><i></i></div>
+        <div class="etat"><span id="prog-texte">J'analyse tes cartes…</span><b id="prog-compte"></b></div>
+      </div>
       <form class="demande" id="payee" novalidate hidden>
         <p class="petit" id="p-intro"></p>
         <div id="p-email-bloc">
@@ -905,7 +918,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   function nouveauCode(){ var a="abcdefghijkmnpqrstuvwxyz23456789", r=""; try{ var b=new Uint8Array(20); crypto.getRandomValues(b); for(var i=0;i<20;i++) r+=a[b[i]%a.length]; }catch(e){ for(var j=0;j<20;j++) r+=a[Math.floor(Math.random()*a.length)]; } return r; }
   function ouvrirPayee(apresPaiement){
     var f=$("payee"); f.hidden=false; $("vers-cle").hidden=true; $("vers-cle-2").hidden=true;
-    if(apresPaiement){ $("offre-lien").hidden=true; $("vers-demande").hidden=true; $("offre-titre").textContent="Ta lecture arrive 🌸"; $("offre-texte").textContent="Tes cartes sont au-dessus, ta question est notée."; }
+    if(apresPaiement){ document.body.classList.add("mode-paye"); progression(achatReconnu ? "Paiement reçu 🌸 Il me manque ton prénom." : "Il me manque l'e-mail de ton paiement."); }
     var bloc=$("p-email-bloc"); bloc.hidden=!!achatReconnu; $("vers-p-cle").hidden=!!achatReconnu;
     $("p-intro").textContent = achatReconnu ? "Merci 🌸 J'ai bien ton paiement. Dis-moi ton prénom, vérifie ta question, et je lis tes cartes." : apresPaiement ? "Merci 🌸 Entre l'e-mail que tu viens d'utiliser pour payer : je retrouve ton achat et j'écris ta lecture." : "Entre l'e-mail que tu as utilisé pour payer, et je lis les cartes ci-dessus.";
     if(!$("p-question").value) $("p-question").value=$("question").value.trim();
@@ -929,8 +942,16 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     }catch(e){ return false; }
   }
   // Au retour de Payhip : on cherche l'achat par le code du tirage, sans rien demander (le signal de Payhip peut mettre quelques secondes)
+  // Barre de progression : sans valeur = animation d'attente ; avec i/total = remplissage
+  function progression(texte, i, total){
+    var p=$("progression"), b=p.querySelector(".barre"); p.hidden=false;
+    $("prog-texte").textContent=texte;
+    if(total){ b.classList.remove("indeterminee"); b.firstElementChild.style.width=Math.round(100*i/total)+"%"; $("prog-compte").textContent=i+" / "+total; }
+    else { b.classList.add("indeterminee"); b.firstElementChild.style.width=""; $("prog-compte").textContent=""; }
+  }
   function reconnaitreAchat(essai){
-    $("offre-titre").textContent="Ta lecture arrive 🌸"; $("offre-texte").textContent="J'analyse tes cartes…"; $("offre-lien").hidden=true;
+    document.body.classList.add("mode-paye"); progression("J'analyse tes cartes…");
+    if(!essai) $("progression").scrollIntoView({behavior:"smooth",block:"center"});
     var cartes=etat.prises.map(function(t,i){ return { position:etat.tirage.pos[i].t, nom:t.c.nom }; });
     return fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", achat:codeAchat, cartes:cartes}) })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
@@ -993,21 +1014,22 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       }
       verifier(0)
       .then(function(){
-        dire(""); f.hidden=true; $("p-attente").hidden=false; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
-        $("p-attente").scrollIntoView({behavior:"smooth",block:"center"});
+        dire(""); f.hidden=true; $("p-attente").hidden=true; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
+        document.body.classList.add("mode-paye"); progression("J'analyse tes cartes…");
+        $("progression").scrollIntoView({behavior:"smooth",block:"center"});
         var texte="";
         var noms={carte:"Je lis la carte ", ensemble:"Je relie tes cartes…", finale:"Un dernier mot…"};
         return lireParEtapes(corps,
           function(tx, enCours){ texte=tx; rendreLecture(texte, enCours); },
-          function(e,i,total){ $("p-attente").hidden=false; $("p-attente").lastChild.textContent=(e.etape==="carte"? noms.carte+(e.index+1)+" sur "+n+"…" : noms[e.etape])+" ("+(i+1)+"/"+total+")"; })
+          function(e,i,total){ progression(e.etape==="carte"? noms.carte+(e.index+1)+"…" : noms[e.etape], i, total); })
         .then(function(tx){
-          texte=tx; $("p-attente").hidden=true;
+          texte=tx; progression("Ta lecture est prête 🌸", 1, 1);
           if(texte.trim().length<120) throw new Error("vide");
-          rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; suivre("lecture-livree",{tirage:s.id, ou:"accueil"});
+          rendreLecture(texte,false); $("progression").hidden=true; $("p-actions").hidden=false; $("p-note").hidden=false; suivre("lecture-livree",{tirage:s.id, ou:"accueil"});
           try{ fetch(api("/api/trace"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, email:email, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte }) }); }catch(e){}
         })
         .catch(function(e){
-          $("p-attente").hidden=true;
+          $("p-attente").hidden=true; $("progression").hidden=true;
           var det=(e&&e.detail)||String(e&&e.message||"");
           if(texte.trim().length>120){ rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; f.hidden=false; dire("La lecture s'est arrêtée avant la fin ["+det.trim()+"]. Enregistre ce qui est écrit, et réessaie pour la suite.", true); return; }
           f.hidden=false; dire((tentative>=3 ? "Ça ne passe toujours pas. Fais une capture de cet écran et écris-moi en message privé avec ton e-mail d'achat : je t'écris ta lecture moi-même." : "La lecture n'a pas pu s'écrire jusqu'au bout. Tes cartes restent les mêmes et ta clé n'est pas décomptée : réessaie.")+(det?" ["+det.trim()+"]":""), true);
