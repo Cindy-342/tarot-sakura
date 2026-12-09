@@ -271,6 +271,7 @@ body.mode-paye #lames, body.mode-paye .synthese, body.mode-paye #verdict, body.m
 .offre .offre-accroche{margin:0;font-size:1.12rem;line-height:1.3}
 .offre .offre-ligne{margin:0;color:var(--brume);font-size:.95rem}
 .offre .actions{margin-top:6px}
+.offre .offre-promo{color:var(--ivoire);background:rgba(246,169,198,.14);border:1px dashed rgba(246,169,198,.6);border-radius:10px;padding:6px 10px;margin-top:4px}
 .offre b{color:var(--or)}
 .offre .actions{flex-direction:column;align-items:flex-start;gap:6px}
 a.bouton{text-decoration:none;display:inline-block}
@@ -469,6 +470,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <div class="offre" id="offre" hidden>
         <p class="offre-accroche"><b id="offre-titre"></b></p>
         <p class="offre-ligne" id="offre-texte"></p>
+        <p class="offre-ligne offre-promo" id="offre-promo" hidden>🎁 Code <b>LUNA</b> sur la page de paiement : <b>-50 %</b> jusqu'à dimanche</p>
         <p class="petit" id="offre-navigateur" hidden>📱 Tu es dans l'application : pour payer sans accroc, ouvre d'abord cette page dans Safari ou Chrome (menu <strong>···</strong> en haut → « Ouvrir dans le navigateur »). Ton tirage t'y attendra.</p>
         <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">Relire mon dernier tirage</button><a class="lien" id="vers-sens" href="#lames">↓ Voir le sens de chaque carte, gratuit</a><button class="lien" id="vers-demande" type="button" hidden>Ou demander une lecture gratuite en message privé</button></div>
       </div>
@@ -816,6 +818,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     if(dispo){
       var n=etat.prises.length;
       $("offre-titre").textContent="Tu veux une vraie analyse de ta question et de ta situation ?";
+      // Promo : visible jusqu'au 14/12/2026 inclus (heure de Paris)
+      $("offre-promo").hidden = Date.now() > Date.parse("2026-12-14T23:59:59+01:00");
       $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+", lue"+(n>1?"s":"")+" sur ce que tu vis, en une minute · "+o.prix+" €";
       var codeProduit=(o.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1];
       $("offre-lien").href = codeProduit ? "https://payhip.com/buy?link="+codeProduit+"&metadata[sakura]="+encodeURIComponent(codeAchat) : o.lien;
