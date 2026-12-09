@@ -798,7 +798,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     $("demande").hidden=true; $("demande-merci").hidden=true;
     // On garde le tirage dans le navigateur : la page de lecture payante le retrouve après l'achat
     // Un code secret par tirage : glissé dans le lien de paiement, il permet de retrouver l'achat au retour sans redemander l'e-mail
-    codeAchat = nouveauCode();
+    if(!enRestauration || !codeAchat) codeAchat = nouveauCode();
     try{ localStorage.setItem("ts_dernier_tirage", JSON.stringify({ tirage:s.id, nom:s.nom, question:q, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"),
       cartes: etat.prises.map(function(t){ return { id:t.c.id, envers:!!t.envers }; }), date:new Date().toISOString(), code:codeAchat })); }catch(e){}
     var o = (typeof offrePour==="function") ? offrePour(s.id) : null, dispo = o && o.lien && o.lien.indexOf("http")===0;
@@ -913,13 +913,13 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   }
   $("vers-demande").addEventListener("click",ouvrirDemande); $("vers-demande-2").addEventListener("click",ouvrirDemande);
   // Lecture payante directement sous le tirage : la clé, puis la lecture des cartes affichées
-  var retourPaiement=false, codeAchat="", achatReconnu=false;
+  var retourPaiement=false, codeAchat="", achatReconnu=false, enRestauration=false, attenteAchat=null;
   function nouveauCode(){ var a="abcdefghijkmnpqrstuvwxyz23456789", r=""; try{ var b=new Uint8Array(20); crypto.getRandomValues(b); for(var i=0;i<20;i++) r+=a[b[i]%a.length]; }catch(e){ for(var j=0;j<20;j++) r+=a[Math.floor(Math.random()*a.length)]; } return r; }
   function ouvrirPayee(apresPaiement){
     var f=$("payee"); f.hidden=false; $("vers-cle").hidden=true; $("vers-cle-2").hidden=true;
-    if(apresPaiement){ document.body.classList.add("mode-paye"); progression(achatReconnu ? "Paiement reçu 🌸 Il me manque ton prénom." : "Il me manque l'e-mail de ton paiement."); }
+    if(apresPaiement){ document.body.classList.add("mode-paye"); if(!achatReconnu) progression("Il me manque l'e-mail de ton paiement.", 0); }
     var bloc=$("p-email-bloc"); bloc.hidden=!!achatReconnu; $("vers-p-cle").hidden=!!achatReconnu;
-    $("p-intro").textContent = achatReconnu ? "Merci 🌸 J'ai bien ton paiement. Dis-moi ton prénom, vérifie ta question, et je lis tes cartes." : apresPaiement ? "Merci 🌸 Entre l'e-mail que tu viens d'utiliser pour payer : je retrouve ton achat et j'écris ta lecture." : "Entre l'e-mail que tu as utilisé pour payer, et je lis les cartes ci-dessus.";
+    $("p-intro").textContent = achatReconnu ? "Merci 🌸 Pendant que j'analyse tes cartes, dis-moi ton prénom et vérifie ta question." : apresPaiement ? "Merci 🌸 Entre l'e-mail que tu viens d'utiliser pour payer : je retrouve ton achat et j'écris ta lecture." : "Entre l'e-mail que tu as utilisé pour payer, et je lis les cartes ci-dessus.";
     if(!$("p-question").value) $("p-question").value=$("question").value.trim();
     try{ var k=new URLSearchParams(location.search).get("cle"); if(k&&!$("p-cle").value){ $("p-cle").value=k; $("p-cle-bloc").hidden=false; } }catch(e){}
     suivre("cle-ouverte",{tirage:etat.tirage.id, retour:!!apresPaiement});
@@ -937,25 +937,34 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       if(prises.some(function(x){ return !x; })) return false;
       etat.tirage=s; etat.prises=prises; etat.melange=true; $("question").value=m.question||"";
       if(m.genre==="femme") $("genre-f").checked=true; else if(m.genre==="homme") $("genre-m").checked=true; else $("genre-n").checked=true;
-      interpreter(); if(m.code) codeAchat=m.code; return true;
+      codeAchat=m.code||""; enRestauration=true; try{ interpreter(); } finally { enRestauration=false; } return true;
     }catch(e){ return false; }
   }
   // Au retour de Payhip : on cherche l'achat par le code du tirage, sans rien demander (le signal de Payhip peut mettre quelques secondes)
   // Barre de progression : sans valeur = animation d'attente ; avec i/total = remplissage
-  function progression(texte, i, total){
+  // Barre de progression en pourcentage. progression(texte) = animation d'attente ; progression(texte, pct) = pourcentage affiché.
+  var progMinuteur=null;
+  function progression(texte, pct){
     var p=$("progression"), b=p.querySelector(".barre"); p.hidden=false;
     $("prog-texte").textContent=texte;
-    if(total){ b.classList.remove("indeterminee"); b.firstElementChild.style.width=Math.round(100*i/total)+"%"; $("prog-compte").textContent=i+" / "+total; }
+    if(typeof pct==="number"){ b.classList.remove("indeterminee"); pct=Math.max(0,Math.min(100,Math.round(pct))); b.firstElementChild.style.width=pct+"%"; $("prog-compte").textContent=pct+" %"; }
     else { b.classList.add("indeterminee"); b.firstElementChild.style.width=""; $("prog-compte").textContent=""; }
   }
+  // Pendant qu'on attend le signal de paiement : un pourcentage qui monte doucement (jusqu'à 40 % en 2 min), pour que l'attente se voie avancer
+  function progressionAttente(texte){
+    clearInterval(progMinuteur); var debut=Date.now();
+    var tic=function(){ var t=(Date.now()-debut)/120000; progression(texte, 3 + 37*Math.min(1, 1-Math.pow(1-Math.min(t,1),2))); };
+    tic(); progMinuteur=setInterval(tic, 800);
+  }
+  function stopAttente(){ clearInterval(progMinuteur); progMinuteur=null; }
   function reconnaitreAchat(essai){
-    document.body.classList.add("mode-paye"); progression("J'analyse tes cartes…");
-    if(!essai) $("progression").scrollIntoView({behavior:"smooth",block:"center"});
+    document.body.classList.add("mode-paye");
+    if(!essai){ progressionAttente("J'analyse tes cartes…"); }
     var cartes=etat.prises.map(function(t,i){ return { position:etat.tirage.pos[i].t, nom:t.c.nom }; });
     return fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", achat:codeAchat, cartes:cartes}) })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
         if(r.ok) return true;
-        if(j.erreur==="aucun_achat" && essai<9) return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return reconnaitreAchat(essai+1); });
+        if(j.erreur==="aucun_achat" && essai<24) return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return reconnaitreAchat(essai+1); });
         return false;
       }); })
       .catch(function(){ return false; });
@@ -995,6 +1004,12 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       if(email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){ dire("Cette adresse e-mail ne semble pas complète.",true); $("p-email").focus(); return; }
       if(!prenom){ dire("Dis-moi ton prénom.",true); $("p-prenom").focus(); return; }
       if(question.length<8){ dire("Écris ta question, même en une phrase.",true); $("p-question").focus(); return; }
+      if(parCode && attenteAchat){
+        bouton.disabled=true; dire("J'analyse tes cartes…");
+        var attente=attenteAchat; attenteAchat=null;
+        attente.then(function(ok){ bouton.disabled=false; if(ok){ f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit",{cancelable:true})); } else { dire("Je ne retrouve pas encore ton paiement : entre l'e-mail utilisé pour payer, puis réessaie.", true); $("p-email").focus(); } });
+        return;
+      }
       var n=etat.prises.length, o=offrePour(s.id);
       var corps={ cle:email?"":cle, email:email, achat:parCode?codeAchat:"", prenom:prenom, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"), question:question, contexte:$("p-contexte").value.trim(), tirage:s.nom+", "+n+" carte"+(n>1?"s":""),
         cartes: etat.prises.map(function(t,i){ return { position:s.pos[i].t, nom:t.c.nom, envers:!!t.envers, mots:t.c.mots||"", sens:(t.envers? t.c.envers : t.c.endroit)||"" }; }) };
@@ -1004,7 +1019,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         return fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:corps.cle, email:email, achat:corps.achat, cartes:corps.cartes}) })
         .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
           if(!r.ok){
-            if(j.erreur==="aucun_achat" && retourPaiement && essai<9){ dire("J'analyse tes cartes…"); return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return verifier(essai+1); }); }
+            if(j.erreur==="aucun_achat" && retourPaiement && essai<24){ dire("J'analyse tes cartes…"); return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return verifier(essai+1); }); }
             throw new Error(j.erreur||"inconnue");
           }
           if(o && j.palier && j.palier!==o.palier) throw new Error("palier");
@@ -1013,21 +1028,21 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       verifier(0)
       .then(function(){
         dire(""); f.hidden=true; $("p-attente").hidden=true; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
-        document.body.classList.add("mode-paye"); progression("J'analyse tes cartes…");
+        document.body.classList.add("mode-paye"); stopAttente(); progression("J'analyse tes cartes…", 40);
         $("progression").scrollIntoView({behavior:"smooth",block:"center"});
         var texte="";
         var noms={carte:"Je lis la carte ", ensemble:"Je relie tes cartes…", finale:"Un dernier mot…"};
         return lireParEtapes(corps,
           function(tx, enCours){ texte=tx; rendreLecture(texte, enCours); },
-          function(e,i,total){ progression(e.etape==="carte"? noms.carte+(e.index+1)+"…" : noms[e.etape], i, total); })
+          function(e,i,total){ progression(e.etape==="carte"? noms.carte+(e.index+1)+"…" : noms[e.etape], 40 + 58*i/total); })
         .then(function(tx){
-          texte=tx; progression("Ta lecture est prête 🌸", 1, 1);
+          texte=tx; progression("Ta lecture est prête 🌸", 100);
           if(texte.trim().length<120) throw new Error("vide");
           rendreLecture(texte,false); $("progression").hidden=true; $("p-actions").hidden=false; $("p-note").hidden=false; suivre("lecture-livree",{tirage:s.id, ou:"accueil"});
           try{ fetch(api("/api/trace"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, email:email, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte }) }); }catch(e){}
         })
         .catch(function(e){
-          $("p-attente").hidden=true; $("progression").hidden=true;
+          $("p-attente").hidden=true; $("progression").hidden=true; stopAttente();
           var det=(e&&e.detail)||String(e&&e.message||"");
           if(texte.trim().length>120){ rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; f.hidden=false; dire("La lecture s'est arrêtée avant la fin ["+det.trim()+"]. Enregistre ce qui est écrit, et réessaie pour la suite.", true); return; }
           f.hidden=false; dire((tentative>=3 ? "Ça ne passe toujours pas. Fais une capture de cet écran et écris-moi en message privé avec ton e-mail d'achat : je t'écris ta lecture moi-même." : "La lecture n'a pas pu s'écrire jusqu'au bout. Tes cartes restent les mêmes et ta clé n'est pas décomptée : réessaie.")+(det?" ["+det.trim()+"]":""), true);
@@ -1074,7 +1089,11 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     if(qs && (qs.get("paye")||qs.get("cle"))){
       retourPaiement=!!qs.get("paye");
       if(restaurerTirage()){
-        if(retourPaiement && codeAchat){ reconnaitreAchat(0).then(function(ok){ achatReconnu=ok; ouvrirPayee(true); }); }
+        if(retourPaiement && codeAchat){
+          achatReconnu=true; // on part du principe que le paiement arrive ; on demande le prénom pendant ce temps
+          attenteAchat=reconnaitreAchat(0).then(function(ok){ achatReconnu=ok; if(!ok){ stopAttente(); progression("Je ne retrouve pas encore ton paiement : entre l'e-mail utilisé pour payer.", 0); $("p-email-bloc").hidden=false; $("vers-p-cle").hidden=false; } return ok; });
+          ouvrirPayee(true);
+        }
         else setTimeout(function(){ ouvrirPayee(retourPaiement); },300);
         return;
       }
