@@ -457,6 +457,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <p>Une lecture écrite de tes cartes, celles-ci exactement : ce qu'elles se répondent, ce qu'elles disent de ta question, et par quoi commencer. Elle s'écrit ici, sous tes cartes, en une minute.</p>
       <div class="offre" id="offre" hidden>
         <p><b id="offre-titre"></b> <span id="offre-texte"></span></p>
+        <p class="petit" id="offre-navigateur" hidden>📱 Tu es dans l'application : pour payer sans accroc, ouvre d'abord cette page dans Safari ou Chrome (menu <strong>···</strong> en haut → « Ouvrir dans le navigateur »). Ton tirage t'y attendra.</p>
         <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">J'ai déjà payé : lire mes cartes</button><button class="lien" id="vers-demande" type="button" hidden>Ou demander une lecture gratuite en message privé</button></div>
       </div>
       <div class="actions" id="sans-offre"><button class="bouton" id="vers-demande-2" type="button">Demander ma lecture</button><button class="lien" id="vers-cle-2" type="button">J'ai déjà payé : lire mes cartes</button></div>
@@ -798,6 +799,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       var codeProduit=(o.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1];
       $("offre-lien").href = codeProduit ? "https://payhip.com/buy?link="+codeProduit+"&metadata[sakura]="+encodeURIComponent(codeAchat) : o.lien;
       $("offre-lien").textContent="Lire mon tirage · "+o.prix+" €";
+      $("offre-navigateur").hidden = !/FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\//i.test(navigator.userAgent||"");
       $("merci-offre").textContent="Et si tu veux la lecture de ces cartes tout de suite, elle est toujours là : "+o.prix+" € avec le bouton au-dessus. Avec ta clé, tarot-sakura.com/lecture retrouve ton tirage et l'écrit pour toi.";
     } else {
       $("merci-offre").textContent="";
