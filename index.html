@@ -819,7 +819,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       var n=etat.prises.length;
       $("offre-titre").textContent="Tu veux une vraie analyse de ta question et de ta situation ?";
       // Promo : visible jusqu'au 14/12/2026 inclus (heure de Paris)
-      $("offre-promo").hidden = Date.now() > Date.parse("2026-12-14T23:59:59+01:00");
+      $("offre-promo").hidden = true; // promo en réserve : passer à `Date.now() > Date.parse("…")` pour l'activer avec une date de fin
       $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+", lue"+(n>1?"s":"")+" sur ce que tu vis, en une minute · "+o.prix+" €";
       var codeProduit=(o.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1];
       $("offre-lien").href = codeProduit ? "https://payhip.com/buy?link="+codeProduit+"&metadata[sakura]="+encodeURIComponent(codeAchat) : o.lien;
