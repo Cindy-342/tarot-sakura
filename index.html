@@ -960,6 +960,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   function progressionAttente(texte){
     clearInterval(progMinuteur); var debut=Date.now();
     var tic=function(){
+      if(Date.now()-debut>150000){ stopAttente(); achatReconnu=false; attenteAchat=null; formulaireValide=false; $("p-lire").disabled=false; $("p-lire").textContent="Lire mes cartes"; $("p-email-bloc").hidden=false; $("vers-p-cle").hidden=false; progression("Je ne retrouve pas ton paiement : entre l'e-mail utilisé pour payer, puis clique « Lire mes cartes ».", 0); $("p-email").focus(); return; }
       var t=(Date.now()-debut)/25000, pct=3 + 32*Math.min(1, 1-Math.pow(1-Math.min(t,1),2));
       if(!formulaireValide){ progression(pct>=35 ? "Pour continuer, valide ton prénom et ta question ci-dessous." : texte, pct); }
       else { var t2=(Date.now()-debut)/120000; progression(texte, Math.max(35, Math.min(45, 35 + 10*Math.min(1,t2)))); }
@@ -971,13 +972,14 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     document.body.classList.add("mode-paye");
     if(!essai){ progressionAttente("J'analyse tes cartes…"); }
     var cartes=etat.prises.map(function(t,i){ return { position:etat.tirage.pos[i].t, nom:t.c.nom }; });
-    return fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", achat:codeAchat, cartes:cartes}) })
-      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
+    var ctrl = window.AbortController ? new AbortController() : null, minuteur = ctrl ? setTimeout(function(){ ctrl.abort(); }, 12000) : null;
+    return fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", achat:codeAchat, cartes:cartes}), signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ clearTimeout(minuteur); return r.json().catch(function(){ return {}; }).then(function(j){
         if(r.ok) return true;
         if(j.erreur==="aucun_achat" && essai<24) return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return reconnaitreAchat(essai+1); });
         return false;
       }); })
-      .catch(function(){ return false; });
+      .catch(function(){ clearTimeout(minuteur); if(essai<24) return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return reconnaitreAchat(essai+1); }); return false; });
   }
   function erreurCle(code){
     return code==="aucun_achat" ? "Je ne trouve pas d'achat avec cet e-mail. Vérifie que c'est bien celui du paiement (regarde l'e-mail de confirmation Payhip). Si tu viens juste de payer, attends quelques secondes et réessaie."
