@@ -492,7 +492,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         <label class="etape" for="p-contexte">Ce que tu veux bien me raconter (facultatif)</label>
         <textarea class="champ" id="p-contexte" maxlength="1200"></textarea>
         <div class="actions"><button class="bouton" type="submit" id="p-lire">Lire mes cartes</button></div>
-        <p class="petit">C'est une guidance, pas une certitude, réservée aux adultes : rien sur la santé ni l'argent, et la décision te revient toujours. Ta question sert uniquement à écrire ta lecture.</p>
+        <p class="petit">C'est une guidance, pas une certitude, réservée aux adultes : rien sur la santé ni l'argent, et la décision te revient toujours. Ton prénom et ta question servent uniquement à écrire ta lecture et ne sont ni partagés ni réutilisés.</p>
         <p class="bientot" hidden aria-live="polite"></p>
       </form>
       <p class="attente" id="p-attente" hidden><i></i><span>Je regarde tes cartes…</span></p>
@@ -952,9 +952,14 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     else { b.classList.add("indeterminee"); b.firstElementChild.style.width=""; $("prog-compte").textContent=""; }
   }
   // Pendant qu'on attend le signal de paiement : un pourcentage qui monte doucement (jusqu'à 40 % en 2 min), pour que l'attente se voie avancer
+  var formulaireValide=false;
   function progressionAttente(texte){
     clearInterval(progMinuteur); var debut=Date.now();
-    var tic=function(){ var t=(Date.now()-debut)/120000; progression(texte, 3 + 37*Math.min(1, 1-Math.pow(1-Math.min(t,1),2))); };
+    var tic=function(){
+      var t=(Date.now()-debut)/25000, pct=3 + 32*Math.min(1, 1-Math.pow(1-Math.min(t,1),2));
+      if(!formulaireValide){ progression(pct>=35 ? "Pour continuer, valide ton prénom et ta question ci-dessous." : texte, pct); }
+      else { var t2=(Date.now()-debut)/120000; progression(texte, Math.max(35, Math.min(45, 35 + 10*Math.min(1,t2)))); }
+    };
     tic(); progMinuteur=setInterval(tic, 800);
   }
   function stopAttente(){ clearInterval(progMinuteur); progMinuteur=null; }
@@ -1006,21 +1011,21 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       if(!prenom){ dire("Dis-moi ton prénom.",true); $("p-prenom").focus(); return; }
       if(question.length<8){ dire("Écris ta question, même en une phrase.",true); $("p-question").focus(); return; }
       if(parCode && attenteAchat){
-        bouton.disabled=true; dire("J'analyse tes cartes…");
+        bouton.disabled=true; dire(""); formulaireValide=true; bouton.textContent="Validé ✓"; progression("J'analyse tes cartes…", 35);
         var attente=attenteAchat; attenteAchat=null;
-        attente.then(function(ok){ bouton.disabled=false; if(ok){ f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit",{cancelable:true})); } else { dire("Je ne retrouve pas encore ton paiement : entre l'e-mail utilisé pour payer, puis réessaie.", true); $("p-email").focus(); } });
+        attente.then(function(ok){ bouton.disabled=false; if(ok){ f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit",{cancelable:true})); } else { formulaireValide=false; bouton.textContent="Valider"; dire("Je ne retrouve pas encore ton paiement : entre l'e-mail utilisé pour payer, puis réessaie.", true); $("p-email").focus(); } });
         return;
       }
       var n=etat.prises.length, o=offrePour(s.id);
       var corps={ cle:email?"":cle, email:email, achat:parCode?codeAchat:"", prenom:prenom, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"), question:question, contexte:$("p-contexte").value.trim(), tirage:s.nom+", "+n+" carte"+(n>1?"s":""),
         cartes: etat.prises.map(function(t,i){ return { position:s.pos[i].t, nom:t.c.nom, envers:!!t.envers, mots:t.c.mots||"", sens:(t.envers? t.c.envers : t.c.endroit)||"" }; }) };
-      bouton.disabled=true; dire("J'analyse tes cartes…"); tentative++;
+      bouton.disabled=true; dire(""); formulaireValide=true; if(document.body.classList.contains("mode-paye")) bouton.textContent="Validé ✓"; tentative++;
       // Après un paiement, le signal de Payhip peut mettre quelques secondes à arriver : on réessaie jusqu'à 45 s
       function verifier(essai){
         return fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:corps.cle, email:email, achat:corps.achat, cartes:corps.cartes}) })
         .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
           if(!r.ok){
-            if(j.erreur==="aucun_achat" && retourPaiement && essai<24){ dire("J'analyse tes cartes…"); return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return verifier(essai+1); }); }
+            if(j.erreur==="aucun_achat" && retourPaiement && essai<24){ progressionAttente("J'analyse tes cartes…"); return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return verifier(essai+1); }); }
             throw new Error(j.erreur||"inconnue");
           }
           if(o && j.palier && j.palier!==o.palier) throw new Error("palier");
@@ -1043,7 +1048,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
           try{ fetch(api("/api/trace"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, email:email, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte }) }); }catch(e){}
         })
         .catch(function(e){
-          $("p-attente").hidden=true; $("progression").hidden=true; stopAttente();
+          $("p-attente").hidden=true; $("progression").hidden=true; stopAttente(); formulaireValide=false; bouton.textContent=document.body.classList.contains("mode-paye")?"Valider":"Lire mes cartes";
           var det=(e&&e.detail)||String(e&&e.message||"");
           if(texte.trim().length>120){ rendreLecture(texte,false); $("p-actions").hidden=false; $("p-note").hidden=false; f.hidden=false; dire("La lecture s'est arrêtée avant la fin ["+det.trim()+"]. Enregistre ce qui est écrit, et réessaie pour la suite.", true); return; }
           f.hidden=false; dire((tentative>=3 ? "Ça ne passe toujours pas. Fais une capture de cet écran et écris-moi en message privé avec ton e-mail d'achat : je t'écris ta lecture moi-même." : "La lecture n'a pas pu s'écrire jusqu'au bout. Tes cartes restent les mêmes et ta clé n'est pas décomptée : réessaie.")+(det?" ["+det.trim()+"]":""), true);
