@@ -811,7 +811,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     if(dispo){
       var n=etat.prises.length;
       $("offre-titre").textContent="Tu veux une vraie analyse de ta question et de ta situation ?";
-      $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+", lue"+(n>1?"s":"")+" sur ce que tu vis, dans une lecture écrite rien que pour toi · "+o.prix+" €";
+      $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+", lue"+(n>1?"s":"")+" sur ce que tu vis, en une minute · "+o.prix+" €";
       var codeProduit=(o.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1];
       $("offre-lien").href = codeProduit ? "https://payhip.com/buy?link="+codeProduit+"&metadata[sakura]="+encodeURIComponent(codeAchat) : o.lien;
       $("offre-lien").textContent="Lire mon tirage";
