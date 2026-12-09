@@ -261,6 +261,11 @@ body.mode-paye #lames, body.mode-paye .synthese, body.mode-paye #verdict, body.m
 @keyframes tourne{to{transform:rotate(360deg)}}
 @media print{ body{background:#fff;color:#222} header,.actions,footer,.offre,.demande,.lames,.lecture-aide,.synthese,.suite>p,.suite>h2,.suite>.etape,.attente,#p-note{display:none!important} .suite{border:0;background:none;padding:0} .lecture{border:0;background:none;padding:0} .lecture h3{color:#7a4b8f} .lecture .bloc-carte{break-inside:avoid} .lecture .bloc-carte img{box-shadow:none;position:static} .tapis{background:none;border:0} }
 .offre{border:1.5px solid var(--or);border-radius:14px;padding:14px;background:rgba(232,189,99,.08);display:flex;flex-direction:column;gap:8px}
+.suite-compacte{padding:12px;}
+.suite-compacte .offre{padding:14px 16px;gap:6px}
+.offre .offre-accroche{margin:0;font-size:1.12rem;line-height:1.3}
+.offre .offre-ligne{margin:0;color:var(--brume);font-size:.95rem}
+.offre .actions{margin-top:6px}
 .offre b{color:var(--or)}
 .offre .actions{flex-direction:column;align-items:flex-start;gap:6px}
 a.bouton{text-decoration:none;display:inline-block}
@@ -453,13 +458,12 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <p id="verdict-texte"></p>
       <p class="aide">Chaque carte porte un oui, un peut-être ou un non ; sortie à l'envers, sa réponse baisse d'un cran. La carte éclaire, la décision reste la tienne.</p>
     </div>
-    <div class="suite" id="suite">
-      <span class="etape">Et après ?</span>
-      <h2>Fais interpréter ton tirage</h2>
-      <p id="suite-question"></p>
-      <p class="intro-offre">Une lecture écrite de tes cartes, celles-ci exactement : ce qu'elles se répondent, ce qu'elles disent de ta question, et par quoi commencer. Elle s'écrit ici, sous tes cartes, en une minute.</p>
+    <div class="suite suite-compacte" id="suite">
+      <p id="suite-question" hidden></p>
+      <p class="intro-offre" hidden>Une lecture écrite de tes cartes, celles-ci exactement : ce qu'elles se répondent, ce qu'elles disent de ta question, et par quoi commencer. Elle s'écrit ici, sous tes cartes, en une minute.</p>
       <div class="offre" id="offre" hidden>
-        <p><b id="offre-titre"></b> <span id="offre-texte"></span></p>
+        <p class="offre-accroche"><b id="offre-titre"></b></p>
+        <p class="offre-ligne" id="offre-texte"></p>
         <p class="petit" id="offre-navigateur" hidden>📱 Tu es dans l'application : pour payer sans accroc, ouvre d'abord cette page dans Safari ou Chrome (menu <strong>···</strong> en haut → « Ouvrir dans le navigateur »). Ton tirage t'y attendra.</p>
         <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">Relire mon dernier tirage</button><a class="lien" id="vers-sens" href="#lames">↓ Voir le sens de chaque carte, gratuit</a><button class="lien" id="vers-demande" type="button" hidden>Ou demander une lecture gratuite en message privé</button></div>
       </div>
@@ -806,8 +810,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     $("payee").hidden=true; $("p-attente").hidden=true; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
     if(dispo){
       var n=etat.prises.length;
-      $("offre-titre").textContent="Ta lecture écrite · "+o.prix+" €";
-      $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+(q?(n>1?", lues":", lue")+" sur ta question":"")+", dans une lecture écrite rien que pour toi. Tu paies, tu reviens ici, et elle s'écrit sous tes cartes.";
+      $("offre-titre").textContent="Tu veux une vraie analyse de ta question et de ta situation ?";
+      $("offre-texte").textContent=(n>1?"Tes "+n+" cartes":"Ta carte")+", lue"+(n>1?"s":"")+" sur ce que tu vis, dans une lecture écrite rien que pour toi · "+o.prix+" €";
       var codeProduit=(o.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1];
       $("offre-lien").href = codeProduit ? "https://payhip.com/buy?link="+codeProduit+"&metadata[sakura]="+encodeURIComponent(codeAchat) : o.lien;
       $("offre-lien").textContent="Lire mon tirage";
