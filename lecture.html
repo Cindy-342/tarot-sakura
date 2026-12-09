@@ -315,7 +315,7 @@ footer a{color:var(--or)}
     else if(!$("majeure").checked){ m="Cette lecture est réservée aux personnes majeures : coche la case pour continuer."; cible=$("majeure"); }
     $("err-question").hidden = !m; $("err-question").textContent = m;
     if(m){ cible.focus(); return; }
-    var b=$("continuer"); b.disabled=true; b.textContent="Je vérifie ta clé…";
+    var b=$("continuer"); b.disabled=true; b.textContent="J'analyse tes cartes…";
     fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:d.cle}) })
       .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
       .then(function(x){

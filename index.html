@@ -930,7 +930,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   }
   // Au retour de Payhip : on cherche l'achat par le code du tirage, sans rien demander (le signal de Payhip peut mettre quelques secondes)
   function reconnaitreAchat(essai){
-    $("offre-titre").textContent="Ta lecture arrive 🌸"; $("offre-texte").textContent="Je vérifie ton paiement…"+(essai?" ("+(essai+1)+")":""); $("offre-lien").hidden=true;
+    $("offre-titre").textContent="Ta lecture arrive 🌸"; $("offre-texte").textContent="J'analyse tes cartes…"; $("offre-lien").hidden=true;
     var cartes=etat.prises.map(function(t,i){ return { position:etat.tirage.pos[i].t, nom:t.c.nom }; });
     return fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", achat:codeAchat, cartes:cartes}) })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
@@ -979,13 +979,13 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       var n=etat.prises.length, o=offrePour(s.id);
       var corps={ cle:email?"":cle, email:email, achat:parCode?codeAchat:"", prenom:prenom, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"), question:question, contexte:$("p-contexte").value.trim(), tirage:s.nom+", "+n+" carte"+(n>1?"s":""),
         cartes: etat.prises.map(function(t,i){ return { position:s.pos[i].t, nom:t.c.nom, envers:!!t.envers, mots:t.c.mots||"", sens:(t.envers? t.c.envers : t.c.endroit)||"" }; }) };
-      bouton.disabled=true; dire((email||parCode)?"Je vérifie ton paiement…":"Je vérifie ta clé…"); tentative++;
+      bouton.disabled=true; dire("J'analyse tes cartes…"); tentative++;
       // Après un paiement, le signal de Payhip peut mettre quelques secondes à arriver : on réessaie jusqu'à 45 s
       function verifier(essai){
         return fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"verifier", cle:corps.cle, email:email, achat:corps.achat, cartes:corps.cartes}) })
         .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
           if(!r.ok){
-            if(j.erreur==="aucun_achat" && retourPaiement && essai<9){ dire("Je vérifie ton paiement… ("+(essai+1)+")"); return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return verifier(essai+1); }); }
+            if(j.erreur==="aucun_achat" && retourPaiement && essai<9){ dire("J'analyse tes cartes…"); return new Promise(function(res){ setTimeout(res,5000); }).then(function(){ return verifier(essai+1); }); }
             throw new Error(j.erreur||"inconnue");
           }
           if(o && j.palier && j.palier!==o.palier) throw new Error("palier");
