@@ -446,5 +446,19 @@
   "genre": "f",
   "src": "facebook",
   "date": "2026-12-10"
+ },
+ "stephanie": {
+  "prenom": "Stéphanie",
+  "q": "Dans un an, j'ai enfin posé une chose que je porte. Laquelle, et qui m'aide à la poser ?",
+  "genre": "f",
+  "src": "instagram",
+  "date": "2026-12-10"
+ },
+ "claudine": {
+  "prenom": "Claudine",
+  "q": "Dans un an, quelque chose arrive de loin et me soulage. Quoi, et par qui ?",
+  "genre": "f",
+  "src": "instagram",
+  "date": "2026-12-10"
  }
 }
