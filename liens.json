@@ -425,5 +425,26 @@
   "genre": "f",
   "src": "facebook",
   "date": "2026-12-10"
+ },
+ "colette": {
+  "prenom": "Colette",
+  "q": "Cette personne ne me lâche pas parce qu'elle a vu ce qu'elle a perdu. Que va-t-elle oser, et quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "marcelf": {
+  "prenom": "Marcel",
+  "q": "Dans un an, j'ai cessé de tout défendre seul et quelqu'un d'énergique est à mes côtés. Qui, et quelle décision claire m'y amène ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "louisedm": {
+  "prenom": "Louise",
+  "q": "Dans un an, je tiens ma place sans me battre. Qui m'apporte une proposition sérieuse, et quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
  }
 }
