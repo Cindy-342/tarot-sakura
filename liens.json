@@ -229,5 +229,187 @@
   "genre": "f",
   "src": "facebook",
   "date": "2026-12-10"
+ },
+ "sylvie": {
+  "prenom": "Sylvie",
+  "q": "Je tiens une place que personne ne me dispute. Qui me regarde de loin, et que va-t-il ou elle enfin me proposer ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "marie": {
+  "prenom": "Marie",
+  "q": "Je boude une chose qu'on m'a tendue en pensant que ce n'est pas pour moi. Qu'est-ce que c'est, et qui me la tend ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "wally": {
+  "prenom": "Wally",
+  "q": "On parle de moi en bien quand je ne suis pas là. Qui, et quelle porte ça m'ouvre ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "joslynn": {
+  "prenom": "Joslynn",
+  "q": "Je m'inquiète la nuit pour une chose qui est déjà en train de s'arranger. Laquelle, et qui va me le montrer ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "mariefrance": {
+  "prenom": "Marie France",
+  "q": "Je vais enfin dire une chose claire qui fait tomber une vieille fatigue. À qui, et qu'est-ce que ça change ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "mariechristine": {
+  "prenom": "Marie Christine",
+  "q": "Une personne plus âgée ou plus posée va m'ouvrir une porte avant Noël. Qui, et vers quoi ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "alphonse": {
+  "prenom": "Alphonse",
+  "q": "Quelqu'un de calme m'écoute depuis longtemps sans rien dire. Qui est-ce, et que prépare-t-il ou elle ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "roselyne": {
+  "prenom": "Roselyne",
+  "q": "Je rêve à plusieurs choses et je ne vois pas celle qui est déjà en marche. Laquelle, et avec qui ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "theresep": {
+  "prenom": "Thérèse",
+  "q": "Je refuse une chose douce par habitude. Qui me l'offre, et qu'est-ce qui revient si je l'accepte ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "christine": {
+  "prenom": "Chris Tine",
+  "q": "Quelqu'un ne me dit pas tout, et un fil me retient à une habitude. Qui, et quel détail va me montrer la vérité ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "sesdeuxailes": {
+  "prenom": "",
+  "q": "Je me sens solide et un cycle se termine. Qui s'avance vers moi avec le cœur ouvert, et pour quoi ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "lucy": {
+  "prenom": "Lucy",
+  "q": "Je jongle entre deux choses alors qu'un choix du cœur est déjà fait en moi. Lequel, et qui le sait déjà ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "sebastien": {
+  "prenom": "Sébastien",
+  "q": "Je défends ma place alors que quelque chose s'achève et qu'un espoir revient. Qui est de mon côté, et que vient-il ou elle me dire ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "bini": {
+  "prenom": "Bini",
+  "q": "Je porte trop de choses et on va me décharger. Qui prend une part du poids, et où ça me mène ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "emeraude": {
+  "prenom": "Émeraude",
+  "q": "Une blessure se referme et je m'éloigne d'une ambiance lourde. Vers qui, et quelle nouvelle m'attend de l'autre côté ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "assouman": {
+  "prenom": "Assouman",
+  "q": "Je regarde ce que j'ai perdu au lieu de ce qui est plein. Quelle vérité claire arrive, et par qui ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "liliane": {
+  "prenom": "Liliane",
+  "q": "Je protège ce que j'ai et je ne vois pas la pièce neuve qu'on me tend. Qui me l'offre, et pour quoi ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "josiane": {
+  "prenom": "Josiane",
+  "q": "Quelqu'un de jeune et sérieux me pose une question que j'esquive. Qui, et qu'est-ce que ma réponse va ouvrir ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "nancy": {
+  "prenom": "Nancy",
+  "q": "Au milieu du bruit, quelqu'un de doux cherche à me parler seule à seule. Qui, et que va-t-il ou elle m'avouer ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "jeannette": {
+  "prenom": "Jeannette",
+  "q": "Je me retire pour réfléchir à un choix du cœur et une proposition sérieuse approche. De qui, et pour quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "catherine": {
+  "prenom": "Catherine",
+  "q": "Un élan neuf arrive et je me crois encore bloquée. Qu'est-ce qui commence, et qui a vu mon travail ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "louised": {
+  "prenom": "Louise",
+  "q": "Une nouvelle rapide arrive pendant que je regarde encore le passé. Laquelle, et de qui ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "claudej": {
+  "prenom": "Claude",
+  "q": "Une page se tourne en silence et un sentiment neuf arrive. De qui, et quand ça se dit ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "mariette": {
+  "prenom": "Mariette",
+  "q": "Mes efforts vont être reconnus par une personne calme. Qui, et qu'est-ce qu'elle me propose ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "kiki": {
+  "prenom": "Kiki",
+  "q": "Je me crois coincée alors qu'une réponse claire fonce vers moi. Laquelle, et qui l'envoie ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "lewis": {
+  "prenom": "",
+  "q": "Quelqu'un sait une chose et me la cache par douceur ; une proposition arrive vite. De qui, et pour quoi ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-10"
  }
 }
