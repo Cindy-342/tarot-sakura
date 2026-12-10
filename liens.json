@@ -159,5 +159,54 @@
   "genre": "f",
   "src": "facebook",
   "date": "2026-12-10"
+ },
+ "helena": {
+  "prenom": "Helena",
+  "q": "Quelqu'un garde un message pour moi depuis des semaines. Qui, et pourquoi il ou elle n'ose pas me l'envoyer ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "dianet": {
+  "prenom": "Diane",
+  "q": "Une tension non réglée va se dénouer en ma faveur. Avec qui, et quel choix va s'ouvrir juste après ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "josee": {
+  "prenom": "Josée",
+  "q": "On prépare quelque chose pour moi sans me le dire. Qui, et quelle est l'occasion ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "elisabeth": {
+  "prenom": "Elisabeth",
+  "q": "Quelqu'un que je respecte va me confier une mission. Qui, et qu'est-ce que ça va m'apporter ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "brigitte": {
+  "prenom": "Brigitte",
+  "q": "Je ferme les yeux sur quelque chose dans ma famille. Quoi, et qui va m'aider à trancher ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "lise": {
+  "prenom": "Lise",
+  "q": "Un homme posé et discret pense à moi. Qui est-il, et qu'est-ce qui le retient ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
+ },
+ "daniele": {
+  "prenom": "Danièle",
+  "q": "Quelqu'un parle de moi à une personne influente. Qui, et quelle porte ça va m'ouvrir ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
  }
 }
