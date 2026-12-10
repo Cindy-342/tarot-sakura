@@ -1133,12 +1133,17 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     var s=T.spreads.filter(function(x){ return x.id===h.slice(7); })[0]; if(!s) return;
     etat.tirage=s; montrer("table"); preparer(false);
     // Lien personnalisé (réponse en commentaire) : ?prenom=…&q=…&genre=f|m&src=facebook : la question et le prénom sont déjà remplis
-    if(qs){
-      var q=(qs.get("q")||"").trim().slice(0,240), pn=(qs.get("prenom")||"").trim().slice(0,40), g=qs.get("genre");
+    function remplirLien(q,pn,g,src){
+      q=(q||"").trim().slice(0,240); pn=(pn||"").trim().slice(0,40);
       if(q){ $("question").value=q; try{ $("question").dispatchEvent(new Event("input")); }catch(e){} }
       if(pn){ prenomLien=pn; try{ $("p-prenom").value=pn; }catch(e){} $("desc-table").textContent="Coucou "+pn+" 🌸 Ta question est déjà là : mélange le jeu et tire tes cartes."; }
       if(g==="f"||g==="m") $("genre-"+g).checked=true;
-      if(q||pn) suivre("arrivee-lien",{tirage:s.id, src:qs.get("src")||"direct"});
+      if(q||pn) suivre("arrivee-lien",{tirage:s.id, src:src||"direct"});
+    }
+    if(qs){
+      var code=(qs.get("c")||"").trim().toLowerCase();
+      if(code){ fetch("/liens.json?"+Date.now()).then(function(r){ return r.json(); }).then(function(L){ var l=L[code]; if(l) remplirLien(l.q,l.prenom,l.genre,l.src||"facebook"); }).catch(function(){}); }
+      else remplirLien(qs.get("q"),qs.get("prenom"),qs.get("genre"),qs.get("src"));
     }
   })();
 })();
