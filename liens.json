@@ -411,5 +411,12 @@
   "genre": "m",
   "src": "facebook",
   "date": "2026-12-10"
+ },
+ "maryse": {
+  "prenom": "Maryse",
+  "q": "J'ai tranché trop vite sur quelqu'un de posé qui tient à moi. Qui est-ce, et que va-t-il ou elle me dire ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-10"
  }
 }
