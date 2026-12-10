@@ -583,6 +583,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     if(id==="table") disposer();
   }
   // Statistiques anonymes (Umami) : on compte les tirages, jamais les questions
+  var prenomLien="";
   function suivre(nom, d){ try{ if(window.umami && umami.track) umami.track(nom, d); }catch(e){} }
   function montrer(id){
     afficher(id);
@@ -935,6 +936,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     var bloc=$("p-email-bloc"); bloc.hidden=!!achatReconnu; $("vers-p-cle").hidden=!!achatReconnu;
     $("p-intro").textContent = achatReconnu ? "Valide ton prénom et ta question 🌸" : apresPaiement ? "Merci 🌸 Entre l'e-mail que tu viens d'utiliser pour payer : je retrouve ton achat et j'écris ta lecture." : "Tu as déjà payé ta lecture ? Entre l'e-mail utilisé pour payer, et je lis les cartes ci-dessus.";
     if(!$("p-question").value) $("p-question").value=$("question").value.trim();
+    if(!$("p-prenom").value && prenomLien) $("p-prenom").value=prenomLien;
     try{ var k=new URLSearchParams(location.search).get("cle"); if(k&&!$("p-cle").value){ $("p-cle").value=k; $("p-cle-bloc").hidden=false; } }catch(e){}
     suivre("cle-ouverte",{tirage:etat.tirage.id, retour:!!apresPaiement});
     $("p-lire").textContent = (apresPaiement && achatReconnu) ? "Valider" : "Lire mes cartes";
@@ -1130,6 +1132,14 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     if(h.indexOf("tirage-")!==0) return;
     var s=T.spreads.filter(function(x){ return x.id===h.slice(7); })[0]; if(!s) return;
     etat.tirage=s; montrer("table"); preparer(false);
+    // Lien personnalisé (réponse en commentaire) : ?prenom=…&q=…&genre=f|m&src=facebook : la question et le prénom sont déjà remplis
+    if(qs){
+      var q=(qs.get("q")||"").trim().slice(0,240), pn=(qs.get("prenom")||"").trim().slice(0,40), g=qs.get("genre");
+      if(q){ $("question").value=q; try{ $("question").dispatchEvent(new Event("input")); }catch(e){} }
+      if(pn){ prenomLien=pn; try{ $("p-prenom").value=pn; }catch(e){} $("desc-table").textContent="Coucou "+pn+" 🌸 Ta question est déjà là : mélange le jeu et tire tes cartes."; }
+      if(g==="f"||g==="m") $("genre-"+g).checked=true;
+      if(q||pn) suivre("arrivee-lien",{tirage:s.id, src:qs.get("src")||"direct"});
+    }
   })();
 })();
 </script>
