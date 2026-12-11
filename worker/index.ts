@@ -3,7 +3,7 @@
 // Secrets/variables (Settings → Variables and Secrets) : ANTHROPIC_API_KEY, ANTHROPIC_MODEL (facultatif), CLES_TEST,
 //   PAYHIP_API_KEY, PAYHIP_PRODUITS ("1:AbCd,3:EfGh,5:IjKl,9:MnOp"), PAYHIP_SECRET_1/_3/_5/_9 (facultatif), ADMIN_CLE, ORIGINES (facultatif)
 // Stockage : KV binding "KV".
-import { MODELES, PALIERS as PALIERS_, SYSTEME, fiche, consigneEtape } from "../server/consignes.js";
+import { MODELES, PALIERS as PALIERS_, SYSTEME, fiche, consigneEtape, consigneResume } from "../server/consignes.js";
 const PALIERS: Record<number, number[]> = PALIERS_ as Record<number, number[]>;
 
 let kv: any; let ENV: Record<string, string> = {};
@@ -157,6 +157,25 @@ async function ecrireEtape(d: any, etape: string, index: number, deja: string) {
   }
   throw new Error(derniere || "modele");
 }
+async function appelModele(user: string, maxTokens: number) {
+  const modeles = env("ANTHROPIC_MODEL") ? [env("ANTHROPIC_MODEL"), ...MODELES] : MODELES;
+  let derniere = "";
+  for (const modele of modeles) {
+    const r = await fetch((env("ANTHROPIC_URL") || "https://api.anthropic.com/v1/messages"), {
+      method: "POST",
+      headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
+      body: JSON.stringify({ model: modele, max_tokens: maxTokens, system: SYSTEME, messages: [{ role: "user", content: user }] }),
+    });
+    const brut = await r.text();
+    let j: any = {}; try { j = JSON.parse(brut); } catch { j = {}; }
+    const texte = Array.isArray(j.content) ? j.content.filter((c: any) => c && c.type === "text" && c.text).map((c: any) => c.text).join("\n").trim() : "";
+    if (r.ok && texte) return texte;
+    derniere = j.error?.message || ("HTTP " + r.status);
+    console.error("anthropic", modele, derniere, brut.slice(0, 400));
+    if (j.error?.type !== "not_found_error") break;
+  }
+  throw new Error(derniere || "modele");
+}
 async function empreinte(d: any) {
   return (await sha256(d.cartes.map((c: any) => c.nom + (c.envers ? "r" : "")).join("|") + "|" + d.tirage)).slice(0, 24);
 }
@@ -175,6 +194,27 @@ async function apiLecture(req: Request) {
       const texte = await ecrireEtape(d, d.etape, d.index | 0, d.deja || "");
       if (d.etape === "finale") { job.fini = true; job.texte = (d.deja || "") + "\n\n" + texte; await kv.put("lectures:" + String(d.jeton), JSON.stringify(job), { expirationTtl: 7 * 86400 }); }
       return json(200, { ok: true, texte });
+    } catch (e) { return json(502, { erreur: "ecriture", detail: String((e as Error).message || e).slice(0, 200) }); }
+  }
+
+  // Version « une page » d'une lecture livrée (à encadrer) : réservée au jeton de la lecture, ou à l'admin
+  if (d.action === "resume") {
+    const admin = env("ADMIN_CLE") && String(d.cle || "") === env("ADMIN_CLE");
+    let texte = String(d.texte || "");
+    if (!admin) {
+      const job = await kv.get("lectures:" + String(d.jeton || ""), "json") as any;
+      if (!job) return json(403, { erreur: "jeton" });
+      if (!texte) texte = String(job.texte || "");
+    }
+    if (!texte || texte.length < 120 || !Array.isArray(d.cartes) || !d.cartes.length || !d.cartes.every((c: any) => c && c.nom && c.position)) return json(400, { erreur: "donnees" });
+    d.tirage = String(d.tirage || "").slice(0, 60); d.prenom = String(d.prenom || "").slice(0, 40); d.question = String(d.question || "").slice(0, 600); d.contexte = String(d.contexte || "").slice(0, 1200);
+    const cleR = "resumes:" + (await sha256(texte)).slice(0, 24);
+    const deja = await kv.get(cleR, "json") as any;
+    if (deja && deja.texte) return json(200, { ok: true, texte: deja.texte });
+    try {
+      const court = await appelModele(`${fiche(d)}\n\n${consigneResume(d, texte)}`, 2500);
+      await kv.put(cleR, JSON.stringify({ texte: court, date: Date.now() }), { expirationTtl: 30 * 86400 });
+      return json(200, { ok: true, texte: court });
     } catch (e) { return json(502, { erreur: "ecriture", detail: String((e as Error).message || e).slice(0, 200) }); }
   }
 

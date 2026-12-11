@@ -355,6 +355,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
 .plus-tard p{margin:0;color:var(--brume)}
 @media (max-width:640px){ .formats{grid-template-columns:1fr} .annee h2{font-size:26px} .cadeau-champs{grid-template-columns:1fr} }
 .mode-2027 .t-jeu, .mode-2027 .t-question, .mode-2027 .t-genre{display:none}
+.mode-2027 #annee-table-champs{display:flex !important}
+.mode-2027 .t-melange .etape:before{content:"3. "}
 .mode-2027 #suite-question, .mode-2027 .intro-offre, .mode-2027 #vers-sens, .mode-2027 #rappel{display:none}
 .mode-2027 label[for="p-question"], .mode-2027 #p-question, .mode-2027 label[for="p-contexte"], .mode-2027 #p-contexte{display:none}
 
@@ -405,7 +407,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
 .imprime-bloc b{font:600 19px/1.2 var(--titre);color:var(--sakura);display:block}
 .imprime-bloc b.inline{display:inline;font:inherit;color:var(--sakura)}
 .imprime-bloc span{font-size:15px;color:var(--brume)}
-.imprime-bloc .bouton.second{margin-top:8px;background:none;border:1.5px solid var(--or);color:var(--sakura);box-shadow:none;font-size:18px;padding:8px 18px}
+.imprime-bloc .bouton.second{margin-top:8px}
+.bouton.second{background:none;border:1.5px solid var(--or);color:var(--sakura);box-shadow:none;font-size:18px;padding:9px 18px}
 .lames-courtes .lame{grid-template-columns:70px 1fr;gap:12px;padding:10px}
 .lames-courtes .lame img{width:70px}
 .lames-courtes .lame h3{font-size:20px;margin:2px 0}
@@ -441,39 +444,19 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     <div class="annee" id="annee-bloc">
       <span class="pastille">Nouveau · Guidance 2027</span>
       <h2>Ton année <span>2027</span>, lue dans tes propres cartes</h2>
-      <p class="pitch">Tu tires tes cartes (ou tu me laisses les tirer), je t'écris ce qui t'attend, saison après saison, à ton prénom et dans ta couleur. Une guidance à garder, à relire en décembre… ou à offrir.</p>
+      <p class="pitch">Tu tires tes cartes (ou tu me laisses les tirer), je t'écris ce qui t'attend, saison après saison, à ton prénom. Une guidance à garder, à relire en décembre… ou à offrir.</p>
 
-      <span class="etape">1. Combien de cartes ?</span>
+      <span class="etape">Combien de cartes ?</span>
       <div class="formats" id="annee-formats"></div>
-
-      <span class="etape">2. Ta couleur</span>
-      <div class="couleurs" id="annee-couleurs"></div>
-
-      <span class="etape">3. Pour qui ?</span>
-      <div class="choix">
-        <label><input type="radio" name="annee-pour" id="annee-pour-moi" value="moi" checked> Pour moi</label>
-        <label><input type="radio" name="annee-pour" id="annee-pour-offrir" value="offrir"> C'est pour offrir : je tire pour elle 🎁</label>
-        <label><input type="radio" name="annee-pour" id="annee-pour-bon" value="bon"> Offrir un bon cadeau : elle tirera ses cartes 🎀</label>
-      </div>
-      <p class="note" id="annee-bon-note" hidden>Tu reçois un bon à imprimer ou à envoyer, avec un code. La personne entre le code sur le site, choisit sa couleur et tire ses cartes elle-même. Prix de la guidance + 1 € pour le bon.</p>
-      <div class="cadeau-champs" id="annee-champs">
-        <label id="annee-l-prenom">Ton prénom<input class="champ" type="text" id="annee-prenom" maxlength="40" autocomplete="given-name" placeholder="Prénom"></label>
-        <label id="annee-l-de" hidden>De la part de<input class="champ" type="text" id="annee-de" maxlength="40" placeholder="Ton prénom"></label>
-      </div>
-      <div class="choix">
-        <label><input type="radio" name="annee-genre" value="f"> Une femme</label>
-        <label><input type="radio" name="annee-genre" value="m"> Un homme</label>
-        <label><input type="radio" name="annee-genre" value="n" checked> Je ne précise pas</label>
-      </div>
-
-      <span class="etape">4. Qui tire les cartes ?</span>
-      <div class="choix">
-        <label><input type="radio" name="annee-pioche" id="annee-pioche-moi" value="moi" checked> Je pioche mes cartes moi-même</label>
-        <label><input type="radio" name="annee-pioche" id="annee-pioche-site" value="site"> Tire-les pour moi</label>
-      </div>
+      <div class="couleurs" id="annee-couleurs" hidden></div>
 
       <div class="actions"><button class="bouton" id="annee-go" type="button">Tirer mes cartes</button><span class="note" id="annee-note"></span></div>
-      <div class="actions"><button class="lien" id="annee-jai-bon" type="button">J'ai un bon cadeau 🎀</button></div>
+      <div class="actions"><button class="lien" id="annee-offrir-bon" type="button">Offrir un bon cadeau 🎀</button><button class="lien" id="annee-jai-bon" type="button">J'ai un bon cadeau</button></div>
+      <div id="annee-bon-achat" hidden class="cadeau-champs">
+        <p class="note">La personne reçoit un code, entre le code sur le site et tire ses cartes elle-même : sa guidance s'écrit sans rien payer. Prix de la guidance + 1 € pour le bon.</p>
+        <label>Ton prénom (sur le bon)<input class="champ" type="text" id="annee-bon-de" maxlength="40" placeholder="Prénom"></label>
+        <div class="actions"><button class="bouton second" id="annee-bon-acheter" type="button">Acheter le bon cadeau</button></div>
+      </div>
       <div id="annee-bon-saisie" hidden class="cadeau-champs"><label>Le code de ton bon<input class="champ cle" type="text" id="annee-bon-code" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CADEAU-XXXX-XXXX"></label><div class="actions" style="align-self:end"><button class="bouton second" id="annee-bon-ok" type="button">Utiliser mon bon</button></div><p class="bientot" id="annee-bon-msg" hidden></p></div>
 
       <span class="etape">À quoi ça ressemble</span>
@@ -484,7 +467,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         <a href="exemples/annee-3cartes.jpg" target="_blank" rel="noopener"><img src="exemples/annee-3cartes-mini.jpg" width="300" height="424" alt="Exemple : ton année 2027 en 3 cartes" loading="lazy"></a>
         <a href="exemples/annee-5cartes.jpg" target="_blank" rel="noopener"><img src="exemples/annee-5cartes-mini.jpg" width="300" height="424" alt="Exemple : ton année 2027 en 5 cartes" loading="lazy"></a>
       </div>
-      <p class="note">Tu tires gratuitement, tu vois tes cartes, et tu décides ensuite : la guidance écrite est à 2, 3 ou 5 €, à l'écran et en PDF dans ta couleur. Option guidance imprimée (France) et bon cadeau.</p>
+      <p class="note">Tu tires gratuitement, tu lis le début de ta guidance, et tu décides ensuite. À l'écran et en PDF dans ta couleur ; en option, imprimée et envoyée chez toi (France).</p>
     </div>
 
     <div class="bloc">
@@ -533,6 +516,29 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     <div class="entete">
       <div class="h1" role="heading" aria-level="2" id="titre-table"></div>
       <p id="desc-table"></p>
+    </div>
+
+    <div class="bloc" id="annee-table-champs" hidden>
+      <span class="etape">1. Pour qui ?</span>
+      <div class="choix">
+        <label><input type="radio" name="annee-pour" id="annee-pour-moi" value="moi" checked> Pour moi</label>
+        <label><input type="radio" name="annee-pour" id="annee-pour-offrir" value="offrir"> C'est pour offrir : je tire pour elle 🎁</label>
+      </div>
+      <div class="cadeau-champs" id="annee-champs">
+        <label id="annee-l-prenom">Ton prénom<input class="champ" type="text" id="annee-prenom" maxlength="40" autocomplete="given-name" placeholder="Prénom"></label>
+        <label id="annee-l-de" hidden>De la part de<input class="champ" type="text" id="annee-de" maxlength="40" placeholder="Ton prénom"></label>
+      </div>
+      <div class="choix">
+        <label><input type="radio" name="annee-genre" value="f"> Une femme</label>
+        <label><input type="radio" name="annee-genre" value="m"> Un homme</label>
+        <label><input type="radio" name="annee-genre" value="n" checked> Je ne précise pas</label>
+      </div>
+      <span class="etape">2. Qui tire les cartes ?</span>
+      <div class="choix">
+        <label><input type="radio" name="annee-pioche" id="annee-pioche-moi" value="moi" checked> Je pioche mes cartes moi-même</label>
+        <label><input type="radio" name="annee-pioche" id="annee-pioche-site" value="site"> Tire-les pour moi</label>
+      </div>
+      <p class="petit erreur" id="annee-erreur" hidden>Dis-moi le prénom d'abord 🌸</p>
     </div>
 
     <div class="bloc t-jeu">
@@ -680,8 +686,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <div class="garde" id="p-actions" hidden>
         <h3>Garde ta réponse</h3>
         <div class="pastilles" id="p-couleurs" aria-label="Couleur du PDF"></div>
-        <button class="bouton" id="p-imprimer" type="button">Télécharger mon PDF</button>
-        <p class="petit" id="p-note" hidden>Ta lecture, mise en page comme un tirage à encadrer, dans la couleur choisie. Télécharge-la maintenant : la page ne la garde pas une fois fermée.</p>
+        <div class="actions" style="justify-content:center"><button class="bouton" id="p-imprimer" type="button">PDF complet</button><button class="bouton second" id="p-une-page" type="button">PDF une page, à encadrer</button></div>
+        <p class="petit" id="p-note" hidden>Le PDF complet garde toute ta lecture ; la version une page la résume pour tenir dans un cadre. Dans la couleur choisie. Télécharge maintenant : la page ne garde rien une fois fermée.</p>
       </div>
       <div class="imprime-bloc" id="imprime-bloc" hidden>
         <img src="exemples/annee-3cartes-mini.jpg" alt="" width="64">
@@ -816,11 +822,10 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       var o=offrePour(sp.id), b=el("button","format"); b.type="button"; b.setAttribute("data-id",sp.id);
       b.appendChild(el("b",null,{annee1:"1 carte",annee3:"3 cartes",annee5:"5 cartes"}[sp.id]||sp.nom));
       b.appendChild(el("small",null,sp.id==="annee1"?"Ta carte de l'année : ce qui la colore, ce qui arrive.":sp.id==="annee3"?"Tes trois saisons : janvier-avril, mai-août, septembre-décembre.":"Ton amour, ton travail, toi, ce qui te surprend, vers quoi va ton année."));
-      if(o) b.appendChild(el("span","prix",o.prix+" €"));
       b.addEventListener("click",function(){ annee.format=sp.id; majFormats(); });
       formats.appendChild(b);
     });
-    function majFormats(){ Array.prototype.forEach.call(formats.children,function(c){ c.setAttribute("aria-pressed", c.getAttribute("data-id")===annee.format); }); var o=offrePour(annee.format); $("annee-note").textContent = o ? "Tirage gratuit · guidance écrite "+o.prix+" €" : ""; }
+    function majFormats(){ Array.prototype.forEach.call(formats.children,function(c){ c.setAttribute("aria-pressed", c.getAttribute("data-id")===annee.format); }); var o=offrePour(annee.format); $("annee-note").textContent = annee.bon ? "Guidance offerte · bon "+annee.bon : ""; var ob=OFFRES.bons && o && OFFRES.bons[o.palier]; $("annee-bon-acheter").textContent="Acheter le bon cadeau"+(ob?" · "+ob.prix+" €":""); }
     var couleurs=$("annee-couleurs"), nomC=el("span","couleur-nom");
     ORDRE_COULEURS.forEach(function(c){
       var pal=PALETTES_GUIDANCE[c], b=el("button","couleur"); b.type="button"; b.title=NOMS_COULEURS[c]; b.setAttribute("aria-label",NOMS_COULEURS[c]); b.setAttribute("data-c",c);
@@ -832,17 +837,32 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     function majCouleurs(){ Array.prototype.forEach.call(couleurs.querySelectorAll(".couleur"),function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-c")===annee.couleur); }); nomC.textContent=NOMS_COULEURS[annee.couleur]; }
     majFormats(); majCouleurs();
     function majPour(){
-      var offrir=$("annee-pour-offrir").checked, bon=$("annee-pour-bon").checked;
-      $("annee-l-de").hidden=!(offrir||bon); $("annee-l-prenom").hidden=bon; $("annee-l-prenom").firstChild.textContent = offrir ? "Prénom de la personne qui reçoit" : "Ton prénom";
-      $("annee-l-de").firstChild.textContent = bon ? "Ton prénom (sur le bon)" : "De la part de";
-      $("annee-bon-note").hidden=!bon; $("annee-couleurs").parentNode.querySelector && null;
-      Array.prototype.forEach.call(document.querySelectorAll('input[name="annee-genre"]'),function(r){ r.parentNode.style.display = bon ? "none" : ""; });
-      Array.prototype.forEach.call(document.querySelectorAll('input[name="annee-pioche"]'),function(r){ r.parentNode.style.display = bon ? "none" : ""; });
-      var o=offrePour(annee.format), ob=OFFRES.bons && OFFRES.bons[o?o.palier:0];
-      $("annee-go").textContent = bon ? ("Acheter le bon cadeau"+(ob?" · "+ob.prix+" €":"")) : "Tirer mes cartes";
-      $("annee-note").textContent = bon ? "La couleur sera choisie par la personne qui reçoit." : (o ? "Tirage gratuit · guidance écrite "+o.prix+" €" : "");
+      var offrir=$("annee-pour-offrir").checked;
+      $("annee-l-de").hidden=!offrir; $("annee-l-prenom").firstChild.textContent = offrir ? "Prénom de la personne qui reçoit" : "Ton prénom";
+      $("annee-erreur").hidden=true;
     }
-    $("annee-pour-moi").addEventListener("change",majPour); $("annee-pour-offrir").addEventListener("change",majPour); $("annee-pour-bon").addEventListener("change",majPour); majPour();
+    $("annee-pour-moi").addEventListener("change",majPour); $("annee-pour-offrir").addEventListener("change",majPour); majPour();
+    // Offrir un bon cadeau : achat Payhip (la personne qui reçoit tirera ses cartes)
+    $("annee-offrir-bon").addEventListener("click",function(){ var z=$("annee-bon-achat"); z.hidden=!z.hidden; if(!z.hidden) $("annee-bon-de").focus(); });
+    $("annee-bon-acheter").addEventListener("click",function(){
+      var o=offrePour(annee.format), ob=OFFRES.bons && OFFRES.bons[o?o.palier:0];
+      if(!ob || !ob.lien || ob.lien.indexOf("http")!==0){ $("annee-note").textContent="Les bons cadeaux arrivent très vite 🌸"; return; }
+      var codeB=nouveauCode(); try{ localStorage.setItem("ts_bon", JSON.stringify({ code:codeB, palier:o.palier, de:$("annee-bon-de").value.trim(), date:new Date().toISOString() })); }catch(e){}
+      var cpB=(ob.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1]; suivre("bon-achat-clique",{palier:o.palier});
+      location.href = cpB ? "https://payhip.com/buy?link="+cpB+"&metadata[sakura]="+encodeURIComponent(codeB) : ob.lien;
+    });
+    // Sur la table : avant de mélanger, on valide le prénom et on note les choix
+    window.validerAnnee=function(){
+      if(!etat.tirage || !etat.tirage.annee || annee.bonValide) return true;
+      var prenom=$("annee-prenom").value.trim();
+      if(!prenom){ $("annee-erreur").hidden=false; $("annee-prenom").focus(); $("annee-prenom").scrollIntoView({behavior:"smooth",block:"center"}); return false; }
+      annee.prenom=prenom; annee.de=$("annee-pour-offrir").checked ? $("annee-de").value.trim() : "";
+      annee.genre=(document.querySelector('input[name="annee-genre"]:checked')||{}).value||"n"; annee.auto=$("annee-pioche-site").checked; sauverAnnee();
+      if(annee.genre==="f") $("genre-f").checked=true; else if(annee.genre==="m") $("genre-m").checked=true; else $("genre-n").checked=true;
+      $("question").value="Mon année 2027"; $("prenom-t").value=annee.prenom;
+      suivre("annee-lancee",{format:etat.tirage.id, cadeau:!!annee.de, auto:annee.auto});
+      return true;
+    };
     // bon cadeau : saisie du code
     $("annee-jai-bon").addEventListener("click",function(){ $("annee-bon-saisie").hidden=false; $("annee-bon-code").focus(); });
     $("annee-bon-ok").addEventListener("click",function(){
@@ -854,29 +874,17 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         if(!ok){ msg.classList.add("erreur"); msg.textContent = j.erreur==="utilisee" ? "Ce bon a déjà servi." : "Je ne reconnais pas ce code. Vérifie les lettres et les chiffres."; return; }
         annee.bon=code; var id={1:"annee1",3:"annee3",5:"annee5"}[j.palier]; if(id) annee.format=id; majFormats();
         Array.prototype.forEach.call(formats.children,function(c){ c.disabled = c.getAttribute("data-id")!==annee.format; });
-        $("annee-pour-moi").checked=true; majPour(); $("annee-bon-saisie").hidden=true;
-        msg.hidden=false; msg.textContent="Bon reconnu 🌸 Choisis ta couleur, ton prénom, et tire tes cartes."; $("annee-note").textContent="Guidance offerte · bon "+code;
-        $("annee-couleurs").scrollIntoView({behavior:"smooth",block:"center"}); suivre("bon-reconnu",{palier:j.palier});
+        $("annee-bon-saisie").hidden=true;
+        msg.hidden=false; msg.textContent="Bon reconnu 🌸 Touche « Tirer mes cartes »."; $("annee-note").textContent="Guidance offerte · bon "+code;
+        $("annee-go").scrollIntoView({behavior:"smooth",block:"center"}); suivre("bon-reconnu",{palier:j.palier});
       }).catch(function(){ $("annee-bon-ok").disabled=false; msg.classList.add("erreur"); msg.textContent="Impossible de vérifier pour l'instant. Réessaie dans un instant."; });
     });
     $("annee-go").addEventListener("click",function(){
-      if($("annee-pour-bon").checked){
-        var o=offrePour(annee.format), ob=OFFRES.bons && OFFRES.bons[o?o.palier:0];
-        if(!ob || !ob.lien || ob.lien.indexOf("http")!==0){ $("annee-note").textContent="Les bons cadeaux arrivent très vite 🌸"; return; }
-        var codeB=nouveauCode(); try{ localStorage.setItem("ts_bon", JSON.stringify({ code:codeB, palier:o.palier, de:$("annee-de").value.trim(), date:new Date().toISOString() })); }catch(e){}
-        var cpB=(ob.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1]; suivre("bon-achat-clique",{palier:o.palier});
-        location.href = cpB ? "https://payhip.com/buy?link="+cpB+"&metadata[sakura]="+encodeURIComponent(codeB) : ob.lien; return;
-      }
-      var prenom=$("annee-prenom").value.trim();
-      if(!prenom){ $("annee-prenom").focus(); $("annee-prenom").placeholder="Dis-moi le prénom 🌸"; $("annee-prenom").style.borderColor="var(--or)"; return; }
-      annee.actif=true; annee.prenom=prenom; annee.de=$("annee-pour-offrir").checked ? $("annee-de").value.trim() : "";
-      annee.genre=(document.querySelector('input[name="annee-genre"]:checked')||{}).value||"n"; annee.auto=$("annee-pioche-site").checked;
-      sauverAnnee();
+      annee.actif=true; sauverAnnee();
       var sp=T.spreads.filter(function(x){ return x.id===annee.format; })[0];
-      etat.tirage=sp; montrer("table"); preparer(false);
-      $("question").value="Mon année 2027";
-      if(annee.genre==="f") $("genre-f").checked=true; else if(annee.genre==="m") $("genre-m").checked=true; else $("genre-n").checked=true;
-      suivre("annee-lancee",{format:sp.id, couleur:annee.couleur, cadeau:!!annee.de, auto:annee.auto});
+      etat.tirage=sp; montrer("table"); preparer(false); $("question").value="Mon année 2027";
+      if(annee.prenom) $("annee-prenom").value=annee.prenom;
+      $("annee-erreur").hidden=true; window.scrollTo(0,0);
     });
   })();
   // pioche automatique : après le mélange, le site choisit les cartes une à une
@@ -912,7 +920,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     etat.tour=(etat.tour||0)+1;
     $("titre-table").textContent = etat.tirage.nom; $("desc-table").textContent = etat.tirage.desc;
     var est2027 = !!etat.tirage.annee; document.body.classList.toggle("mode-2027", est2027); $("t-etape4").textContent = est2027 ? "Mélange et tire les cartes" : "4. Mélange et tire tes cartes";
-    if(est2027){ $("desc-table").textContent = (annee.de? "Coucou "+annee.de+" 🌸 " : "Coucou "+annee.prenom+" 🌸 ")+(annee.auto ? "Mélange le jeu : je tire "+(etat.tirage.pos.length>1?"les "+etat.tirage.pos.length+" cartes":"la carte")+(annee.de?" de "+annee.prenom:"")+" pour toi." : "Mélange le jeu, puis choisis "+(etat.tirage.pos.length>1?"tes "+etat.tirage.pos.length+" cartes":"ta carte")+(annee.de?" pour "+annee.prenom:"")+"."); }
+    if(est2027){ $("desc-table").textContent = (annee.de? "Coucou "+annee.de+" 🌸 " : (annee.prenom? "Coucou "+annee.prenom+" 🌸 " : "")) +(annee.auto ? "Mélange le jeu : je tire "+(etat.tirage.pos.length>1?"les "+etat.tirage.pos.length+" cartes":"la carte")+(annee.de?" de "+annee.prenom:"")+" pour toi." : "Mélange le jeu, puis choisis "+(etat.tirage.pos.length>1?"tes "+etat.tirage.pos.length+" cartes":"ta carte")+(annee.de?" pour "+annee.prenom:"")+"."); }
     document.querySelector('label[for="question"]').textContent = etat.tirage.ouinon ? "2. Ta question (réponse par oui ou par non)" : (etat.tirage.id==="jour" ? "2. Ta question (facultatif)" : "2. Ta question");
     $("sans-question").hidden = etat.tirage.id==="jour" || !!etat.tirage.annee; $("question-erreur").hidden=true;
     tapis($("tapis"), false);
@@ -943,6 +951,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   function questionManque(){ var s=etat.tirage; if(!s || s.annee || s.id==="jour") return false; return $("question").value.trim().length<4; }
   function melangerJeu(){
     if(enCours) return;
+    if(window.validerAnnee && !validerAnnee()) return;
     if(questionManque()){ $("question-erreur").hidden=false; $("question").focus(); $("question").scrollIntoView({behavior:"smooth",block:"center"}); return; }
     preparer(true);
     var p=$("paquet"), bs=p.children;
@@ -1036,7 +1045,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   }
   function interpreter(){
     var s=etat.tirage, q=$("question").value.trim(), pnT=($("prenom-t").value||"").trim();
-    $("titre-lecture").textContent = s.annee ? s.nom : (pnT ? s.nom.replace(/^Le tirage/,"Ton tirage").replace(/^La /,"Ta ")+", "+pnT : s.nom);
+    $("titre-lecture").textContent = s.annee ? (annee.de ? s.nom.replace(/^Ton année/,"L'année").replace(/^Ta carte de l'année/,"La carte de l'année")+" de "+annee.prenom : s.nom+(annee.prenom?", "+annee.prenom:"")) : (pnT ? s.nom.replace(/^Le tirage/,"Ton tirage").replace(/^La /,"Ta ")+", "+pnT : s.nom);
     $("rappel").hidden = !q; $("rappel").textContent = q ? "« "+q+" »" : ""; $("rappel").className="q-rappel";
     var L=$("lames"); L.textContent=""; L.hidden=true; $("voir-cartes").textContent="Voir les cartes"; $("voir-cartes").setAttribute("aria-expanded","false"); verdict();
     tapis($("tapis-lecture"), true); $("tapis-lecture").className="tapis rang n"+etat.prises.length;
@@ -1113,7 +1122,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       $("merci-offre").textContent="";
     }
     montrer("lecture");
-    if(dispo && !s.annee && !enRestauration) demarrerDebut(o);
+    if(dispo && !enRestauration && !(s.annee && annee.bon)) demarrerDebut(o);
     if(s.annee && annee.bon){ $("sans-offre").hidden=true; setTimeout(function(){ $("p-cle").value=annee.bon; $("p-cle-bloc").hidden=false; $("p-email-bloc").hidden=true; $("vers-p-cle").hidden=true; ouvrirPayee(false); $("p-intro").textContent="Ton bon cadeau est reconnu 🌸 Valide ton prénom, et j'écris ta guidance."; }, 300); }
   }
 
@@ -1354,8 +1363,9 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   function questionDefaut(){ return "Ce que les cartes ont à me dire en ce moment"; }
   // Le début gratuit : l'ouverture et la première carte, écrites pour la personne, avant tout paiement
   function demarrerDebut(o){
-    var s=etat.tirage, q=$("question").value.trim()||questionDefaut(), pn=($("prenom-t").value||prenomLien||"").trim();
-    var corps={ action:"debut", tirage:s.nom, prenom:pn, question:q, contexte:"", genre:$("genre-f").checked?"f":($("genre-m").checked?"m":""), cartes:etat.prises.map(function(t,i){ return { nom:t.c.nom, position:s.pos[i].t, envers:!!t.envers }; }) };
+    var s=etat.tirage, q=s.annee ? "Mon année 2027" : ($("question").value.trim()||questionDefaut()), pn=s.annee ? annee.prenom : ($("prenom-t").value||prenomLien||"").trim();
+    var corps={ action:"debut", tirage:s.nom+(s.annee?" (guidance 2027)":""), prenom:pn, question:q, contexte:"", genre:s.annee ? (annee.genre==="f"?"femme":annee.genre==="m"?"homme":"non dit") : ($("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit")), cartes:etat.prises.map(function(t,i){ return { nom:t.c.nom, position:s.pos[i].t, envers:!!t.envers }; }) };
+    if(s.annee) corps.options={ annee:true, de:annee.de||"" };
     debutTexte=""; debutPour={ prenom:pn, question:q };
     $("debut-attente").hidden=false; $("offre").hidden=true;
     var ctrl = ("AbortController" in window) ? new AbortController() : null, minuteur = ctrl ? setTimeout(function(){ ctrl.abort(); }, 60000) : null;
@@ -1369,8 +1379,9 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         $("voile").hidden=false; $("offre").classList.add("apres-voile");
         var restes=s.pos.slice(1).map(function(p){ return p.t; }); if(s.pos.length===1) restes=["Ce qu'elle annonce","Le dernier mot"];
         var r=$("offre-reste"); r.textContent=""; restes.forEach(function(t,i){ if(i) r.appendChild(document.createTextNode(" · ")); var b=el(i===0||i===restes.length-1?"b":"span",null,t); r.appendChild(b); }); r.hidden=false;
-        $("offre-titre").textContent="La suite de ta réponse est écrite";
-        $("offre-texte").textContent=(pn?pn+", la":"La")+" suite se lit ici, tout de suite"+(pn?", à ton prénom":"")+", et tu la gardes en PDF dans ta couleur.";
+        var mot = s.annee ? (annee.de ? "sa guidance" : "ta guidance") : "ta réponse";
+        $("offre-titre").textContent="La suite de "+mot+" est écrite";
+        $("offre-texte").textContent= (s.annee&&annee.de) ? (annee.de+", la suite de la guidance de "+annee.prenom+" se lit ici, tout de suite, et tu la gardes en PDF dans sa couleur, pour la lui offrir.") : ((pn?pn+", la":"La")+" suite se lit ici, tout de suite"+(pn?", à ton prénom":"")+", et tu la gardes en PDF dans ta couleur.");
         $("offre-lien").innerHTML="Lire la suite <span class=\"prix\">"+o.prix+" €</span>";
         $("offre").hidden=false; suivre("debut-livre",{tirage:s.id});
       })
@@ -1382,7 +1393,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     Object.keys(PALETTES_GUIDANCE).forEach(function(k){
       var b=el("button"); b.type="button"; b.title=NOMS_COULEURS[k]; b.setAttribute("aria-label",NOMS_COULEURS[k]); b.style.background="linear-gradient(135deg,"+PALETTES_GUIDANCE[k].f1+","+PALETTES_GUIDANCE[k].f2+")"; if(k==="blanc") b.style.borderColor="#999";
       b.setAttribute("aria-pressed", k===couleurPdf?"true":"false");
-      b.addEventListener("click",function(){ couleurPdf=k; Array.prototype.forEach.call(z.children,function(x){ x.setAttribute("aria-pressed","false"); }); b.setAttribute("aria-pressed","true"); });
+      b.addEventListener("click",function(){ couleurPdf=k; Array.prototype.forEach.call(z.children,function(x){ x.setAttribute("aria-pressed","false"); }); b.setAttribute("aria-pressed","true"); if(etat.tirage.annee && dernierTexteLecture){ annee.couleur=k; sauverAnnee(); afficherGuidance(dernierTexteLecture); } });
       z.appendChild(b);
     });
   }
@@ -1472,12 +1483,32 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
           .catch(function(e){ b.disabled=false; b.textContent="Télécharger ma lecture (PDF)"; suivre("pdf-echec",{detail:String(e&&e.message||e).slice(0,60)}); window.print(); });
         return;
       }
-      var pn=$("p-prenom").value.trim(), d=decouperLecture(dernierTexteLecture||"", etat.prises);
-      var racine=construireGuidance({ couleur:couleurPdf, prenom:pn, de:"", titre:s.nom, sousTitre:$("p-question").value.trim(), filigrane:etat.prises[etat.prises.length-1].c.id, date:new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}), blocs:d.blocs, ensemble:d.ensemble, finale:d.finale });
-      racine.style.position="absolute"; racine.style.left="-10000px"; document.body.appendChild(racine);
-      pdfGuidance(racine, "lecture-"+(pn||"tarot-sakura").toLowerCase().replace(/[^a-z0-9]+/gi,"-"))
-        .then(function(blob){ racine.remove(); b.disabled=false; b.textContent="Télécharger mon PDF"; proposerPdf(b, blob, "lecture-tarot-sakura.pdf"); })
-        .catch(function(e){ racine.remove(); b.disabled=false; b.textContent="Télécharger mon PDF"; suivre("pdf-echec",{detail:String(e&&e.message||e).slice(0,60)}); window.print(); });
+      genererPdfLecture(b, "PDF complet", dernierTexteLecture||"", false);
+    });
+    function construirePourPdf(texte, unePage){
+      var s=etat.tirage, pn=$("p-prenom").value.trim(), d=decouperLecture(texte, etat.prises);
+      var racine=construireGuidance({ couleur:s.annee?annee.couleur:couleurPdf, prenom:pn||(s.annee?annee.prenom:""), de:s.annee?(annee.de||""):"", titre:s.nom, sousTitre:s.annee?"Mon année 2027":$("p-question").value.trim(), filigrane:s.annee?undefined:etat.prises[etat.prises.length-1].c.id, date:new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}), blocs:d.blocs, ensemble:d.ensemble, finale:d.finale, unePage:!!unePage });
+      var cache=el("div"); cache.setAttribute("style","position:absolute;left:0;top:0;width:210mm;pointer-events:none;clip-path:inset(100%);-webkit-clip-path:inset(100%)"); cache.appendChild(racine); document.body.appendChild(cache); racine._cache=cache; return racine;
+    }
+    function genererPdfLecture(b, libelle, texte, unePage){
+      var pn=$("p-prenom").value.trim(), racine=construirePourPdf(texte, unePage);
+      var nom=(unePage?"lecture-une-page-":"lecture-")+(pn||"tarot-sakura").toLowerCase().replace(/[^a-z0-9]+/gi,"-");
+      pdfGuidance(racine, nom)
+        .then(function(blob){ racine._cache.remove(); b.disabled=false; b.textContent=libelle; proposerPdf(b, blob, nom+".pdf"); })
+        .catch(function(e){ racine._cache.remove(); b.disabled=false; b.textContent=libelle; suivre("pdf-echec",{detail:String(e&&e.message||e).slice(0,60)}); window.print(); });
+    }
+    var resumeLecture="", resumePour=null;
+    $("p-une-page").addEventListener("click",function(){
+      var b=this, s=etat.tirage; b.disabled=true; b.textContent="Je prépare la page…"; suivre("lecture-enregistree",{ou:"une-page"});
+      if(resumePour!==dernierTexteLecture){ resumeLecture=""; resumePour=dernierTexteLecture; }
+      var essai=construirePourPdf(dernierTexteLecture||"", true), pages=essai.querySelectorAll(".g-page").length; essai._cache.remove();
+      if(pages<=1 || resumeLecture){ genererPdfLecture(b, "PDF une page, à encadrer", resumeLecture||dernierTexteLecture, true); return; }
+      b.textContent="Je résume pour tenir sur une page…";
+      var corps={ action:"resume", jeton:window.dernierJeton||"", texte:dernierTexteLecture, tirage:s.nom, prenom:$("p-prenom").value.trim(), question:$("p-question").value.trim(), genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":""), cartes:etat.prises.map(function(t,i){ return { nom:t.c.nom, position:s.pos[i].t, envers:!!t.envers }; }) };
+      fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps) })
+        .then(function(r){ return r.json().then(function(j){ return r.ok&&j.texte ? j.texte : Promise.reject(new Error(j.erreur||("HTTP "+r.status))); }); })
+        .then(function(court){ resumeLecture=court; genererPdfLecture(b, "PDF une page, à encadrer", court, true); })
+        .catch(function(e){ suivre("resume-echoue",{detail:String(e&&e.message||e).slice(0,60)}); genererPdfLecture(b, "PDF une page, à encadrer", dernierTexteLecture, true); });
     });
   })();
   $("offre-lien").addEventListener("click",function(){ suivre("offre-cliquee",{tirage:etat.tirage.id}); });

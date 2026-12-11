@@ -62,6 +62,12 @@ C'est une guidance pour toute l'année 2027, pas une réponse à une question : 
 
 // La lecture s'écrit en plusieurs étapes courtes (une par appel) pour tenir dans le temps imparti aux fonctions
 export const MOTS_CARTE = { 1: "260 à 320", 3: "200 à 250", 5: "180 à 220", 7: "160 à 200", 10: "130 à 160" };
+// Version « une page » (à encadrer, à imprimer) : mots par carte
+export const MOTS_RESUME = { 1: "260 à 300", 3: "145 à 165", 5: "100 à 115", 7: "68 à 78", 10: "46 à 54" };
+export function consigneResume(d, texte) {
+  const n = d.cartes.length;
+  return `Voici la lecture complète déjà livrée à la personne :\n\n${texte}\n\n=== Consigne ===\nRéécris cette même lecture en version courte, pour tenir sur une seule page encadrée. Garde exactement la même structure et les mêmes titres « ## Position — Carte » dans le même ordre, mais sous chaque titre un seul paragraphe de ${MOTS_RESUME[n] || MOTS_RESUME[5]} mots, qui garde la scène la plus forte, la réponse et la période de ce bloc. ${n > 1 ? "Puis « ## L'ensemble » en un seul paragraphe de 80 à 95 mots qui tranche la question. " : ""}Puis la dernière ligne, telle quelle. Même voix, mêmes mots que la lecture longue : tu condenses, tu n'inventes rien de nouveau et tu ne contredis rien. Pas de gras, pas d'autre titre.`;
+}
 export function consigneEtape(d, etape, index) {
   const n = d.cartes.length;
   if (etape === "carte") {

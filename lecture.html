@@ -546,7 +546,7 @@ footer a{color:var(--or)}
 // Mode coulisses : lecture.html?guidance=ID&cle=ADMIN → la guidance livrée, dans sa couleur, prête à télécharger (guidance imprimée)
 (function(){
   var qs=new URLSearchParams(location.search), id=qs.get("guidance"), cle=qs.get("cle"); if(!id||!cle) return;
-  document.body.innerHTML='<main style="padding:20px;max-width:900px;margin:0 auto"><p id="g-etat" style="color:#bfb2d9">Je retrouve la guidance…</p><div id="g-zone"></div><p><button class="bouton" id="g-pdf" type="button" hidden>Télécharger le PDF</button></p></main>';
+  document.body.innerHTML='<main style="padding:20px;max-width:900px;margin:0 auto"><p id="g-etat" style="color:#bfb2d9">Je retrouve la guidance…</p><div id="g-zone"></div><p><button class="bouton" id="g-pdf" type="button" hidden>PDF complet</button> <button class="bouton" id="g-pdf1" type="button" hidden>PDF une page (à imprimer)</button></p></main>';
   fetch(api("/api/guidance?id="+encodeURIComponent(id)+"&cle="+encodeURIComponent(cle))).then(function(r){ return r.json(); }).then(function(t){
     if(!t||!t.lecture){ document.getElementById("g-etat").textContent="Introuvable ou accès refusé."; return; }
     var prises=String(t.cartes||"").split("\n").map(function(l){ var m=l.match(/^\d+\.\s*(.*?)\s*:\s*(.*?)\s*\((à l'envers|à l'endroit)\)\s*$/); if(!m) return null; var c=(window.TAROT?TAROT.cards:[]).filter(function(x){ return x.nom===m[2]; })[0]; return { c:{id:c?c.id:"", nom:m[2]}, envers:/envers/.test(m[3]) }; }).filter(Boolean);
@@ -555,6 +555,15 @@ footer a{color:var(--or)}
       var r=construireGuidance({ couleur:o.couleur||"violet", prenom:t.prenom, de:o.de||"", titre:String(t.tirage||"").replace(/,.*$/,""), date:new Date(t.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}), blocs:d.blocs, ensemble:d.ensemble, finale:d.finale });
       var z=document.getElementById("g-zone"); z.appendChild(r); document.getElementById("g-etat").textContent=t.prenom+" · "+t.tirage+" · "+(o.couleur||"violet")+(o.de?" · de la part de "+o.de:"");
       var b=document.getElementById("g-pdf"); b.hidden=false; b.addEventListener("click",function(){ b.disabled=true; pdfGuidance(r,"guidance-2027-"+t.prenom).then(function(blob){ b.disabled=false; proposerPdf(b, blob, "guidance-2027-"+t.prenom+".pdf"); }).catch(function(){ b.disabled=false; window.print(); }); });
+      var b1=document.getElementById("g-pdf1"); b1.hidden=false; b1.addEventListener("click",function(){
+        b1.disabled=true; b1.textContent="Je prépare la page…";
+        function faire(txt){ var d1=decouperLecture(txt, prises); var r1=construireGuidance({ couleur:o.couleur||"violet", prenom:t.prenom, de:o.de||"", titre:String(t.tirage||"").replace(/,.*$/,""), date:new Date(t.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}), blocs:d1.blocs, ensemble:d1.ensemble, finale:d1.finale, unePage:true }); var c=document.createElement("div"); c.setAttribute("style","position:absolute;left:0;top:0;width:210mm;clip-path:inset(100%)"); c.appendChild(r1); document.body.appendChild(c); return pdfGuidance(r1,"une-page-"+t.prenom).then(function(blob){ c.remove(); b1.disabled=false; b1.textContent="PDF une page (à imprimer)"; proposerPdf(b1, blob, "une-page-"+t.prenom+".pdf"); }).catch(function(){ c.remove(); b1.disabled=false; b1.textContent="PDF une page (à imprimer)"; }); }
+        var essai=construireGuidance({ couleur:o.couleur||"violet", prenom:t.prenom, de:o.de||"", titre:"x", date:"", blocs:d.blocs, ensemble:d.ensemble, finale:d.finale, unePage:true }); var n=essai.querySelectorAll(".g-page").length; essai.remove();
+        if(n<=1) return faire(t.lecture);
+        b1.textContent="Je résume pour tenir sur une page…";
+        fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action:"resume", cle:cle, texte:t.lecture, tirage:t.tirage, prenom:t.prenom, question:t.question||"", cartes:prises.map(function(p,i){ return { nom:p.c.nom, position:(t.cartes.split("\n")[i]||"").replace(/^\d+\.\s*/,"").split(" : ")[0], envers:p.envers }; }) }) })
+          .then(function(r){ return r.json(); }).then(function(j){ return faire(j.texte||t.lecture); }).catch(function(){ return faire(t.lecture); });
+      });
     }
     chargerPolicesGuidance().then(rendre);
   }).catch(function(){ document.getElementById("g-etat").textContent="Erreur de chargement."; });

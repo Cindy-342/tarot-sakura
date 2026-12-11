@@ -54,7 +54,10 @@
     "#"+id+" .g-mesure{position:absolute;left:0;top:0;visibility:hidden}"+
     "#"+id+".g-compact .g-zz img{width:33mm} #"+id+".g-compact .g-zz{margin:0 0 3.5mm;gap:6mm} #"+id+".g-compact .g-zz p{font-size:9.3pt;line-height:1.42;margin:0 0 1.6mm} #"+id+".g-compact .g-zz h3{font-size:14.5pt;margin:0 0 .8mm}"+
     "#"+id+".g-compact .g-ens{padding-top:3.5mm;margin-top:1.5mm} #"+id+".g-compact .g-ens p{font-size:9.6pt;line-height:1.45;margin:0 0 1.6mm} #"+id+".g-compact .g-fin{margin-top:3mm;font-size:12pt}"+
-    "#"+id+".g-compact .g-q{margin:2mm 0 4mm}";
+    "#"+id+".g-compact .g-q{margin:2mm 0 4mm}"+
+    "#"+id+".g-k .g-zz img{width:calc(40mm*var(--gk,1))} #"+id+".g-k .g-zz{margin:0 0 calc(6mm*var(--gk,1))} #"+id+".g-k .g-zz p{font-size:calc(10.2pt*var(--gk,1));margin:0 0 calc(3mm*var(--gk,1))} #"+id+".g-k .g-zz h3{font-size:calc(17pt*var(--gk,1))} #"+id+".g-k .g-ens p{font-size:calc(10.8pt*var(--gk,1))} #"+id+".g-k .g-fin{font-size:calc(13.5pt*var(--gk,1));margin-top:calc(6mm*var(--gk,1))}"+
+    "#"+id+".g-compact2 .g-zz img{width:calc(20mm*var(--gk,1))} #"+id+".g-compact2 .g-zz{margin:0 0 calc(2mm*var(--gk,1));gap:5mm} #"+id+".g-compact2 .g-zz p{font-size:calc(8.4pt*var(--gk,1));line-height:1.36;margin:0 0 calc(1.2mm*var(--gk,1))} #"+id+".g-compact2 .g-zz h3{font-size:calc(12.5pt*var(--gk,1));margin:0 0 1mm}"+
+    "#"+id+".g-compact2 .g-ens{padding-top:calc(2.5mm*var(--gk,1));margin-top:1mm} #"+id+".g-compact2 .g-ens p{font-size:calc(8.8pt*var(--gk,1));line-height:1.38;margin:0 0 calc(1.2mm*var(--gk,1))} #"+id+".g-compact2 .g-fin{margin-top:calc(2mm*var(--gk,1));font-size:calc(11pt*var(--gk,1))} #"+id+".g-compact2 .g-trio img{width:calc(28mm*var(--gk,1))}";
   }
   function pied(){ var f=el("div","g-pied"); f.appendChild(el("span",null,"TAROT-SAKURA.COM")); f.appendChild(el("span",null,"Une guidance, pas une certitude · la décision te revient")); return f; }
   function page(o, fil, gauche){
@@ -114,17 +117,49 @@
       return r+m; }
     var hT=h(teteEl), hP=h(petit), hB=blocs.map(h), hE=h(ens);
     var total=hT+hB.reduce(function(a,b){ return a+b; },0)+hE;
-    if(total>PAGE_H && total<PAGE_H*1.5){           // ça déborde un peu : version compacte, et on remesure
-      racine.classList.add("g-compact"); pgm.textContent=""; hT=h(teteEl); hP=h(petit); hB=blocs.map(h); hE=h(ens);
-      if(hT+hB.reduce(function(a,b){ return a+b; },0)+hE>PAGE_H) racine.classList.remove("g-compact");
-      if(!racine.classList.contains("g-compact")){ pgm.textContent=""; hT=h(teteEl); hP=h(petit); hB=blocs.map(h); hE=h(ens); }
+    function remesure(){ pgm.textContent=""; hT=h(teteEl); hP=h(petit); hB=blocs.map(h); hE=h(ens); return hT+hB.reduce(function(a,b){ return a+b; },0)+hE; }
+    if(o.unePage){                                    // version à encadrer : une seule page, remplie
+      racine.classList.add("g-compact"); racine.classList.add("g-compact2");
+      // on cherche le plus grand facteur de taille (--gk) qui tient sur la page, pour que le texte occupe la page
+      var bas=0.8, haut=1.9, ok=null;
+      for(var it=0; it<9; it++){ var k=(bas+haut)/2; racine.style.setProperty("--gk", k.toFixed(3)); var tot=remesure(); if(tot<=PAGE_H){ ok=k; bas=k; } else haut=k; }
+      racine.style.setProperty("--gk", (ok||bas).toFixed(3)); remesure();
+    } else {
+      // Version complète : on cherche le plus petit nombre de pages atteignable sans trop réduire (--gk ≥ 0.86),
+      // puis la plus grande taille qui tient dans ce nombre de pages, pour que les pages soient pleines.
+      function nbPages(){ var n=1, reste=PAGE_H-hT; hB.forEach(function(h,i){ if(h>reste && i>0){ n++; reste=PAGE_H-hP; } reste-=h; }); if(hE>reste) n++; return n; }
+      racine.classList.add("g-k");
+      var kMin=0.86, kMax=1.25, cible=null;
+      racine.style.setProperty("--gk", kMin.toFixed(3)); remesure(); cible=nbPages();
+      var bas2=kMin, haut2=kMax, ok2=kMin;
+      for(var it2=0; it2<9; it2++){ var k2=(bas2+haut2)/2; racine.style.setProperty("--gk", k2.toFixed(3)); remesure(); if(nbPages()<=cible){ ok2=k2; bas2=k2; } else haut2=k2; }
+      racine.style.setProperty("--gk", ok2.toFixed(3)); remesure();
     }
     racine.removeChild(mes);
-    var pages=[], cur=null, reste=0, gi=0;
-    function nouvelle(){ cur=page(o, fil, gi%2===1); if(gi===0){ cur.appendChild(el("div","g-halo")); cur.appendChild(teteEl); reste=PAGE_H-hT; } else { cur.appendChild(petit); reste=PAGE_H-hP; } pages.push(cur); gi++; }
-    nouvelle();
-    blocs.forEach(function(z,i){ if(hB[i]>reste && cur.children.length>3) nouvelle(); cur.appendChild(z); reste-=hB[i]; });
-    if(hE>reste) nouvelle(); cur.appendChild(ens);
+    racine._mesures={ PAGE_H:PAGE_H, hT:hT, hB:hB, hE:hE };
+    // Répartition : d'abord le nombre de pages minimal (glouton), puis une répartition équilibrée sur ce nombre de pages,
+    // et sur chaque page l'espace restant est réparti entre les blocs pour que le haut et le bas soient occupés.
+    var items=blocs.map(function(z,i){ return { el:z, h:hB[i] }; }); items.push({ el:ens, h:hE });
+    function capacite(i){ return PAGE_H-(i===0?hT:hP); }
+    function glouton(){ var n=1, reste=capacite(0); items.forEach(function(it,i){ if(it.h>reste && i>0){ n++; reste=capacite(n-1); } reste-=it.h; }); return n; }
+    var P=glouton(), rep=[];
+    if(P>1){
+      var totalH=items.reduce(function(a,it){ return a+it.h; },0), cibleH=totalH/P, pageI=0, cour=[], usedH=0;
+      items.forEach(function(it,i){
+        var restantItems=items.length-i, pagesRestantes=P-pageI-1;
+        if(cour.length && (usedH+it.h>capacite(pageI) || (usedH>=cibleH*0.92 && restantItems>pagesRestantes && pagesRestantes>0))){ rep.push(cour); pageI++; cour=[]; usedH=0; }
+        cour.push(it); usedH+=it.h;
+      });
+      rep.push(cour);
+      if(rep.length>P || rep.some(function(pg,i){ return pg.reduce(function(a,it){ return a+it.h; },0)>capacite(i); })){ rep=[]; var c2=[], u2=0, pi=0; items.forEach(function(it){ if(c2.length && u2+it.h>capacite(pi)){ rep.push(c2); pi++; c2=[]; u2=0; } c2.push(it); u2+=it.h; }); rep.push(c2); }
+    } else rep=[items];
+    var pages=[];
+    rep.forEach(function(liste,i){
+      var pg=page(o, fil, i%2===1); if(i===0){ pg.appendChild(el("div","g-halo")); pg.appendChild(teteEl); } else pg.appendChild(petit);
+      var used=liste.reduce(function(a,it){ return a+it.h; },0), libre=capacite(i)-used;
+      liste.forEach(function(it,k){ pg.appendChild(it.el); if(libre>0 && liste.length>1 && k<liste.length-1) it.el.style.marginBottom=(parseFloat(getComputedStyle(it.el).marginBottom)||0)+Math.min(libre, capacite(i)*0.3)/(liste.length-1)*0.96+"px"; });
+      pages.push(pg);
+    });
     pages.forEach(function(pg){ pg.appendChild(pied()); racine.appendChild(pg); });
     return racine;
   };
@@ -172,12 +207,12 @@
   window.pdfGuidance = function(racine, fichier){
     return charger().then(function(){
       var clone=racine.cloneNode(true); clone.id=racine.id; // même id : le style s'applique
-      Array.prototype.forEach.call(clone.querySelectorAll(".g-page"),function(pg,i,all){ pg.style.pageBreakAfter = i<all.length-1 ? "always" : "auto"; });
-      var cache=document.createElement("div"); cache.setAttribute("style","position:absolute;left:0;top:0;width:210mm;pointer-events:none;clip-path:inset(100%);-webkit-clip-path:inset(100%)"); cache.appendChild(clone); document.body.appendChild(cache);
+      Array.prototype.forEach.call(clone.querySelectorAll(".g-page"),function(pg,i,all){ pg.style.pageBreakAfter = i<all.length-1 ? "always" : "auto"; pg.style.height="296.4mm"; pg.style.pageBreakInside="avoid"; }); // un peu moins que 297 mm : sinon l'arrondi crée une page blanche après chaque page
+      var cache=document.createElement("div"); cache.id="g-cache-pdf"; cache.setAttribute("style","position:absolute;left:0;top:0;width:210mm;pointer-events:none;clip-path:inset(100%);-webkit-clip-path:inset(100%)"); cache.appendChild(clone); document.body.appendChild(cache);
       var imgs=Array.prototype.map.call(clone.querySelectorAll("img"),function(i){ return i.complete?Promise.resolve():new Promise(function(r){ i.onload=i.onerror=r; }); });
       var defil={x:window.pageXOffset||0,y:window.pageYOffset||0};
       return Promise.all(imgs).then(function(){ return (document.fonts? document.fonts.ready : Promise.resolve()); }).then(function(){ window.scrollTo(0,0); return new Promise(function(r){ setTimeout(r,250); }); }).then(function(){
-        var w=window.html2pdf().set({ margin:0, filename:(fichier||"guidance-2027")+".pdf", image:{type:"jpeg",quality:0.95}, html2canvas:{scale:2,useCORS:true,backgroundColor:null}, jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}, pagebreak:{mode:["css"]} }).from(clone);
+        var w=window.html2pdf().set({ margin:0, filename:(fichier||"guidance-2027")+".pdf", image:{type:"jpeg",quality:0.95}, html2canvas:{scale:2,useCORS:true,backgroundColor:null,onclone:function(doc){ var c=doc.getElementById("g-cache-pdf"); if(c){ c.style.clipPath="none"; c.style.webkitClipPath="none"; } }}, jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}, pagebreak:{mode:["css"]} }).from(clone);
         var minuteur=new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("delai")); }, 40000); });
         return Promise.race([ w.outputPdf("blob"), minuteur ]);
       }).then(function(blob){ cache.remove(); window.scrollTo(defil.x,defil.y); return blob; }, function(e){ cache.remove(); window.scrollTo(defil.x,defil.y); throw e; });

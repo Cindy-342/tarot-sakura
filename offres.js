@@ -44,7 +44,7 @@ function lireParEtapes(corps, surTexte, surEtat){
     if(i>=etapes.length) return Promise.resolve(texte);
     if(surEtat) surEtat(etapes[i], i, etapes.length);
     return appel(etapes[i]).then(function(j){
-      if(j.jeton) jeton=j.jeton;
+      if(j.jeton){ jeton=j.jeton; try{ window.dernierJeton=jeton; }catch(e){} }
       texte = texte ? texte+"\n\n"+(j.texte||"") : (j.texte||"");
       if(surTexte) surTexte(texte, i<etapes.length-1);
       return suite(i+1);
