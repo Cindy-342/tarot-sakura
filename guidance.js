@@ -212,7 +212,7 @@
       var imgs=Array.prototype.map.call(clone.querySelectorAll("img"),function(i){ return i.complete?Promise.resolve():new Promise(function(r){ i.onload=i.onerror=r; }); });
       var defil={x:window.pageXOffset||0,y:window.pageYOffset||0};
       return Promise.all(imgs).then(function(){ return (document.fonts? document.fonts.ready : Promise.resolve()); }).then(function(){ window.scrollTo(0,0); return new Promise(function(r){ setTimeout(r,250); }); }).then(function(){
-        var w=window.html2pdf().set({ margin:0, filename:(fichier||"guidance-2027")+".pdf", image:{type:"jpeg",quality:0.95}, html2canvas:{scale:2,useCORS:true,backgroundColor:null,onclone:function(doc){ var c=doc.getElementById("g-cache-pdf"); if(c){ c.style.clipPath="none"; c.style.webkitClipPath="none"; } }}, jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}, pagebreak:{mode:["css"]} }).from(clone);
+        var w=window.html2pdf().set({ margin:0, filename:(fichier||"guidance-2027")+".pdf", image:{type:"jpeg",quality:0.95}, html2canvas:{scale:2,useCORS:true,backgroundColor:null,scrollX:0,scrollY:0,onclone:function(doc){ var c=doc.getElementById("g-cache-pdf"); if(c){ c.style.clipPath="none"; c.style.webkitClipPath="none"; } }}, jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}, pagebreak:{mode:["css"]} }).from(clone);
         var minuteur=new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("delai")); }, 40000); });
         return Promise.race([ w.outputPdf("blob"), minuteur ]);
       }).then(function(blob){ cache.remove(); window.scrollTo(defil.x,defil.y); return blob; }, function(e){ cache.remove(); window.scrollTo(defil.x,defil.y); throw e; });

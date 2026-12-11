@@ -401,7 +401,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
 .garde h3{font:500 24px/1.2 var(--titre);color:var(--sakura)}
 .pastilles{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 .pastilles button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
-.pastilles button[aria-pressed="true"]{border-color:var(--or);box-shadow:0 0 0 2px var(--nuit) inset}
+.pastilles button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--or),0 0 0 2px var(--nuit) inset;transform:scale(1.18)}.pastilles button{transition:transform .15s}
 .imprime-bloc{display:flex;gap:12px;align-items:center;border:1px solid var(--or-doux);border-radius:14px;padding:12px}
 .imprime-bloc img{width:64px;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .imprime-bloc b{font:600 19px/1.2 var(--titre);color:var(--sakura);display:block}
@@ -685,7 +685,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <p class="attente" id="p-attente" hidden><i></i><span>Je regarde tes cartes…</span></p>
       <div class="garde" id="p-actions" hidden>
         <h3>Garde ta réponse</h3>
-        <div class="pastilles" id="p-couleurs" aria-label="Couleur du PDF"></div>
+        <div class="pastilles" id="p-couleurs" aria-label="Couleur du PDF"></div><p class="petit" id="p-couleur-nom" style="margin:0">Choisis la couleur de ton PDF</p>
         <div class="actions" style="justify-content:center"><button class="bouton" id="p-imprimer" type="button">PDF complet</button><button class="bouton second" id="p-une-page" type="button">PDF une page, à encadrer</button></div>
         <p class="petit" id="p-note" hidden>Le PDF complet garde toute ta lecture ; la version une page la résume pour tenir dans un cadre. Dans la couleur choisie. Télécharge maintenant : la page ne garde rien une fois fermée.</p>
       </div>
@@ -1240,6 +1240,25 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   $("vers-cle").addEventListener("click",function(){ ouvrirPayee(false); }); $("vers-cle-2").addEventListener("click",function(){ ouvrirPayee(false); });
   $("vers-p-cle").addEventListener("click",function(){ $("p-cle-bloc").hidden=false; this.hidden=true; $("p-cle").focus(); });
   // Retour de Payhip (?paye=1) : on remet le tirage gardé en mémoire et on ouvre directement le formulaire
+  // Affiche une lecture payée terminée : texte, actions (couleurs, PDF, imprimée). Sert aussi au rechargement de la page.
+  function livrerLecture(texte){
+    var s=etat.tirage; dernierTexteLecture=texte; document.body.classList.add("mode-paye");
+    rendreLecture(texte,false); var p1=$("p-texte").querySelector("p"); if(p1) p1.classList.add("ouv");
+    $("progression").hidden=true; $("p-attente").hidden=true; $("payee").hidden=true; $("voile").hidden=true; $("offre").hidden=true; $("debut-attente").hidden=true;
+    $("p-actions").hidden=false; $("p-note").hidden=false; pastillesPdf();
+    if(!s.annee && OFFRES.imprime && OFFRES.imprime.lien && OFFRES.imprime.lien.indexOf("http")===0){ var lienAchat=function(l){ var ci=(l.match(/\/b\/([A-Za-z0-9]+)/)||[])[1]; return ci ? "https://payhip.com/buy?link="+ci+"&metadata[sakura]="+encodeURIComponent(codeAchat) : l; }; $("imprime-prix").textContent=OFFRES.imprime.prix+" €"; $("imprime-prix-petit").textContent=(OFFRES.imprime.prixPetit||7)+" €"; $("imprime-lien-2").href=lienAchat(OFFRES.imprime.lien); var lp=$("imprime-lien-petit"); if(OFFRES.imprime.lienPetit && OFFRES.imprime.lienPetit.indexOf("http")===0){ lp.href=lienAchat(OFFRES.imprime.lienPetit); lp.hidden=false; } else lp.hidden=true; $("imprime-bloc").hidden=false; }
+    if(s.annee){ afficherGuidance(texte); var so=$("sans-offre"); if(so) so.hidden=true; }
+  }
+  // Au rechargement : si la dernière lecture payée est gardée (7 jours) et correspond aux cartes restaurées, on la réaffiche sans rien redemander.
+  function restaurerLecture(){
+    try{
+      var m=JSON.parse(localStorage.getItem("ts_derniere_lecture")||"null"); if(!m||!m.texte||!etat.tirage||!etat.prises.length) return false;
+      if(Date.now()-m.ts>7*86400*1000) return false;
+      if(m.cartes!==etat.prises.map(function(t){ return t.c.id+(t.envers?"r":""); }).join("|")) return false;
+      $("p-prenom").value=m.prenom||""; $("p-question").value=m.question||""; codeAchat=m.code||codeAchat; window.dernierJeton=m.jeton||""; stopAttente();
+      livrerLecture(m.texte); return true;
+    }catch(e){ return false; }
+  }
   function restaurerTirage(){
     try{
       var m=JSON.parse(localStorage.getItem("ts_dernier_tirage")||"null"); if(!m||!m.cartes) return false;
@@ -1393,7 +1412,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     Object.keys(PALETTES_GUIDANCE).forEach(function(k){
       var b=el("button"); b.type="button"; b.title=NOMS_COULEURS[k]; b.setAttribute("aria-label",NOMS_COULEURS[k]); b.style.background="linear-gradient(135deg,"+PALETTES_GUIDANCE[k].f1+","+PALETTES_GUIDANCE[k].f2+")"; if(k==="blanc") b.style.borderColor="#999";
       b.setAttribute("aria-pressed", k===couleurPdf?"true":"false");
-      b.addEventListener("click",function(){ couleurPdf=k; Array.prototype.forEach.call(z.children,function(x){ x.setAttribute("aria-pressed","false"); }); b.setAttribute("aria-pressed","true"); if(etat.tirage.annee && dernierTexteLecture){ annee.couleur=k; sauverAnnee(); afficherGuidance(dernierTexteLecture); } });
+      b.addEventListener("click",function(){ couleurPdf=k; Array.prototype.forEach.call(z.children,function(x){ x.setAttribute("aria-pressed","false"); }); b.setAttribute("aria-pressed","true"); var lc=$("p-couleur-nom"); if(lc) lc.textContent="Couleur de ton PDF : "+NOMS_COULEURS[k]; if(etat.tirage.annee && dernierTexteLecture){ annee.couleur=k; sauverAnnee(); afficherGuidance(dernierTexteLecture); } });
       z.appendChild(b);
     });
   }
@@ -1458,9 +1477,9 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         .then(function(tx){
           texte=tx; dernierTexteLecture=tx; progression("Ta lecture est prête 🌸", 100);
           if(texte.trim().length<120) throw new Error("vide");
-          rendreLecture(texte,false); var p1=$("p-texte").querySelector("p"); if(p1) p1.classList.add("ouv"); $("progression").hidden=true; $("p-actions").hidden=false; $("p-note").hidden=false; pastillesPdf(); suivre("lecture-livree",{tirage:s.id, ou:"accueil"});
-          if(!s.annee && OFFRES.imprime && OFFRES.imprime.lien && OFFRES.imprime.lien.indexOf("http")===0){ var lienAchat=function(l){ var ci=(l.match(/\/b\/([A-Za-z0-9]+)/)||[])[1]; return ci ? "https://payhip.com/buy?link="+ci+"&metadata[sakura]="+encodeURIComponent(codeAchat) : l; }; $("imprime-prix").textContent=OFFRES.imprime.prix+" €"; $("imprime-prix-petit").textContent=(OFFRES.imprime.prixPetit||7)+" €"; $("imprime-lien-2").href=lienAchat(OFFRES.imprime.lien); var lp=$("imprime-lien-petit"); if(OFFRES.imprime.lienPetit && OFFRES.imprime.lienPetit.indexOf("http")===0){ lp.href=lienAchat(OFFRES.imprime.lienPetit); lp.hidden=false; } else lp.hidden=true; $("imprime-bloc").hidden=false; }
-          if(s.annee){ afficherGuidance(texte); $("offre").hidden=true; var so=$("sans-offre"); if(so) so.hidden=true; }
+          livrerLecture(texte); suivre("lecture-livree",{tirage:s.id, ou:"accueil"});
+          try{ localStorage.setItem("ts_derniere_lecture", JSON.stringify({ texte:texte, jeton:window.dernierJeton||"", prenom:prenom, question:question, code:codeAchat||"", cartes:etat.prises.map(function(t){ return t.c.id+(t.envers?"r":""); }).join("|"), ts:Date.now() })); }catch(e){}
+          if(false && OFFRES.imprime && OFFRES.imprime.lien && OFFRES.imprime.lien.indexOf("http")===0){ var lienAchat=function(l){ var ci=(l.match(/\/b\/([A-Za-z0-9]+)/)||[])[1]; return ci ? "https://payhip.com/buy?link="+ci+"&metadata[sakura]="+encodeURIComponent(codeAchat) : l; }; $("imprime-prix").textContent=OFFRES.imprime.prix+" €"; $("imprime-prix-petit").textContent=(OFFRES.imprime.prixPetit||7)+" €"; $("imprime-lien-2").href=lienAchat(OFFRES.imprime.lien); var lp=$("imprime-lien-petit"); if(OFFRES.imprime.lienPetit && OFFRES.imprime.lienPetit.indexOf("http")===0){ lp.href=lienAchat(OFFRES.imprime.lienPetit); lp.hidden=false; } else lp.hidden=true; $("imprime-bloc").hidden=false; }
           try{ fetch(api("/api/trace"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, email:email, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte, achat:corps.achat||"", options:corps.options||undefined }) }); }catch(e){}
         })
         .catch(function(e){
@@ -1491,11 +1510,12 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       var cache=el("div"); cache.setAttribute("style","position:absolute;left:0;top:0;width:210mm;pointer-events:none;clip-path:inset(100%);-webkit-clip-path:inset(100%)"); cache.appendChild(racine); document.body.appendChild(cache); racine._cache=cache; return racine;
     }
     function genererPdfLecture(b, libelle, texte, unePage){
-      var pn=$("p-prenom").value.trim(), racine=construirePourPdf(texte, unePage);
+      var pn=$("p-prenom").value.trim(), racine=construirePourPdf(texte, unePage), sy=window.scrollY;
+      var garder=setInterval(function(){ if(Math.abs(window.scrollY-sy)>40) window.scrollTo(0,sy); },50); setTimeout(function(){ clearInterval(garder); },20000);
       var nom=(unePage?"lecture-une-page-":"lecture-")+(pn||"tarot-sakura").toLowerCase().replace(/[^a-z0-9]+/gi,"-");
       pdfGuidance(racine, nom)
-        .then(function(blob){ racine._cache.remove(); b.disabled=false; b.textContent=libelle; proposerPdf(b, blob, nom+".pdf"); })
-        .catch(function(e){ racine._cache.remove(); b.disabled=false; b.textContent=libelle; suivre("pdf-echec",{detail:String(e&&e.message||e).slice(0,60)}); window.print(); });
+        .then(function(blob){ clearInterval(garder); window.scrollTo(0,sy); racine._cache.remove(); b.disabled=false; b.textContent=libelle; proposerPdf(b, blob, nom+".pdf"); })
+        .catch(function(e){ clearInterval(garder); racine._cache.remove(); b.disabled=false; b.textContent=libelle; suivre("pdf-echec",{detail:String(e&&e.message||e).slice(0,60)}); window.print(); });
     }
     var resumeLecture="", resumePour=null;
     $("p-une-page").addEventListener("click",function(){
@@ -1542,6 +1562,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     if(qs && (qs.get("paye")||qs.get("cle"))){
       retourPaiement=!!qs.get("paye");
       if(restaurerTirage()){
+        if(restaurerLecture()) return;
         if(retourPaiement && codeAchat){
           achatReconnu=true; // on part du principe que le paiement arrive ; on demande le prénom pendant ce temps
           attenteAchat=reconnaitreAchat(0).then(function(ok){ achatReconnu=ok; if(!ok){ stopAttente(); progression("Je ne retrouve pas encore ton paiement : entre l'e-mail utilisé pour payer.", 0); $("p-email-bloc").hidden=false; $("vers-p-cle").hidden=false; } return ok; });
@@ -1551,6 +1572,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         return;
       }
     }
+    if(!h && !(qs&&qs.toString())){ try{ var ml=JSON.parse(localStorage.getItem("ts_derniere_lecture")||"null"); if(ml && Date.now()-ml.ts<2*3600*1000 && localStorage.getItem("ts_dernier_tirage")){ if(restaurerTirage() && restaurerLecture()) return; } }catch(e){} }
     if(h==="jeu"){ montrer("boutique"); prechargerGrandes(); return; }
     if(h.indexOf("tirage-")!==0) return;
     var s=T.spreads.filter(function(x){ return x.id===h.slice(7); })[0]; if(!s) return;
