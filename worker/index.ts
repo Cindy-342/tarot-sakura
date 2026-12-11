@@ -226,11 +226,15 @@ async function apiLecture(req: Request) {
     const cleDebut = "debuts:" + await empreinte(d) + ":" + (await sha256(d.prenom.toLowerCase() + "|" + d.question.toLowerCase())).slice(0, 12);
     const deja = await kv.get(cleDebut, "json") as any;
     if (deja && deja.texte) return json(200, { ok: true, texte: deja.texte });
+    // Limite : 8 ouvertures gratuites d'affilée sans payer, par connexion ; le compteur repart à zéro à chaque lecture payée. Aucune limite avec la clé admin.
     const ip = req.headers.get("cf-connecting-ip") || "?";
-    const cleQuota = "quota:" + (await sha256(ip)).slice(0, 16) + ":" + new Date().toISOString().slice(0, 10);
-    const n = parseInt((await kv.get(cleQuota)) || "0", 10);
-    if (n >= 8) return json(429, { erreur: "quota" });
-    await kv.put(cleQuota, String(n + 1), { expirationTtl: 2 * 86400 });
+    const cleQuota = "quota:" + (await sha256(ip)).slice(0, 16);
+    const admin = !!env("ADMIN_CLE") && typeof d.cle === "string" && d.cle === env("ADMIN_CLE");
+    if (!admin) {
+      const n = parseInt((await kv.get(cleQuota)) || "0", 10);
+      if (n >= 8) return json(429, { erreur: "quota" });
+      await kv.put(cleQuota, String(n + 1), { expirationTtl: 30 * 86400 });
+    }
     try {
       const texte = await appelModele(`${fiche(d)}\n\n${consigneDebut(d)}`, 900);
       await kv.put(cleDebut, JSON.stringify({ texte, date: Date.now() }), { expirationTtl: 7 * 86400 });
@@ -260,6 +264,7 @@ async function apiLecture(req: Request) {
       const jeton = (await sha256(Math.random() + ":" + Date.now() + ":" + (email || cle))).slice(0, 32);
       await kv.put("lectures:" + jeton, JSON.stringify({ empreinte: await empreinte(d), prenom: d.prenom, question: d.question, tirage: d.tirage, email: (d.email || email) || null, cle: cle || null, date: Date.now(), expire: Date.now() + 2 * 3600 * 1000, fini: false }), { expirationTtl: 7 * 86400 });
       if (!v.test) { if (v.key) await marquerAchat(v.key); else await marquerUtilisee(cle, v.secret || ""); }
+      try { await kv.delete("quota:" + (await sha256(req.headers.get("cf-connecting-ip") || "?")).slice(0, 16)); } catch {}
       console.log("lecture commencée", d.tirage, "palier", v.palier, v.test ? "(test)" : "");
       return json(200, { ok: true, texte, jeton });
     } catch (e) { return json(502, { erreur: "ecriture", detail: String((e as Error).message || e).slice(0, 200) }); }

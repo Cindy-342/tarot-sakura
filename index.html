@@ -645,6 +645,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     <div class="suite suite-compacte" id="suite">
       <p id="suite-question" hidden></p>
       <p class="attente" id="debut-attente" hidden><i></i><span>J'interprète tes cartes…</span></p>
+      <p class="petit" id="debut-quota" hidden>Tu as déjà eu 8 ouvertures gratuites 🌸 Pour en avoir d'autres, lis une réponse en entier : le compteur repart ensuite à zéro.</p>
       <div class="lecture lecture-texte" id="p-texte" hidden></div>
       <div class="voile" id="voile" hidden><div class="flou"><p>Le fil qui retient encore cette personne n'est pas celui que tu crois. Il tient à une histoire qu'elle n'a pas fini de ranger, et à la peur de t'apporter ça. Ce n'est pas toi qui freines.</p><p>Tu regardes les coupes que tu crois renversées, alors que les cinq sont debout et pleines. Ce que tu n'as pas vu, c'est ce qui est resté.</p></div></div>
       <p class="intro-offre" hidden>Une lecture écrite de tes cartes, celles-ci exactement : ce qu'elles se répondent, ce qu'elles disent de ta question, et par quoi commencer. Elle s'écrit ici, sous tes cartes, en une minute.</p>
@@ -1383,7 +1384,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   // Le début gratuit : l'ouverture et la première carte, écrites pour la personne, avant tout paiement
   function demarrerDebut(o){
     var s=etat.tirage, q=s.annee ? "Ton année 2027" : ($("question").value.trim()||questionDefaut()), pn=s.annee ? annee.prenom : ($("prenom-t").value||prenomLien||"").trim();
-    var corps={ action:"debut", tirage:s.nom+(s.annee?" (guidance 2027)":""), prenom:pn, question:q, contexte:"", genre:s.annee ? (annee.genre==="f"?"femme":annee.genre==="m"?"homme":"non dit") : ($("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit")), cartes:etat.prises.map(function(t,i){ return { nom:t.c.nom, position:s.pos[i].t, envers:!!t.envers }; }) };
+    var jetonGarde=""; try{ var ml=JSON.parse(localStorage.getItem("ts_derniere_lecture")||"null"); jetonGarde=(window.dernierJeton||(ml&&ml.jeton)||""); }catch(e){} var cleTest=""; try{ cleTest=localStorage.getItem("ts_test")||""; }catch(e){}
+    var corps={ action:"debut", jeton:jetonGarde, cle:cleTest, tirage:s.nom+(s.annee?" (guidance 2027)":""), prenom:pn, question:q, contexte:"", genre:s.annee ? (annee.genre==="f"?"femme":annee.genre==="m"?"homme":"non dit") : ($("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit")), cartes:etat.prises.map(function(t,i){ return { nom:t.c.nom, position:s.pos[i].t, envers:!!t.envers }; }) };
     if(s.annee) corps.options={ annee:true, de:annee.de||"" };
     debutTexte=""; debutPour={ prenom:pn, question:q };
     $("debut-attente").hidden=false; $("offre").hidden=true;
@@ -1404,7 +1406,9 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         $("offre-lien").innerHTML="Lire la suite <span class=\"prix\">"+o.prix+" €</span>";
         $("offre").hidden=false; suivre("debut-livre",{tirage:s.id});
       })
-      .catch(function(e){ if(minuteur) clearTimeout(minuteur); if(etat.tirage!==s) return; $("debut-attente").hidden=true; $("offre").hidden=false; suivre("debut-echoue",{detail:String(e&&e.message||e).slice(0,60)}); });
+      .catch(function(e){ if(minuteur) clearTimeout(minuteur); if(etat.tirage!==s) return; $("debut-attente").hidden=true; $("offre").hidden=false;
+        var msg=String(e&&e.message||e); var q=$("debut-quota"); if(q){ q.hidden = msg!=="quota"; }
+        suivre("debut-echoue",{detail:msg.slice(0,60)}); });
   }
   var couleurPdf="violet";
   function pastillesPdf(){
@@ -1557,6 +1561,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   (function(){
     var h=(location.hash||"").replace("#","");
     var qs=null; try{ qs=new URLSearchParams(location.search); }catch(e){}
+    if(qs && qs.get("test")){ try{ localStorage.setItem("ts_test", qs.get("test")); }catch(e){} history.replaceState(null,"",location.pathname); }
     if(qs && qs.get("bon")){ afficherBon(); return; }
     if(qs && qs.get("imprime")){ afficher("bon"); document.body.classList.add("mode-paye"); $("bon-titre").textContent="Merci 🌸"; $("bon-aide").textContent="Ta guidance imprimée part par la poste sous 5 jours, à l'adresse donnée au paiement. Tu peux garder la version PDF en attendant."; $("bon-progression").hidden=true; suivre("imprime-retour",{}); return; }
     if(qs && (qs.get("paye")||qs.get("cle"))){
