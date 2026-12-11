@@ -157,7 +157,7 @@ async function ecrireEtape(d: any, etape: string, index: number, deja: string) {
   }
   throw new Error(derniere || "modele");
 }
-async function appelModele(user: string, maxTokens: number) {
+async function appelModele(user: string, maxTokens: number, minCaracteres = 0) {
   const modeles = env("ANTHROPIC_MODEL") ? [env("ANTHROPIC_MODEL"), ...MODELES] : MODELES;
   let derniere = "";
   for (const modele of modeles) {
@@ -170,8 +170,8 @@ async function appelModele(user: string, maxTokens: number) {
       const brut = await r.text();
       let j: any = {}; try { j = JSON.parse(brut); } catch { j = {}; }
       const texte = Array.isArray(j.content) ? j.content.filter((c: any) => c && c.type === "text" && c.text).map((c: any) => c.text).join("\n").trim() : "";
-      if (r.ok && texte) return texte;
-      derniere = j.error?.message || (r.ok ? ("vide:" + (j.stop_reason || "?")) : ("HTTP " + r.status));
+      if (r.ok && texte && texte.length >= minCaracteres) return texte;
+      derniere = j.error?.message || (r.ok ? ((texte ? "court:" : "vide:") + (j.stop_reason || "?")) : ("HTTP " + r.status));
       console.error("anthropic", modele, "essai", essai + 1, derniere, brut.slice(0, 400));
       if (!r.ok && j.error?.type === "not_found_error") break; // modèle inconnu : suivant
       if (!r.ok && r.status !== 529 && r.status !== 500 && r.status !== 503) break; // autre erreur : pas la peine d'insister
@@ -241,7 +241,7 @@ async function apiLecture(req: Request) {
     }
     try {
       let texte = "";
-      try { texte = await appelModele(`${fiche(d)}\n\n${consigneDebut(d)}`, 900); }
+      try { texte = await appelModele(`${fiche(d)}\n\n${consigneDebut(d)}`, 900, 350); }
       catch (e1) { console.error("debut: consigne courte sans réponse, repli sur la carte 1", String((e1 as Error).message || e1)); texte = await ecrireEtape(d, "carte", 0, ""); }
       await kv.put(cleDebut, JSON.stringify({ texte, date: Date.now() }), { expirationTtl: 7 * 86400 });
       return json(200, { ok: true, texte });
