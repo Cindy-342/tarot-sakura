@@ -380,7 +380,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
 .question{font-style:italic;color:var(--brume);text-align:center}
 .q-rappel{font-style:italic;color:var(--brume);text-align:center;margin-top:-10px}
 .voile{position:relative;margin-top:-6px}
-.voile .flou{filter:blur(3.5px);opacity:.7;user-select:none;max-height:150px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent);pointer-events:none}
+.voile .flou{filter:blur(3.5px);opacity:.7;user-select:none;max-height:250px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent);pointer-events:none}
 .voile .flou p{margin:0 0 12px;max-width:66ch}
 .deblo{position:relative;border:1.5px solid var(--or);border-radius:16px;padding:18px 18px 16px;background:linear-gradient(180deg,rgba(58,31,99,.92),rgba(34,17,63,.96));box-shadow:0 0 40px rgba(var(--halo),.18);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .deblo.apres-voile{margin-top:-44px}
@@ -1577,7 +1577,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         return;
       }
     }
-    if(!h && !(qs&&qs.toString())){ try{ var ml=JSON.parse(localStorage.getItem("ts_derniere_lecture")||"null"); if(ml && Date.now()-ml.ts<2*3600*1000 && localStorage.getItem("ts_dernier_tirage")){ if(restaurerTirage() && restaurerLecture()) return; } }catch(e){} }
+    if(!h && !(qs&&qs.toString())){ try{ var ml=JSON.parse(localStorage.getItem("ts_derniere_lecture")||"null"), mt=JSON.parse(localStorage.getItem("ts_dernier_tirage")||"null"); if(ml && mt && mt.cartes && Date.now()-ml.ts<2*3600*1000 && ml.cartes===mt.cartes.map(function(c){ return c.id+(c.envers?"r":""); }).join("|")){ if(restaurerTirage() && restaurerLecture()) return; } }catch(e){} }
     if(h==="jeu"){ montrer("boutique"); prechargerGrandes(); return; }
     if(h.indexOf("tirage-")!==0) return;
     var s=T.spreads.filter(function(x){ return x.id===h.slice(7); })[0]; if(!s) return;
