@@ -621,5 +621,145 @@
   "genre": "f",
   "src": "facebook",
   "date": "2026-12-11"
+ },
+ "cecile": {
+  "prenom": "Cécile",
+  "q": "Quelqu'un vient vers moi pendant que je porte tout. Qui, et qu'est-ce que je dois poser pour le voir ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "nicoleb": {
+  "prenom": "Nicole",
+  "q": "Une vieille dispute se termine et je regarde enfin plus loin. Quelle nouvelle arrive de loin, et par qui ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "mohamed": {
+  "prenom": "Mohamed",
+  "q": "Je reste sur mes gardes alors qu'une parole juste arrive. De qui, et qu'est-ce qui s'apaise entre nous ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "murielh": {
+  "prenom": "Muriel",
+  "q": "Une vieille douleur est derrière moi et quelqu'un arrive avec un élan nouveau. Qui, et pour m'apporter quoi ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "rina": {
+  "prenom": "Rina",
+  "q": "Je suis prête à partir mais j'hésite entre deux routes. Laquelle est la bonne, et qui m'y attend ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "musclor": {
+  "prenom": "Musclor",
+  "q": "Quelqu'un de mon passé me tend la main et je regarde ailleurs. Qui, et qu'est-ce que je laisse passer ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "denise": {
+  "prenom": "Denise",
+  "q": "Quelqu'un m'observe sans rien dire avant d'oser. Qui, et qu'est-ce qui va le ou la décider ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "nathalie": {
+  "prenom": "Nathalie",
+  "q": "La réponse que je cherche seule est déjà près de moi. Qui la tient, et qu'est-ce qui se décide ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "holonou": {
+  "prenom": "Holonou",
+  "q": "Une bonne nouvelle arrive vite chez moi. Qui l'apporte, et qu'est-ce qu'on va fêter ?",
+  "genre": "",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "gabriel": {
+  "prenom": "Gabriel",
+  "q": "Ce que j'ai semé est prêt à être récolté. Avec qui, et qu'est-ce qui va enfin se construire ?",
+  "genre": "",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "patricia": {
+  "prenom": "Patricia",
+  "q": "Ma franchise impressionne quelqu'un de solide qui n'ose pas le dire. Qui, et que va-t-il ou elle faire ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "aleon": {
+  "prenom": "Aleon",
+  "q": "Un lien ancien devient enfin solide. Avec qui, et qu'est-ce qui se construit cet hiver ?",
+  "genre": "",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "nancyd": {
+  "prenom": "Nancy",
+  "q": "Une invitation du cœur arrive pendant que je travaille sans lever le nez. De qui, et pour quoi ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "omer": {
+  "prenom": "Omer",
+  "q": "Mon vœu se réalise grâce à une rencontre. Avec qui, et lequel de mes souhaits ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "libellule": {
+  "prenom": "Libellule",
+  "q": "Une décision prise sans moi m'ouvre la route. Laquelle, et où m'emmène-t-elle ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "sheryline": {
+  "prenom": "Sheryline",
+  "q": "Un lien sincère se construit à distance. Avec qui, et qu'est-ce qui arrive de loin ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "henriette": {
+  "prenom": "Henriette",
+  "q": "Un vœu que je n'ose plus formuler est en train de se réaliser. Lequel, et qui le déclenche ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "caroler": {
+  "prenom": "Carole",
+  "q": "Mon cœur se réveille et quelqu'un l'a déjà remarqué. Qui, et quel appel j'attends ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "marcelline": {
+  "prenom": "Marcelline",
+  "q": "Quelqu'un de sage me tend une clé et la chance tourne. Qui, et quelle porte elle ouvre ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "amadou": {
+  "prenom": "Amadou",
+  "q": "Un nouveau départ solide m'attend. Avec qui, et qu'est-ce qu'on va célébrer ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
  }
 }
