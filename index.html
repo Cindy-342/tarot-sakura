@@ -645,7 +645,6 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     <div class="suite suite-compacte" id="suite">
       <p id="suite-question" hidden></p>
       <p class="attente" id="debut-attente" hidden><i></i><span>J'interprète tes cartes…</span></p>
-      <p class="petit" id="debut-quota" hidden>Tu as déjà eu 8 ouvertures gratuites 🌸 Pour en avoir d'autres, lis une réponse en entier : le compteur repart ensuite à zéro.</p>
       <div class="lecture lecture-texte" id="p-texte" hidden></div>
       <div class="voile" id="voile" hidden><div class="flou"><p>Le fil qui retient encore cette personne n'est pas celui que tu crois. Il tient à une histoire qu'elle n'a pas fini de ranger, et à la peur de t'apporter ça. Ce n'est pas toi qui freines.</p><p>Tu regardes les coupes que tu crois renversées, alors que les cinq sont debout et pleines. Ce que tu n'as pas vu, c'est ce qui est resté.</p></div></div>
       <p class="intro-offre" hidden>Une lecture écrite de tes cartes, celles-ci exactement : ce qu'elles se répondent, ce qu'elles disent de ta question, et par quoi commencer. Elle s'écrit ici, sous tes cartes, en une minute.</p>
@@ -1407,8 +1406,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         $("offre").hidden=false; suivre("debut-livre",{tirage:s.id});
       })
       .catch(function(e){ if(minuteur) clearTimeout(minuteur); if(etat.tirage!==s) return; $("debut-attente").hidden=true; $("offre").hidden=false;
-        var msg=String(e&&e.message||e); var q=$("debut-quota"); if(q){ q.hidden = msg!=="quota"; }
-        suivre("debut-echoue",{detail:msg.slice(0,60)}); });
+        suivre("debut-echoue",{detail:String(e&&e.message||e).slice(0,60)}); });
   }
   var couleurPdf="violet";
   function pastillesPdf(){

@@ -161,18 +161,22 @@ async function appelModele(user: string, maxTokens: number) {
   const modeles = env("ANTHROPIC_MODEL") ? [env("ANTHROPIC_MODEL"), ...MODELES] : MODELES;
   let derniere = "";
   for (const modele of modeles) {
-    const r = await fetch((env("ANTHROPIC_URL") || "https://api.anthropic.com/v1/messages"), {
-      method: "POST",
-      headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-      body: JSON.stringify({ model: modele, max_tokens: maxTokens, system: SYSTEME, messages: [{ role: "user", content: user }] }),
-    });
-    const brut = await r.text();
-    let j: any = {}; try { j = JSON.parse(brut); } catch { j = {}; }
-    const texte = Array.isArray(j.content) ? j.content.filter((c: any) => c && c.type === "text" && c.text).map((c: any) => c.text).join("\n").trim() : "";
-    if (r.ok && texte) return texte;
-    derniere = j.error?.message || ("HTTP " + r.status);
-    console.error("anthropic", modele, derniere, brut.slice(0, 400));
-    if (j.error?.type !== "not_found_error") break;
+    for (let essai = 0; essai < 2; essai++) {
+      const r = await fetch((env("ANTHROPIC_URL") || "https://api.anthropic.com/v1/messages"), {
+        method: "POST",
+        headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
+        body: JSON.stringify({ model: modele, max_tokens: maxTokens, system: SYSTEME, messages: [{ role: "user", content: user }] }),
+      });
+      const brut = await r.text();
+      let j: any = {}; try { j = JSON.parse(brut); } catch { j = {}; }
+      const texte = Array.isArray(j.content) ? j.content.filter((c: any) => c && c.type === "text" && c.text).map((c: any) => c.text).join("\n").trim() : "";
+      if (r.ok && texte) return texte;
+      derniere = j.error?.message || (r.ok ? ("vide:" + (j.stop_reason || "?")) : ("HTTP " + r.status));
+      console.error("anthropic", modele, "essai", essai + 1, derniere, brut.slice(0, 400));
+      if (!r.ok && j.error?.type === "not_found_error") break; // modèle inconnu : suivant
+      if (!r.ok && r.status !== 529 && r.status !== 500 && r.status !== 503) break; // autre erreur : pas la peine d'insister
+      // réponse vide ou surcharge : on réessaie une fois, puis on passe au modèle suivant
+    }
   }
   throw new Error(derniere || "modele");
 }
@@ -236,7 +240,9 @@ async function apiLecture(req: Request) {
       await kv.put(cleQuota, String(n + 1), { expirationTtl: 30 * 86400 });
     }
     try {
-      const texte = await appelModele(`${fiche(d)}\n\n${consigneDebut(d)}`, 900);
+      let texte = "";
+      try { texte = await appelModele(`${fiche(d)}\n\n${consigneDebut(d)}`, 900); }
+      catch (e1) { console.error("debut: consigne courte sans réponse, repli sur la carte 1", String((e1 as Error).message || e1)); texte = await ecrireEtape(d, "carte", 0, ""); }
       await kv.put(cleDebut, JSON.stringify({ texte, date: Date.now() }), { expirationTtl: 7 * 86400 });
       return json(200, { ok: true, texte });
     } catch (e) { return json(502, { erreur: "ecriture", detail: String((e as Error).message || e).slice(0, 200) }); }
