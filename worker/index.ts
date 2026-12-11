@@ -43,7 +43,7 @@ async function webhookPayhip(req: Request) {
     return new Response("signature", { status: 401 });
   }
   if (d.type !== "paid" || !d.email || !Array.isArray(d.items)) return new Response("ok", { status: 200 });
-  const map = produits(), bons = produitsBons(), imprime = (env("PAYHIP_IMPRIME") || "").trim(); const email = String(d.email).trim().toLowerCase(); let n = 0;
+  const map = produits(), bons = produitsBons(), imprimes = ((env("PAYHIP_IMPRIME") || "").split(",").map(x => x.trim()).filter(Boolean).reduce((acc: Record<string, string>, x) => { const i = x.indexOf(":"); if (i > 0) acc[x.slice(i + 1).trim()] = x.slice(0, i).trim(); else acc[x] = "A4"; return acc; }, {} as Record<string, string>)); const email = String(d.email).trim().toLowerCase(); let n = 0;
   // Code glissé par le site dans le lien de paiement (metadata[sakura]=…) : permet de retrouver l'achat sans e-mail
   const code = codeAchat(d);
   for (const it of d.items) {
@@ -55,9 +55,9 @@ async function webhookPayhip(req: Request) {
       n++; continue;
     }
     // Guidance imprimée : on note la commande avec l'adresse telle que Payhip l'envoie, et le code de la lecture concernée
-    if (imprime && it.product_key === imprime) {
+    if (imprimes[it.product_key]) {
       const adresse = d.shipping_address ?? d.address ?? d.shipping ?? null;
-      await kv.put("imprimes:" + d.id + "-" + it.product_key, JSON.stringify({ email, transaction: String(d.id), date: d.date || Math.floor(Date.now() / 1000), lecture: code || "", adresse, nom: d.name ?? d.customer_name ?? "", format: String(it.variant_name ?? it.variant ?? it.variation ?? it.option ?? (it.product_name && /13/.test(String(it.product_name)) ? "13x18" : "")).slice(0, 80), brut: JSON.stringify(d).slice(0, 2000), envoye: false }));
+      await kv.put("imprimes:" + d.id + "-" + it.product_key, JSON.stringify({ email, transaction: String(d.id), date: d.date || Math.floor(Date.now() / 1000), lecture: code || "", adresse, nom: d.name ?? d.customer_name ?? "", format: String(it.variant_name ?? it.variant ?? it.variation ?? it.option ?? imprimes[it.product_key] ?? "").slice(0, 80), brut: JSON.stringify(d).slice(0, 2000), envoye: false }));
       n++; continue;
     }
     const palier = map[it.product_key]; if (!palier) continue;

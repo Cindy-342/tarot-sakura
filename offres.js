@@ -11,7 +11,7 @@ var OFFRES = {
   // Bons cadeaux (guidance 2027 payée d'avance + 1 € pour le bon) : un produit Payhip par format. Liens à remplir quand les produits existent.
   bons: { 1: { prix: 3, lien: "" }, 3: { prix: 4, lien: "" }, 5: { prix: 6, lien: "" } },
   // Guidance imprimée, France uniquement (port ajouté par Payhip au paiement)
-  imprime: { prix: 10, prixPetit: 7, lien: "" },
+  imprime: { prix: 10, lien: "", prixPetit: 7, lienPetit: "" }, // lien = grand format A4, lienPetit = 13x18 (vide tant que le produit n'existe pas)
   // Jusqu'à cette date, la Guidance 2027 est en tête de l'accueil
   anneeEnTete: "2027-02-01",
   // Lecture en vidéo, vendue en message privé (pas de clé, pas de page)
