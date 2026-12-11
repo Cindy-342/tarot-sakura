@@ -859,7 +859,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       annee.prenom=prenom; annee.de=$("annee-pour-offrir").checked ? $("annee-de").value.trim() : "";
       annee.genre=(document.querySelector('input[name="annee-genre"]:checked')||{}).value||"n"; annee.auto=$("annee-pioche-site").checked; sauverAnnee();
       if(annee.genre==="f") $("genre-f").checked=true; else if(annee.genre==="m") $("genre-m").checked=true; else $("genre-n").checked=true;
-      $("question").value="Mon année 2027"; $("prenom-t").value=annee.prenom;
+      $("question").value="Ton année 2027"; $("prenom-t").value=annee.prenom;
       suivre("annee-lancee",{format:etat.tirage.id, cadeau:!!annee.de, auto:annee.auto});
       return true;
     };
@@ -882,7 +882,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     $("annee-go").addEventListener("click",function(){
       annee.actif=true; sauverAnnee();
       var sp=T.spreads.filter(function(x){ return x.id===annee.format; })[0];
-      etat.tirage=sp; montrer("table"); preparer(false); $("question").value="Mon année 2027";
+      etat.tirage=sp; montrer("table"); preparer(false); $("question").value="Ton année 2027";
       if(annee.prenom) $("annee-prenom").value=annee.prenom;
       $("annee-erreur").hidden=true; window.scrollTo(0,0);
     });
@@ -1230,7 +1230,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     if(debutPour){ $("p-question").value=debutPour.question; if(debutPour.prenom) $("p-prenom").value=debutPour.prenom; }
     if(!$("p-question").value) $("p-question").value=$("question").value.trim()||questionDefaut();
     if(!$("p-prenom").value && (prenomLien||$("prenom-t").value)) $("p-prenom").value=prenomLien||$("prenom-t").value.trim();
-    if(etat.tirage.annee){ $("p-prenom").value=annee.prenom||$("p-prenom").value; $("p-question").value="Mon année 2027"; $("p-intro").textContent = achatReconnu ? "Valide le prénom 🌸 et j'écris la guidance." : $("p-intro").textContent; }
+    if(etat.tirage.annee){ $("p-prenom").value=annee.prenom||$("p-prenom").value; $("p-question").value="Ton année 2027"; $("p-intro").textContent = achatReconnu ? "Valide le prénom 🌸 et j'écris la guidance." : $("p-intro").textContent; }
     try{ var k=new URLSearchParams(location.search).get("cle"); if(k&&!$("p-cle").value){ $("p-cle").value=k; $("p-cle-bloc").hidden=false; } }catch(e){}
     suivre("cle-ouverte",{tirage:etat.tirage.id, retour:!!apresPaiement});
     $("p-lire").textContent = (apresPaiement && achatReconnu) ? "Valider" : "Lire mes cartes";
@@ -1363,7 +1363,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   function questionDefaut(){ return "Ce que les cartes ont à me dire en ce moment"; }
   // Le début gratuit : l'ouverture et la première carte, écrites pour la personne, avant tout paiement
   function demarrerDebut(o){
-    var s=etat.tirage, q=s.annee ? "Mon année 2027" : ($("question").value.trim()||questionDefaut()), pn=s.annee ? annee.prenom : ($("prenom-t").value||prenomLien||"").trim();
+    var s=etat.tirage, q=s.annee ? "Ton année 2027" : ($("question").value.trim()||questionDefaut()), pn=s.annee ? annee.prenom : ($("prenom-t").value||prenomLien||"").trim();
     var corps={ action:"debut", tirage:s.nom+(s.annee?" (guidance 2027)":""), prenom:pn, question:q, contexte:"", genre:s.annee ? (annee.genre==="f"?"femme":annee.genre==="m"?"homme":"non dit") : ($("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit")), cartes:etat.prises.map(function(t,i){ return { nom:t.c.nom, position:s.pos[i].t, envers:!!t.envers }; }) };
     if(s.annee) corps.options={ annee:true, de:annee.de||"" };
     debutTexte=""; debutPour={ prenom:pn, question:q };
@@ -1487,7 +1487,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     });
     function construirePourPdf(texte, unePage){
       var s=etat.tirage, pn=$("p-prenom").value.trim(), d=decouperLecture(texte, etat.prises);
-      var racine=construireGuidance({ couleur:s.annee?annee.couleur:couleurPdf, prenom:pn||(s.annee?annee.prenom:""), de:s.annee?(annee.de||""):"", titre:s.nom, sousTitre:s.annee?"Mon année 2027":$("p-question").value.trim(), filigrane:s.annee?undefined:etat.prises[etat.prises.length-1].c.id, date:new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}), blocs:d.blocs, ensemble:d.ensemble, finale:d.finale, unePage:!!unePage });
+      var racine=construireGuidance({ couleur:s.annee?annee.couleur:couleurPdf, prenom:pn||(s.annee?annee.prenom:""), de:s.annee?(annee.de||""):"", titre:s.nom, sousTitre:s.annee?"Ton année 2027":$("p-question").value.trim(), filigrane:s.annee?undefined:etat.prises[etat.prises.length-1].c.id, date:new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}), blocs:d.blocs, ensemble:d.ensemble, finale:d.finale, unePage:!!unePage });
       var cache=el("div"); cache.setAttribute("style","position:absolute;left:0;top:0;width:210mm;pointer-events:none;clip-path:inset(100%);-webkit-clip-path:inset(100%)"); cache.appendChild(racine); document.body.appendChild(cache); racine._cache=cache; return racine;
     }
     function genererPdfLecture(b, libelle, texte, unePage){

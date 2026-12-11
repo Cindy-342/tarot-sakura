@@ -69,7 +69,7 @@
     d.appendChild(el("div","g-marque","Tarot Sakura"));
     var pour = o.de ? ("Pour "+o.prenom+" · de la part de "+o.de+" · "+o.date) : (o.prenom ? "Pour "+o.prenom+" · "+o.date : o.date);
     d.appendChild(el("div","g-pour",o.titre+" · "+pour));
-    d.appendChild(el("div","g-q","« "+(o.sousTitre||"Mon année 2027")+" »"));
+    d.appendChild(el("div","g-q","« "+(o.sousTitre||"Ton année 2027")+" »"));
     return d;
   }
   function paras(parent, textes){ textes.forEach(function(t){ if(t&&t.trim()) parent.appendChild(el("p",null,t.trim())); }); }
