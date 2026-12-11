@@ -3,7 +3,7 @@
 // Secrets/variables (Settings → Variables and Secrets) : ANTHROPIC_API_KEY, ANTHROPIC_MODEL (facultatif), CLES_TEST,
 //   PAYHIP_API_KEY, PAYHIP_PRODUITS ("1:AbCd,3:EfGh,5:IjKl,9:MnOp"), PAYHIP_SECRET_1/_3/_5/_9 (facultatif), ADMIN_CLE, ORIGINES (facultatif)
 // Stockage : KV binding "KV".
-import { MODELES, PALIERS as PALIERS_, SYSTEME, fiche, consigneEtape, consigneResume } from "../server/consignes.js";
+import { consigneDebut, MODELES, PALIERS as PALIERS_, SYSTEME, fiche, consigneEtape, consigneResume } from "../server/consignes.js";
 const PALIERS: Record<number, number[]> = PALIERS_ as Record<number, number[]>;
 
 let kv: any; let ENV: Record<string, string> = {};
@@ -177,7 +177,7 @@ async function appelModele(user: string, maxTokens: number) {
   throw new Error(derniere || "modele");
 }
 async function empreinte(d: any) {
-  return (await sha256(d.cartes.map((c: any) => c.nom + (c.envers ? "r" : "")).join("|") + "|" + d.tirage)).slice(0, 24);
+  return (await sha256(d.cartes.map((c: any) => c.nom + (c.envers ? "r" : "")).join("|"))).slice(0, 24);
 }
 
 async function apiLecture(req: Request) {
@@ -232,7 +232,7 @@ async function apiLecture(req: Request) {
     if (n >= 8) return json(429, { erreur: "quota" });
     await kv.put(cleQuota, String(n + 1), { expirationTtl: 2 * 86400 });
     try {
-      const texte = await ecrireEtape(d, "carte", 0, "");
+      const texte = await appelModele(`${fiche(d)}\n\n${consigneDebut(d)}`, 900);
       await kv.put(cleDebut, JSON.stringify({ texte, date: Date.now() }), { expirationTtl: 7 * 86400 });
       return json(200, { ok: true, texte });
     } catch (e) { return json(502, { erreur: "ecriture", detail: String((e as Error).message || e).slice(0, 200) }); }
@@ -255,7 +255,8 @@ async function apiLecture(req: Request) {
     try {
       const cleDebut = "debuts:" + await empreinte(d) + ":" + (await sha256(String(d.prenom).toLowerCase() + "|" + String(d.question).toLowerCase())).slice(0, 12);
       const debut = await kv.get(cleDebut, "json") as any;
-      const texte = (debut && debut.texte) ? debut.texte : await ecrireEtape(d, "carte", 0, "");
+      const envoye = typeof d.debut === "string" && d.debut.length > 40 && d.debut.length < 2000 ? d.debut : "";
+      const texte = (debut && debut.texte) ? debut.texte : envoye || await ecrireEtape(d, "carte", 0, "");
       const jeton = (await sha256(Math.random() + ":" + Date.now() + ":" + (email || cle))).slice(0, 32);
       await kv.put("lectures:" + jeton, JSON.stringify({ empreinte: await empreinte(d), prenom: d.prenom, question: d.question, tirage: d.tirage, email: (d.email || email) || null, cle: cle || null, date: Date.now(), expire: Date.now() + 2 * 3600 * 1000, fini: false }), { expirationTtl: 7 * 86400 });
       if (!v.test) { if (v.key) await marquerAchat(v.key); else await marquerUtilisee(cle, v.secret || ""); }

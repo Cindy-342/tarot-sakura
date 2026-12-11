@@ -395,7 +395,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
 .lecture-texte h3{font:600 13px/1.3 var(--titre);letter-spacing:.22em;text-transform:uppercase;color:var(--or);margin:18px 0 6px}
 .lecture-texte p{margin:0 0 12px;max-width:66ch}
 .lecture-texte p.ouv:first-letter{font-family:var(--titre);font-size:300%;float:left;line-height:.8;margin:6px 8px 0 0;color:var(--sakura)}
-.lecture-texte .bloc-carte img{display:none}
+.lecture-texte .bloc-carte{display:block}.lecture-texte .bloc-carte img{display:none}
 .lecture-texte .finale{font-style:italic;color:var(--brume);text-align:center;margin-top:16px}
 .garde{border-top:1px solid var(--or-fin);padding-top:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .garde h3{font:500 24px/1.2 var(--titre);color:var(--sakura)}
@@ -644,7 +644,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     </div>
     <div class="suite suite-compacte" id="suite">
       <p id="suite-question" hidden></p>
-      <p class="attente" id="debut-attente" hidden><i></i><span>J'écris le début de ta réponse…</span></p>
+      <p class="attente" id="debut-attente" hidden><i></i><span>J'interprète tes cartes…</span></p>
       <div class="lecture lecture-texte" id="p-texte" hidden></div>
       <div class="voile" id="voile" hidden><div class="flou"><p>Le fil qui retient encore cette personne n'est pas celui que tu crois. Il tient à une histoire qu'elle n'a pas fini de ranger, et à la peur de t'apporter ça. Ce n'est pas toi qui freines.</p><p>Tu regardes les coupes que tu crois renversées, alors que les cinq sont debout et pleines. Ce que tu n'as pas vu, c'est ce qui est resté.</p></div></div>
       <p class="intro-offre" hidden>Une lecture écrite de tes cartes, celles-ci exactement : ce qu'elles se répondent, ce qu'elles disent de ta question, et par quoi commencer. Elle s'écrit ici, sous tes cartes, en une minute.</p>
@@ -1249,7 +1249,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       etat.tirage=s; etat.prises=prises; etat.melange=true; $("question").value=m.question||""; $("prenom-t").value=m.prenom||""; if(m.prenom && !prenomLien) prenomLien=m.prenom;
       document.body.classList.toggle("mode-2027", !!s.annee);
       if(m.genre==="femme") $("genre-f").checked=true; else if(m.genre==="homme") $("genre-m").checked=true; else $("genre-n").checked=true;
-      codeAchat=m.code||""; enRestauration=true; try{ interpreter(); } finally { enRestauration=false; } return true;
+      codeAchat=m.code||""; debutTexte=m.debut||""; enRestauration=true; try{ interpreter(); } finally { enRestauration=false; } return true;
     }catch(e){ return false; }
   }
   // Au retour de Payhip : on cherche l'achat par le code du tirage, sans rien demander (le signal de Payhip peut mettre quelques secondes)
@@ -1374,7 +1374,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       .then(function(j){
         if(minuteur) clearTimeout(minuteur);
         if(etat.tirage!==s || !j.texte) throw new Error("vide");
-        debutTexte=j.texte; $("debut-attente").hidden=true;
+        debutTexte=j.texte; try{ var m0=JSON.parse(localStorage.getItem("ts_dernier_tirage")||"null"); if(m0){ m0.debut=j.texte; localStorage.setItem("ts_dernier_tirage",JSON.stringify(m0)); } }catch(e){} $("debut-attente").hidden=true;
         rendreLecture(debutTexte,false); var p1=$("p-texte").querySelector("p"); if(p1) p1.classList.add("ouv"); $("p-texte").querySelectorAll(".finale").forEach(function(x){ x.classList.remove("finale"); });
         $("voile").hidden=false; $("offre").classList.add("apres-voile");
         var restes=s.pos.slice(1).map(function(p){ return p.t; }); if(s.pos.length===1) restes=["Ce qu'elle annonce","Le dernier mot"];
@@ -1430,7 +1430,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         return;
       }
       var n=etat.prises.length, o=offrePour(s.id);
-      var corps={ cle:email?"":cle, email:email, achat:parCode?codeAchat:"", prenom:prenom, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"), question:question, contexte:$("p-contexte").value.trim(), tirage:s.nom+", "+n+" carte"+(n>1?"s":"")+(s.annee?" (guidance 2027)":""), options:(s.annee? {annee:true, couleur:annee.couleur, de:annee.de||""} : undefined),
+      var corps={ cle:email?"":cle, email:email, achat:parCode?codeAchat:"", prenom:prenom, genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"), question:question, contexte:$("p-contexte").value.trim(), debut:(typeof debutTexte==="string"?debutTexte:""), tirage:s.nom+", "+n+" carte"+(n>1?"s":"")+(s.annee?" (guidance 2027)":""), options:(s.annee? {annee:true, couleur:annee.couleur, de:annee.de||""} : undefined),
         cartes: etat.prises.map(function(t,i){ return { position:s.pos[i].t, nom:t.c.nom, envers:!!t.envers, mots:t.c.mots||"", sens:(t.envers? t.c.envers : t.c.endroit)||"" }; }) };
       bouton.disabled=true; dire(""); formulaireValide=true; $("progression").classList.remove("a-valider"); $("payee").classList.remove("a-valider"); if(document.body.classList.contains("mode-paye")) bouton.textContent="Validé ✓"; tentative++;
       // Après un paiement, le signal de Payhip peut mettre quelques secondes à arriver : on réessaie jusqu'à 45 s
