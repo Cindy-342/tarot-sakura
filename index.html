@@ -342,6 +342,24 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
 .exemples a{display:block;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,.14)}
 .exemples img{display:block;width:100%;height:auto}
 .exemples a:hover{border-color:var(--or)}
+.bon-panneau{display:flex;flex-direction:column;gap:12px;border:1px solid var(--or-doux);border-radius:16px;padding:16px;background:rgba(0,0,0,.16);scroll-margin-top:12px}
+.bon-titre{font:400 26px/1.15 var(--titre);color:var(--ivoire);margin:0}
+.bon-pitch{margin:0;color:var(--brume);max-width:60ch}
+.bon-choix{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px}
+.bon-choix button{background:var(--voile);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bon-choix button b{font:400 18px/1.1 var(--titre)}
+.bon-choix button .prix{background:rgba(232,189,99,.18);border:1px solid var(--or-doux);border-radius:999px;padding:2px 12px;font-weight:600;color:var(--or)}
+.bon-choix button small{color:var(--brume);font-size:13px;line-height:1.3;text-align:center}
+.bon-choix button[aria-pressed="true"]{border-color:var(--or);background:rgba(232,189,99,.14)}
+.bon-recu{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}
+.bon-image{display:flex;flex-direction:column;gap:8px;color:var(--brume);text-decoration:none;font-size:14px;line-height:1.4}
+.bon-image img{display:block;width:100%;height:auto;border-radius:10px;border:1.5px solid rgba(255,255,255,.14);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.bon-image:hover img{border-color:var(--or)}
+.bon-image b{display:block;font:600 17px/1.2 var(--titre);color:var(--sakura)}
+.bon-image.large{grid-column:1 / -1}
+.bon-etapes{margin:0;padding-left:22px;color:var(--brume);display:flex;flex-direction:column;gap:4px;max-width:60ch}
+.bon-de{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--brume);max-width:320px}
+@media (max-width:640px){ .bon-choix{gap:6px} .bon-choix button{padding:8px 4px} .bon-choix button small{display:none} .bon-titre{font-size:23px} }
 .annee .actions{align-items:center;gap:14px}
 .annee .note{color:var(--brume);font-size:14px;margin:0}
 .annee-offre{display:flex;flex-direction:column;gap:12px}
@@ -451,11 +469,27 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       <div class="couleurs" id="annee-couleurs" hidden></div>
 
       <div class="actions"><button class="bouton" id="annee-go" type="button">Tirer mes cartes</button><span class="note" id="annee-note"></span></div>
-      <div class="actions"><button class="lien" id="annee-offrir-bon" type="button">Offrir un bon cadeau 🎀</button><button class="lien" id="annee-jai-bon" type="button">J'ai un bon cadeau</button></div>
-      <div id="annee-bon-achat" hidden class="cadeau-champs">
-        <p class="note">La personne reçoit un code, entre le code sur le site et tire ses cartes elle-même : sa guidance s'écrit sans rien payer. Prix de la guidance + 1 € pour le bon.</p>
-        <label>Ton prénom (sur le bon)<input class="champ" type="text" id="annee-bon-de" maxlength="40" placeholder="Prénom"></label>
-        <div class="actions"><button class="bouton second" id="annee-bon-acheter" type="button">Acheter le bon cadeau</button></div>
+      <div class="actions"><button class="bouton second" id="annee-offrir-bon" type="button" aria-expanded="false" aria-controls="annee-bon-achat">Offrir son année 2027 🎀</button><button class="lien" id="annee-jai-bon" type="button">J'ai un bon cadeau</button></div>
+      <div id="annee-bon-achat" hidden class="bon-panneau">
+        <h3 class="bon-titre">Offre-lui son année 2027 🎀</h3>
+        <p class="bon-pitch">Tu offres un bon. La personne tire ses cartes elle-même, et sa guidance 2027 s'écrit à son prénom, dans la couleur qu'elle choisit. Elle n'a rien à payer.</p>
+        <span class="etape">1. Choisis ton cadeau</span>
+        <div class="bon-choix" id="bon-choix"></div>
+        <span class="etape">2. Ce qu'elle reçoit</span>
+        <div class="bon-recu">
+          <a class="bon-image" href="exemples/bon-cadeau.jpg" target="_blank" rel="noopener"><img src="exemples/bon-cadeau-mini.jpg" width="300" height="424" alt="Exemple de bon cadeau : Sophie t'offre ton année 2027, avec le code" loading="lazy"><span><b>Le bon, en PDF</b>Avec ton prénom et son code. Tu l'imprimes, tu le glisses sous le sapin ou tu l'envoies en photo.</span></a>
+          <a class="bon-image" id="bon-exemple-lien" href="exemples/annee-3cartes.jpg" target="_blank" rel="noopener"><img id="bon-exemple-img" src="exemples/annee-3cartes-mini.jpg" width="300" height="424" alt="Exemple de guidance 2027" loading="lazy"><span><b>Sa guidance 2027</b>Écrite pour elle, carte par carte. Elle la lit à l'écran et la garde en PDF.</span></a>
+          <a class="bon-image large" href="exemples/cadres-2027.jpg" target="_blank" rel="noopener"><img src="exemples/cadres-2027.jpg" width="970" height="720" alt="Les guidances 2027 imprimées et encadrées" loading="lazy"><span><b>Une page à encadrer</b>Le PDF « une page » est fait pour le cadre. Elle peut aussi la recevoir imprimée sur papier photo, chez elle (France, à partir de <span id="bon-prix-imprime">7</span> € + port).</span></a>
+        </div>
+        <span class="etape">3. Comment ça se passe</span>
+        <ol class="bon-etapes">
+          <li>Tu paies le bon : il arrive tout de suite, en PDF.</li>
+          <li>Tu le lui offres (imprimé, en photo, ou juste le code).</li>
+          <li>Elle va sur tarot-sakura.com, touche « J'ai un bon cadeau » et entre le code.</li>
+          <li>Elle tire ses cartes, et sa guidance s'écrit sous ses yeux.</li>
+        </ol>
+        <label class="bon-de">Ton prénom (écrit sur le bon)<input class="champ" type="text" id="annee-bon-de" maxlength="40" placeholder="Prénom"></label>
+        <div class="actions"><button class="bouton" id="annee-bon-acheter" type="button">Offrir</button></div>
       </div>
       <div id="annee-bon-saisie" hidden class="cadeau-champs"><label>Le code de ton bon<input class="champ cle" type="text" id="annee-bon-code" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CADEAU-XXXX-XXXX"></label><div class="actions" style="align-self:end"><button class="bouton second" id="annee-bon-ok" type="button">Utiliser mon bon</button></div><p class="bientot" id="annee-bon-msg" hidden></p></div>
 
@@ -825,7 +859,19 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       b.addEventListener("click",function(){ annee.format=sp.id; majFormats(); });
       formats.appendChild(b);
     });
-    function majFormats(){ Array.prototype.forEach.call(formats.children,function(c){ c.setAttribute("aria-pressed", c.getAttribute("data-id")===annee.format); }); var o=offrePour(annee.format); $("annee-note").textContent = annee.bon ? "Guidance offerte · bon "+annee.bon : ""; var ob=OFFRES.bons && o && OFFRES.bons[o.palier]; $("annee-bon-acheter").textContent="Acheter le bon cadeau"+(ob?" · "+ob.prix+" €":""); }
+    function majFormats(){ Array.prototype.forEach.call(formats.children,function(c){ c.setAttribute("aria-pressed", c.getAttribute("data-id")===annee.format); }); var o=offrePour(annee.format); $("annee-note").textContent = annee.bon ? "Guidance offerte · bon "+annee.bon : ""; var ob=OFFRES.bons && o && OFFRES.bons[o.palier]; $("annee-bon-acheter").textContent="Offrir ce bon"+(ob?" · "+ob.prix+" €":"");
+      Array.prototype.forEach.call($("bon-choix").children,function(c){ c.setAttribute("aria-pressed", c.getAttribute("data-id")===annee.format); });
+      var ex={annee1:"annee-1carte",annee3:"annee-3cartes",annee5:"annee-5cartes"}[annee.format]; if(ex){ $("bon-exemple-img").src="exemples/"+ex+"-mini.jpg"; $("bon-exemple-lien").href="exemples/"+ex+".jpg"; } }
+    // Bon cadeau : les trois formats avec leur prix, dans le panneau
+    T.spreads.filter(function(x){ return x.annee; }).forEach(function(sp){
+      var o=offrePour(sp.id), ob=OFFRES.bons && o && OFFRES.bons[o.palier], b=el("button"); b.type="button"; b.setAttribute("data-id",sp.id);
+      b.appendChild(el("b",null,{annee1:"1 carte",annee3:"3 cartes",annee5:"5 cartes"}[sp.id]||sp.nom));
+      if(ob) b.appendChild(el("span","prix",ob.prix+" €"));
+      b.appendChild(el("small",null,sp.id==="annee1"?"Sa carte de l'année":sp.id==="annee3"?"Ses trois saisons":"Amour, travail, elle, surprise, cap"));
+      b.addEventListener("click",function(){ annee.format=sp.id; majFormats(); });
+      $("bon-choix").appendChild(b);
+    });
+    if(OFFRES.imprime) $("bon-prix-imprime").textContent=(OFFRES.imprime.lienPetit && OFFRES.imprime.prixPetit) ? OFFRES.imprime.prixPetit : OFFRES.imprime.prix;
     var couleurs=$("annee-couleurs"), nomC=el("span","couleur-nom");
     ORDRE_COULEURS.forEach(function(c){
       var pal=PALETTES_GUIDANCE[c], b=el("button","couleur"); b.type="button"; b.title=NOMS_COULEURS[c]; b.setAttribute("aria-label",NOMS_COULEURS[c]); b.setAttribute("data-c",c);
@@ -843,7 +889,10 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     }
     $("annee-pour-moi").addEventListener("change",majPour); $("annee-pour-offrir").addEventListener("change",majPour); majPour();
     // Offrir un bon cadeau : achat Payhip (la personne qui reçoit tirera ses cartes)
-    $("annee-offrir-bon").addEventListener("click",function(){ var z=$("annee-bon-achat"); z.hidden=!z.hidden; if(!z.hidden) $("annee-bon-de").focus(); });
+    function ouvrirBon(defiler){ var z=$("annee-bon-achat"); z.hidden=false; $("annee-offrir-bon").setAttribute("aria-expanded","true"); suivre("bon-ouvert",{}); if(defiler) setTimeout(function(){ z.scrollIntoView({behavior:"smooth",block:"start"}); },60); }
+    $("annee-offrir-bon").addEventListener("click",function(){ var z=$("annee-bon-achat"); if(z.hidden) ouvrirBon(true); else { z.hidden=true; this.setAttribute("aria-expanded","false"); } });
+    // Lien direct vers le cadeau (vidéos, publications) : tarot-sakura.com/?offrir=1 ou /#offrir
+    try{ if(new URLSearchParams(location.search).get("offrir") || location.hash==="#offrir") ouvrirBon(true); }catch(e){}
     $("annee-bon-acheter").addEventListener("click",function(){
       var o=offrePour(annee.format), ob=OFFRES.bons && OFFRES.bons[o?o.palier:0];
       if(!ob || !ob.lien || ob.lien.indexOf("http")!==0){ $("annee-note").textContent="Les bons cadeaux arrivent très vite 🌸"; return; }
