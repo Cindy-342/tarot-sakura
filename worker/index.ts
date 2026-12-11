@@ -16,6 +16,13 @@ async function sha256(s: string) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
 }
+// Bons cadeaux ("1:AbCd,3:EfGh,5:IjKl") et guidance imprimée (clé produit Payhip)
+function produitsBons(): Record<string, number> {
+  const m: Record<string, number> = {};
+  (env("PAYHIP_BONS") || "").split(",").forEach(x => { const [p, k] = x.split(":"); if (p && k) m[k.trim()] = +p; });
+  return m;
+}
+function nouveauBon() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "CADEAU-"; for (let i = 0; i < 8; i++) { s += A[Math.floor(Math.random() * A.length)]; if (i === 3) s += "-"; } return s; }
 function produits(): Record<string, number> {
   const m: Record<string, number> = {};
   env("PAYHIP_PRODUITS").split(",").forEach(x => { const [p, k] = x.split(":"); if (p && k) m[k.trim()] = +p; });
@@ -36,10 +43,23 @@ async function webhookPayhip(req: Request) {
     return new Response("signature", { status: 401 });
   }
   if (d.type !== "paid" || !d.email || !Array.isArray(d.items)) return new Response("ok", { status: 200 });
-  const map = produits(); const email = String(d.email).trim().toLowerCase(); let n = 0;
+  const map = produits(), bons = produitsBons(), imprime = (env("PAYHIP_IMPRIME") || "").trim(); const email = String(d.email).trim().toLowerCase(); let n = 0;
   // Code glissé par le site dans le lien de paiement (metadata[sakura]=…) : permet de retrouver l'achat sans e-mail
   const code = codeAchat(d);
   for (const it of d.items) {
+    // Bon cadeau : on fabrique un code à usage unique, retrouvé par le site au retour (via le code sakura) et par l'acheteuse par e-mail
+    if (bons[it.product_key]) {
+      const bon = nouveauBon(), palierBon = bons[it.product_key];
+      await kv.put("bons:" + bon, JSON.stringify({ code: bon, palier: palierBon, email, transaction: String(d.id), date: d.date || Math.floor(Date.now() / 1000), utilise: false, achat: code || undefined }));
+      if (code) await kv.put("bon_par_achat:" + code, bon, { expirationTtl: 30 * 86400 });
+      n++; continue;
+    }
+    // Guidance imprimée : on note la commande avec l'adresse telle que Payhip l'envoie, et le code de la lecture concernée
+    if (imprime && it.product_key === imprime) {
+      const adresse = d.shipping_address ?? d.address ?? d.shipping ?? null;
+      await kv.put("imprimes:" + d.id + "-" + it.product_key, JSON.stringify({ email, transaction: String(d.id), date: d.date || Math.floor(Date.now() / 1000), lecture: code || "", adresse, nom: d.name ?? d.customer_name ?? "", brut: JSON.stringify(d).slice(0, 2000), envoye: false }));
+      n++; continue;
+    }
     const palier = map[it.product_key]; if (!palier) continue;
     const q = Math.max(1, parseInt(it.quantity || "1", 10) || 1);
     for (let i = 0; i < q; i++) {
@@ -89,6 +109,12 @@ async function marquerAchat(key: string) {
 
 // ---------- clés de licence Payhip (secours) et clés de test ----------
 async function verifierCle(cle: string) {
+  if (/^CADEAU-/.test(cle)) {
+    const b = await kv.get("bons:" + cle, "json") as any;
+    if (!b) return { ok: false, raison: "inconnue" };
+    if (b.utilise) return { ok: false, raison: "utilisee" };
+    return { ok: true, palier: +b.palier, bon: cle, test: false };
+  }
   for (const t of env("CLES_TEST").split(",").map(s => s.trim()).filter(Boolean)) {
     const [p, k] = t.split(":"); if (k && k.trim().toUpperCase() === cle && PALIERS[+p]) return { ok: true, palier: +p, test: true };
   }
@@ -106,6 +132,7 @@ async function verifierCle(cle: string) {
   return { ok: false, raison: "inconnue" };
 }
 async function marquerUtilisee(cle: string, secret: string) {
+  if (/^CADEAU-/.test(cle)) { const b = await kv.get("bons:" + cle, "json") as any; if (b) { b.utilise = true; b.date_lecture = Math.floor(Date.now() / 1000); await kv.put("bons:" + cle, JSON.stringify(b)); } return; }
   try { await fetch("https://payhip.com/api/v2/license/usage", { method: "PUT", headers: { "product-secret-key": secret, "Content-Type": "application/x-www-form-urlencoded" }, body: "license_key=" + encodeURIComponent(cle) }); } catch { /* sans gravité */ }
 }
 
@@ -151,6 +178,26 @@ async function apiLecture(req: Request) {
     } catch (e) { return json(502, { erreur: "ecriture", detail: String((e as Error).message || e).slice(0, 200) }); }
   }
 
+  // Début gratuit : l'ouverture et la première carte, écrites pour la personne, avant tout paiement.
+  if (d.action === "debut") {
+    if (!env("ANTHROPIC_API_KEY")) return json(500, { erreur: "config" });
+    if (!Array.isArray(d.cartes) || !d.cartes.length || d.cartes.length > 10 || !d.cartes.every((c: any) => c && c.nom && c.position)) return json(400, { erreur: "donnees" });
+    d.tirage = String(d.tirage || "").slice(0, 60); d.prenom = String(d.prenom || "").slice(0, 40); d.question = String(d.question || "").slice(0, 600).trim() || "Ce que les cartes ont à me dire en ce moment"; d.contexte = String(d.contexte || "").slice(0, 1200);
+    const cleDebut = "debuts:" + await empreinte(d) + ":" + (await sha256(d.prenom.toLowerCase() + "|" + d.question.toLowerCase())).slice(0, 12);
+    const deja = await kv.get(cleDebut, "json") as any;
+    if (deja && deja.texte) return json(200, { ok: true, texte: deja.texte });
+    const ip = req.headers.get("cf-connecting-ip") || "?";
+    const cleQuota = "quota:" + (await sha256(ip)).slice(0, 16) + ":" + new Date().toISOString().slice(0, 10);
+    const n = parseInt((await kv.get(cleQuota)) || "0", 10);
+    if (n >= 8) return json(429, { erreur: "quota" });
+    await kv.put(cleQuota, String(n + 1), { expirationTtl: 2 * 86400 });
+    try {
+      const texte = await ecrireEtape(d, "carte", 0, "");
+      await kv.put(cleDebut, JSON.stringify({ texte, date: Date.now() }), { expirationTtl: 7 * 86400 });
+      return json(200, { ok: true, texte });
+    } catch (e) { return json(502, { erreur: "ecriture", detail: String((e as Error).message || e).slice(0, 200) }); }
+  }
+
   let v: any;
   if (code) v = await trouverAchatParCode(code, nCartes);
   else if (email) { if (!EMAIL_RE.test(email)) return json(400, { erreur: "email" }); v = await trouverAchat(email, nCartes); }
@@ -166,10 +213,12 @@ async function apiLecture(req: Request) {
 
   if (d.action === "etape") {
     try {
-      const texte = await ecrireEtape(d, "carte", 0, "");
+      const cleDebut = "debuts:" + await empreinte(d) + ":" + (await sha256(String(d.prenom).toLowerCase() + "|" + String(d.question).toLowerCase())).slice(0, 12);
+      const debut = await kv.get(cleDebut, "json") as any;
+      const texte = (debut && debut.texte) ? debut.texte : await ecrireEtape(d, "carte", 0, "");
       const jeton = (await sha256(Math.random() + ":" + Date.now() + ":" + (email || cle))).slice(0, 32);
       await kv.put("lectures:" + jeton, JSON.stringify({ empreinte: await empreinte(d), prenom: d.prenom, question: d.question, tirage: d.tirage, email: (d.email || email) || null, cle: cle || null, date: Date.now(), expire: Date.now() + 2 * 3600 * 1000, fini: false }), { expirationTtl: 7 * 86400 });
-      if (!v.test) { if (v.key) await marquerAchat(v.key); else await marquerUtilisee(cle, v.secret); }
+      if (!v.test) { if (v.key) await marquerAchat(v.key); else await marquerUtilisee(cle, v.secret || ""); }
       console.log("lecture commencée", d.tirage, "palier", v.palier, v.test ? "(test)" : "");
       return json(200, { ok: true, texte, jeton });
     } catch (e) { return json(502, { erreur: "ecriture", detail: String((e as Error).message || e).slice(0, 200) }); }
@@ -191,8 +240,26 @@ async function apiDemande(req: Request) {
 async function apiTrace(req: Request) {
   let d: any; try { d = await req.json(); } catch { return json(400, { erreur: "corps" }); }
   const id = String(d.reference || Date.now()).slice(0, 40) + "-" + Math.random().toString(36).slice(2, 5);
-  await kv.put("traces:" + id, JSON.stringify({ id, date: Date.now(), prenom: String(d.prenom || "").slice(0, 40), genre: String(d.genre || "").slice(0, 10), tirage: String(d.tirage || "").slice(0, 60), question: String(d.question || "").slice(0, 600), contexte: String(d.contexte || "").slice(0, 1200), cartes: String(d.cartes || "").slice(0, 800), lecture: String(d.lecture || "").slice(0, 12000), email: String(d.email || "").slice(0, 120), cle: String(d.cle || "").slice(0, 60) }));
+  await kv.put("traces:" + id, JSON.stringify({ id, date: Date.now(), achat: String(d.achat || "").slice(0, 64), options: (d.options && typeof d.options === "object") ? { couleur: String(d.options.couleur || "").slice(0, 20), de: String(d.options.de || "").slice(0, 40), annee: !!d.options.annee } : null, prenom: String(d.prenom || "").slice(0, 40), genre: String(d.genre || "").slice(0, 10), tirage: String(d.tirage || "").slice(0, 60), question: String(d.question || "").slice(0, 600), contexte: String(d.contexte || "").slice(0, 1200), cartes: String(d.cartes || "").slice(0, 800), lecture: String(d.lecture || "").slice(0, 12000), email: String(d.email || "").slice(0, 120), cle: String(d.cle || "").slice(0, 60) }));
   return json(200, { ok: true });
+}
+
+async function apiBon(req: Request) {
+  let d: any; try { d = await req.json(); } catch { return json(400, { erreur: "corps" }); }
+  const achat = String(d.achat || "").trim();
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(achat)) return json(400, { erreur: "code" });
+  const bon = await kv.get("bon_par_achat:" + achat);
+  if (!bon) return json(404, { erreur: "aucun_bon" });
+  const b = await kv.get("bons:" + bon, "json") as any;
+  return json(200, { ok: true, code: bon, palier: b ? b.palier : null });
+}
+// Lecture livrée, pour la refaire en PDF (guidance imprimée) : réservé à l'admin
+async function apiGuidance(url: URL) {
+  const a = env("ADMIN_CLE"); if (!a || url.searchParams.get("cle") !== a) return json(403, { erreur: "acces" });
+  const id = String(url.searchParams.get("id") || "");
+  const t = await kv.get("traces:" + id, "json");
+  if (!t) return json(404, { erreur: "introuvable" });
+  return json(200, t);
 }
 
 // ---------- page privée ----------
@@ -224,17 +291,21 @@ async function admin(url: URL) {
   }
   if (url.searchParams.get("note")) note = `<p style="background:#2a5a3a;padding:10px 14px;border-radius:10px">${esc(url.searchParams.get("note") || "")}</p>`;
   const signaux = (await tous("signaux:")).sort((x: any, y: any) => y.date - x.date).slice(0, 10);
-  const demandes = await tous("demandes:"), traces = await tous("traces:"), achats = await tous("achats:");
+  const demandes = await tous("demandes:"), traces = await tous("traces:"), achats = await tous("achats:"), bonsL = await tous("bons:"), imprimes = await tous("imprimes:");
+  bonsL.sort((x: any, y: any) => (y.date || 0) - (x.date || 0)); imprimes.sort((x: any, y: any) => (y.date || 0) - (x.date || 0));
+  const traceParAchat = (c: string) => traces.find((t: any) => t.achat && t.achat === c);
   demandes.sort((x, y) => y.date - x.date); traces.sort((x, y) => y.date - x.date); achats.sort((x, y) => (y.date || 0) - (x.date || 0));
   const dt = (t: number) => new Date(t).toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
   const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tarot Sakura · coulisses</title>
 <style>body{font:15px/1.5 system-ui;margin:0;padding:18px;background:#150c2b;color:#f6efe6}h1,h2{font-weight:600}section{margin-bottom:28px}article{background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px;margin:10px 0;white-space:pre-wrap}small{color:#bfb2d9}b{color:#e8bd63}details summary{cursor:pointer;color:#f6a9c6}</style>
 <h1>Coulisses · Tarot Sakura</h1>${note}
-<section><h2>Réglages</h2><p>Clé API Payhip : <strong>${esc(etatCle)}</strong> · Produits : ${esc(Object.entries(produits()).map(([k, v]) => k + "→" + v).join(", ") || "aucun")}</p></section>
+<section><h2>Réglages</h2><p>Clé API Payhip : <strong>${esc(etatCle)}</strong> · Produits : ${esc(Object.entries(produits()).map(([k, v]) => k + "→" + v).join(", ") || "aucun")} · Bons : ${esc(Object.entries(produitsBons()).map(([k, v]) => k + "→" + v).join(", ") || "aucun")} · Imprimé : ${esc(env("PAYHIP_IMPRIME") || "aucun")}</p></section>
 <section><h2>Derniers signaux Payhip (${signaux.length})</h2>${signaux.length ? signaux.map((g: any) => `<article><b>${esc(g.etat)}</b> · ${esc(g.type || "?")} · ${esc(g.email || "")} · ${esc(dt(g.date * 1000))}<br><small>champs : ${esc((g.champs || []).join(", "))}${g.metadata ? " · metadata : " + esc(JSON.stringify(g.metadata)) : ""}</small></article>`).join("") : "<p>Aucun pour l'instant.</p>"}</section>
 <section><h2>Ajouter un achat à la main</h2><small>Si le signal Payhip s'est perdu : l'e-mail de la commande (Payhip → Customers) et la formule.</small>
 <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input type="hidden" name="cle" value="${esc(a)}"><input type="hidden" name="ajouter" value="1"><input name="email" type="email" placeholder="e-mail de l'acheteuse" required style="padding:8px;border-radius:8px;border:1px solid #666;min-width:260px"><select name="palier" style="padding:8px;border-radius:8px"><option value="1">1 carte (2 €)</option><option value="3">3 cartes (3 €)</option><option value="5">5 cartes (5 €)</option><option value="9">7 ou 10 cartes (9 €)</option></select><button style="padding:8px 14px;border-radius:8px;border:0;background:#e8bd63;font-weight:600">Ajouter</button></form></section>
 <section><h2>Demandes de lecture gratuite (${demandes.length})</h2>${demandes.map(d => `<article><b>${esc(d.prenom)}</b> · ${esc(d.reseau)} <b>${esc(d.contact)}</b> · <small>${dt(d.date)}</small>\n${esc(d.tirage)} — ${esc(d.cartes)}\n<i>« ${esc(d.question)} »</i></article>`).join("") || "<small>Aucune pour l'instant.</small>"}</section>
+<section><h2>Guidances imprimées à envoyer (${imprimes.length})</h2>${imprimes.map((i: any) => { const t = traceParAchat(i.lecture); return `<article><b>${esc(i.nom || i.email)}</b> · ${esc(i.email)} · <small>${dt((i.date || 0) * 1000)}</small>\nAdresse : ${esc(typeof i.adresse === "string" ? i.adresse : JSON.stringify(i.adresse || "(voir Payhip → Orders)"))}\n${t ? `Guidance : <b>${esc(t.prenom)}</b> · ${esc(t.tirage)} · couleur ${esc((t.options || {}).couleur || "violet")} · <a href="https://tarot-sakura.com/lecture.html?guidance=${encodeURIComponent(t.id)}&cle=${encodeURIComponent(a)}" style="color:#e8bd63">ouvrir / PDF</a>` : "Guidance : non retrouvée (code " + esc(i.lecture || "absent") + ") — chercher dans les lectures livrées"}</article>`; }).join("") || "<small>Aucune</small>"}</section>
+<section><h2>Bons cadeaux (${bonsL.length})</h2>${bonsL.map((b: any) => `<article><b>${esc(b.code)}</b> · ${b.palier} carte(s) · ${esc(b.email)} · ${b.utilise ? "utilisé" : "<b>pas encore utilisé</b>"} · <small>${dt((b.date || 0) * 1000)}</small></article>`).join("") || "<small>Aucun</small>"}</section>
 <section><h2>Achats Payhip (${achats.length})</h2>${achats.map(a => `<article>${esc(a.email)} · palier ${a.palier} · ${a.utilise ? "lecture faite" : "<b>pas encore lue</b>"} · <small>${dt((a.date || 0) * 1000)}</small></article>`).join("") || "<small>Aucun pour l'instant.</small>"}</section>
 <section><h2>Lectures livrées (${traces.length})</h2>${traces.map(t => `<details><summary><b>${esc(t.prenom)}</b> · ${esc(t.tirage)} · <small>${dt(t.date)}</small> · ${esc(t.email || t.cle)}</summary><article><i>« ${esc(t.question)} »</i>\n${esc(t.cartes)}\n\n${esc(t.lecture)}</article></details>`).join("") || "<small>Aucune pour l'instant.</small>"}</section>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
@@ -264,6 +335,8 @@ export default {
     else if (p === "/api/payhip" && req.method === "POST") res = await webhookPayhip(req);
     else if (p === "/api/demande" && req.method === "POST") res = await apiDemande(req);
     else if (p === "/api/trace" && req.method === "POST") res = await apiTrace(req);
+    else if (p === "/api/bon" && req.method === "POST") res = await apiBon(req);
+    else if (p === "/api/guidance") res = await apiGuidance(url);
     else if (p === "/admin") res = await admin(url);
     else if (p === "/" || p === "") res = new Response("Tarot Sakura · API 🌸", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
     else res = json(404, { erreur: "introuvable" });

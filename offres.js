@@ -3,11 +3,17 @@ var OFFRES = {
   // Adresse de l'API (Cloudflare Worker). Vide = même site.
   api: "https://tarot-sakura-api.tarot-sakura.workers.dev",
   paliers: {
-    1: { prix: 2, nom: "Lecture 1 carte",  lien: "https://payhip.com/b/MouU0", tirages: ["jour", "ouinon"] },
-    3: { prix: 3, nom: "Lecture 3 cartes", lien: "https://payhip.com/b/GCxaq", tirages: ["temps", "amour"] },
-    5: { prix: 5, nom: "Lecture 5 cartes", lien: "https://payhip.com/b/ZzoqC", tirages: ["croix", "prive"] },
+    1: { prix: 2, nom: "Lecture 1 carte",  lien: "https://payhip.com/b/MouU0", tirages: ["jour", "ouinon", "annee1"] },
+    3: { prix: 3, nom: "Lecture 3 cartes", lien: "https://payhip.com/b/GCxaq", tirages: ["temps", "amour", "annee3"] },
+    5: { prix: 5, nom: "Lecture 5 cartes", lien: "https://payhip.com/b/ZzoqC", tirages: ["croix", "prive", "annee5"] },
     9: { prix: 9, nom: "Lecture 7 ou 10 cartes", lien: "https://payhip.com/b/yhgD3", tirages: ["retour", "celtique"] }
   },
+  // Bons cadeaux (guidance 2027 payée d'avance + 1 € pour le bon) : un produit Payhip par format. Liens à remplir quand les produits existent.
+  bons: { 1: { prix: 3, lien: "" }, 3: { prix: 4, lien: "" }, 5: { prix: 6, lien: "" } },
+  // Guidance imprimée, France uniquement (port ajouté par Payhip au paiement)
+  imprime: { prix: 10, lien: "" },
+  // Jusqu'à cette date, la Guidance 2027 est en tête de l'accueil
+  anneeEnTete: "2027-02-01",
   // Lecture en vidéo, vendue en message privé (pas de clé, pas de page)
   video: { prix: 5, lien: "https://payhip.com/b/DgHNn" }
 };

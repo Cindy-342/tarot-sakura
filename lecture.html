@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="e7a27c4d-14c2-42f3-b5c7-86c16753e57a"></script>
 <style>
 /* Page de lecture : après l'achat sur Payhip, la personne colle sa clé, écrit sa question, tire ses 5 cartes,
@@ -253,6 +253,7 @@ footer a{color:var(--or)}
 <script src="data.js"></script>
 <script src="offres.js"></script>
 <script src="pdf.js"></script>
+<script src="guidance.js"></script>
 <script>
 (function(){
   "use strict";
@@ -538,6 +539,25 @@ footer a{color:var(--or)}
       .then(function(blob){ b.disabled=false; b.textContent="Télécharger ma lecture (PDF)"; proposerPdf(b, blob, "lecture-tarot-sakura.pdf"); })
       .catch(function(e){ b.disabled=false; b.textContent="Télécharger ma lecture (PDF)"; suivre("pdf-echec",{detail:String(e&&e.message||e).slice(0,60)}); window.print(); });
   });
+})();
+</script>
+
+<script>
+// Mode coulisses : lecture.html?guidance=ID&cle=ADMIN → la guidance livrée, dans sa couleur, prête à télécharger (guidance imprimée)
+(function(){
+  var qs=new URLSearchParams(location.search), id=qs.get("guidance"), cle=qs.get("cle"); if(!id||!cle) return;
+  document.body.innerHTML='<main style="padding:20px;max-width:900px;margin:0 auto"><p id="g-etat" style="color:#bfb2d9">Je retrouve la guidance…</p><div id="g-zone"></div><p><button class="bouton" id="g-pdf" type="button" hidden>Télécharger le PDF</button></p></main>';
+  fetch(api("/api/guidance?id="+encodeURIComponent(id)+"&cle="+encodeURIComponent(cle))).then(function(r){ return r.json(); }).then(function(t){
+    if(!t||!t.lecture){ document.getElementById("g-etat").textContent="Introuvable ou accès refusé."; return; }
+    var prises=String(t.cartes||"").split("\n").map(function(l){ var m=l.match(/^\d+\.\s*(.*?)\s*:\s*(.*?)\s*\((à l'envers|à l'endroit)\)\s*$/); if(!m) return null; var c=(window.TAROT?TAROT.cards:[]).filter(function(x){ return x.nom===m[2]; })[0]; return { c:{id:c?c.id:"", nom:m[2]}, envers:/envers/.test(m[3]) }; }).filter(Boolean);
+    var d=decouperLecture(t.lecture, prises), o=t.options||{};
+    function rendre(){
+      var r=construireGuidance({ couleur:o.couleur||"violet", prenom:t.prenom, de:o.de||"", titre:String(t.tirage||"").replace(/,.*$/,""), date:new Date(t.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}), blocs:d.blocs, ensemble:d.ensemble, finale:d.finale });
+      var z=document.getElementById("g-zone"); z.appendChild(r); document.getElementById("g-etat").textContent=t.prenom+" · "+t.tirage+" · "+(o.couleur||"violet")+(o.de?" · de la part de "+o.de:"");
+      var b=document.getElementById("g-pdf"); b.hidden=false; b.addEventListener("click",function(){ b.disabled=true; pdfGuidance(r,"guidance-2027-"+t.prenom).then(function(blob){ b.disabled=false; proposerPdf(b, blob, "guidance-2027-"+t.prenom+".pdf"); }).catch(function(){ b.disabled=false; window.print(); }); });
+    }
+    chargerPolicesGuidance().then(rendre);
+  }).catch(function(){ document.getElementById("g-etat").textContent="Erreur de chargement."; });
 })();
 </script>
 </body>
