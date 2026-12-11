@@ -691,11 +691,11 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       </div>
       <div class="imprime-bloc" id="imprime-bloc" hidden>
         <img src="exemples/annee-3cartes-mini.jpg" alt="" width="64">
-        <div><b>La recevoir imprimée</b><span>Papier photo A4, le cadre doré, envoyée à plat sous 5 jours. <b class="inline" id="imprime-prix"></b> + port. <b class="inline">Livraison en France uniquement</b> (métropole).</span><br><a class="bouton second" id="imprime-lien-2" href="#" rel="noopener">Commander (France)</a></div>
+        <div><b>La recevoir imprimée</b><span>Sur papier photo, le cadre doré, envoyée à plat sous 5 jours, prête à encadrer. <b class="inline">Grand format A4 : <span id="imprime-prix"></span></b> · <b class="inline">Petit format 13 × 18 : <span id="imprime-prix-petit"></span></b>, + port. <b class="inline">Livraison en France uniquement</b> (métropole).</span><br><a class="bouton second" id="imprime-lien-2" href="#" rel="noopener">Commander (France)</a></div>
       </div>
       <div class="guidance-ecran" id="guidance-ecran" hidden></div>
       <div class="plus-tard" id="plus-tard" hidden>
-        <p id="imprime-texte" hidden>Tu veux la recevoir chez toi, imprimée sur papier photo, prête à encadrer ? <b>Guidance imprimée : 10 €</b> + frais de port. <b>Livraison en France uniquement</b> (métropole).</p>
+        <p id="imprime-texte" hidden>Tu veux la recevoir chez toi, imprimée sur papier photo, prête à encadrer ? <b>Grand format A4 : 10 €</b> · <b>Petit format 13 × 18 : 7 €</b>, + frais de port. <b>Livraison en France uniquement</b> (métropole).</p>
         <div class="actions"><a class="bouton second" id="imprime-lien" href="#" rel="noopener" hidden>Recevoir ma guidance imprimée</a></div>
       </div>
       <form class="demande" id="demande" name="lecture-gratuite" method="POST" novalidate hidden>
@@ -1459,7 +1459,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
           texte=tx; dernierTexteLecture=tx; progression("Ta lecture est prête 🌸", 100);
           if(texte.trim().length<120) throw new Error("vide");
           rendreLecture(texte,false); var p1=$("p-texte").querySelector("p"); if(p1) p1.classList.add("ouv"); $("progression").hidden=true; $("p-actions").hidden=false; $("p-note").hidden=false; pastillesPdf(); suivre("lecture-livree",{tirage:s.id, ou:"accueil"});
-          if(!s.annee && OFFRES.imprime && OFFRES.imprime.lien && OFFRES.imprime.lien.indexOf("http")===0){ var ci=(OFFRES.imprime.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1]; $("imprime-prix").textContent=OFFRES.imprime.prix+" €"; $("imprime-lien-2").href= ci ? "https://payhip.com/buy?link="+ci+"&metadata[sakura]="+encodeURIComponent(codeAchat) : OFFRES.imprime.lien; $("imprime-bloc").hidden=false; }
+          if(!s.annee && OFFRES.imprime && OFFRES.imprime.lien && OFFRES.imprime.lien.indexOf("http")===0){ var ci=(OFFRES.imprime.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1]; $("imprime-prix").textContent=OFFRES.imprime.prix+" €"; $("imprime-prix-petit").textContent=(OFFRES.imprime.prixPetit||7)+" €"; $("imprime-lien-2").href= ci ? "https://payhip.com/buy?link="+ci+"&metadata[sakura]="+encodeURIComponent(codeAchat) : OFFRES.imprime.lien; $("imprime-bloc").hidden=false; }
           if(s.annee){ afficherGuidance(texte); $("offre").hidden=true; var so=$("sans-offre"); if(so) so.hidden=true; }
           try{ fetch(api("/api/trace"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ reference:"ACC-"+Date.now().toString(36).toUpperCase(), prenom:prenom, genre:corps.genre, cle:cle, email:email, tirage:corps.tirage, question:question, contexte:corps.contexte, cartes:corps.cartes.map(function(c,i){ return (i+1)+". "+c.position+" : "+c.nom+(c.envers?" (à l'envers)":" (à l'endroit)"); }).join("\n"), lecture:texte, achat:corps.achat||"", options:corps.options||undefined }) }); }catch(e){}
         })
