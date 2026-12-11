@@ -198,7 +198,7 @@
     var mode=el("div","g-mode");
     [ "1. Va sur tarot-sakura.com et touche « J'ai un bon cadeau ».", "2. Entre ce code, choisis ta couleur et ton prénom.", "3. Mélange le jeu et tire tes cartes (ou laisse le site les tirer pour toi).", "4. Ta guidance s'écrit sous tes yeux : garde-la, relis-la en décembre." ].forEach(function(t){ mode.appendChild(el("p",null,t)); });
     pg.appendChild(mode);
-    pg.appendChild(el("div","g-fin","Prends ce qui te parle, laisse le reste 🌸"));
+    pg.appendChild(el("div","g-fin","Belle année 2027, elle commence ici 🌸"));
     pg.appendChild(pied()); racine.appendChild(pg); return racine;
   };
 

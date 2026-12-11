@@ -9,9 +9,9 @@ var OFFRES = {
     9: { prix: 9, nom: "Lecture 7 ou 10 cartes", lien: "https://payhip.com/b/yhgD3", tirages: ["retour", "celtique"] }
   },
   // Bons cadeaux (guidance 2027 payée d'avance + 1 € pour le bon) : un produit Payhip par format. Liens à remplir quand les produits existent.
-  bons: { 1: { prix: 3, lien: "" }, 3: { prix: 4, lien: "" }, 5: { prix: 6, lien: "" } },
+  bons: { 1: { prix: 3, lien: "https://payhip.com/b/1dCIU" }, 3: { prix: 4, lien: "https://payhip.com/b/ZGVtN" }, 5: { prix: 6, lien: "https://payhip.com/b/FfBEl" } },
   // Guidance imprimée, France uniquement (port ajouté par Payhip au paiement)
-  imprime: { prix: 10, lien: "", prixPetit: 7, lienPetit: "" }, // lien = grand format A4, lienPetit = 13x18 (vide tant que le produit n'existe pas)
+  imprime: { prix: 10, lien: "https://payhip.com/b/mJ9fX", prixPetit: 7, lienPetit: "https://payhip.com/b/Iy0QH" }, // lien = grand format A4, lienPetit = 13x18 (vide tant que le produit n'existe pas)
   // Jusqu'à cette date, la Guidance 2027 est en tête de l'accueil
   anneeEnTete: "2027-02-01",
   // Lecture en vidéo, vendue en message privé (pas de clé, pas de page)
