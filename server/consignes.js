@@ -72,10 +72,11 @@ export function consigneResume(d, texte) {
 }
 export function consigneDebut(d) {
   const c = d.cartes[0];
-  return `Écris seulement l'ouverture gratuite de la lecture : la ligne de titre « ## ${c.position} — ${c.nom}${c.envers ? ", à l'envers" : ""} » puis deux paragraphes courts (90 à 120 mots en tout).
-Premier paragraphe : reprends sa question avec ses mots, et décris ce qu'elle vit en ce moment autour de cette question, avec un détail précis qu'elle peut reconnaître (un moment, un geste, un endroit). Elle doit se dire « c'est exactement moi ».
-Deuxième paragraphe : dis ce que cette première carte montre de là où elle en est aujourd'hui, et seulement cela. Puis termine par une phrase qui dit que les ${d.cartes.length - 1} cartes suivantes tiennent la réponse à sa question (qui, quand, comment), sans donner cette réponse.
-Interdit ici : annoncer ce qui va arriver, donner une période, nommer la personne concernée ou ce qu'elle fera, trancher oui ou non. L'ouverture reconnaît, elle ne prédit pas : la prédiction est dans la suite payante. Rien d'autre après.`;
+  const n = d.cartes.length - 1;
+  return `Écris seulement l'ouverture de la lecture : la ligne de titre « ## ${c.position} — ${c.nom}${c.envers ? ", à l'envers" : ""} » puis deux paragraphes courts (90 à 120 mots en tout).
+Premier paragraphe : reprends sa question avec ses mots, et décris ce qu'elle vit en ce moment autour de cette question, avec un détail précis qu'elle peut reconnaître (un moment, un geste, un endroit).
+Deuxième paragraphe : ce que cette première carte montre de là où elle en est aujourd'hui. Cette carte parle du présent ; ce sont les ${n} cartes suivantes qui diront la suite (qui, quand, comment), et elles seront lues juste après. Termine par une phrase qui nomme ce que les cartes suivantes vont révéler, sans le révéler, pour donner envie de les lire (par exemple : « La carte suivante dit qui. La dernière dit quand. »).
+Reste sur le présent : pas d'annonce de ce qui vient, pas de période, pas de oui ou non ; tout cela appartient aux cartes suivantes. Rien d'autre après.`;
 }
 
 export function consigneEtape(d, etape, index) {
