@@ -648,7 +648,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     </div>
     <div class="suite suite-compacte" id="suite">
       <p id="suite-question" hidden></p>
-      <p class="attente" id="debut-attente" hidden><i></i><span>J'interprète tes cartes…</span></p>
+      <div class="progression" id="debut-attente" hidden><div class="barre"><i></i></div><div class="etat"><span id="debut-etat">J'interprète tes cartes…</span><b id="debut-compte">0 %</b></div></div>
       <div class="lecture lecture-texte" id="p-texte" hidden></div>
       <div class="voile" id="voile" hidden><div class="flou"><p>Le fil qui retient encore cette personne n'est pas celui que tu crois. Il tient à une histoire qu'elle n'a pas fini de ranger, et à la peur de t'apporter ça. Ce n'est pas toi qui freines.</p><p>Tu regardes les coupes que tu crois renversées, alors que les cinq sont debout et pleines. Ce que tu n'as pas vu, c'est ce qui est resté.</p></div></div>
       <p class="intro-offre" hidden>Une lecture écrite de tes cartes, celles-ci exactement : ce qu'elles se répondent, ce qu'elles disent de ta question, et par quoi commencer. Elle s'écrit ici, sous tes cartes, en une minute.</p>
@@ -1402,6 +1402,20 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   function encoderTirage(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
   function decoderTirage(v){ v=String(v||"").replace(/-/g,"+").replace(/_/g,"/"); while(v.length%4) v+="="; return JSON.parse(decodeURIComponent(escape(atob(v)))); }
   function questionDefaut(){ return "Ce que les cartes ont à me dire en ce moment"; }
+  // Barre de l'attente du début gratuit : avance vite puis ralentit (sans jamais atteindre 100 % avant la réponse), avec des étapes de texte
+  var barreDebutMinuteur=null;
+  function barreDebut(marche){
+    var z=$("debut-attente"), i=z.querySelector(".barre i"), t0=Date.now();
+    if(barreDebutMinuteur){ clearInterval(barreDebutMinuteur); barreDebutMinuteur=null; }
+    var etapes=[[0,"J'interprète tes cartes…"],[4,"Je lis ta première carte…"],[9,"Je la relie à ta question…"],[15,"J'écris ta réponse…"],[25,"Encore quelques secondes…"]];
+    function maj(){
+      var sec=(Date.now()-t0)/1000, pct=Math.round(96*(1-Math.exp(-sec/9)));
+      i.style.width=pct+"%"; $("debut-compte").textContent=pct+" %";
+      var txt=etapes[0][1]; etapes.forEach(function(e){ if(sec>=e[0]) txt=e[1]; }); $("debut-etat").textContent=txt;
+    }
+    if(marche){ i.style.transition="none"; i.style.width="0%"; void i.offsetWidth; i.style.transition=""; maj(); barreDebutMinuteur=setInterval(maj,400); }
+    else { i.style.width="100%"; $("debut-compte").textContent="100 %"; }
+  }
   // Le début gratuit : l'ouverture et la première carte, écrites pour la personne, avant tout paiement
   function demarrerDebut(o){
     var s=etat.tirage, q=s.annee ? "Ton année 2027" : ($("question").value.trim()||questionDefaut()), pn=s.annee ? annee.prenom : ($("prenom-t").value||prenomLien||"").trim();
@@ -1409,12 +1423,12 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     var corps={ action:"debut", appareil:(typeof idAppareil==="function"?idAppareil():""), jeton:jetonGarde, cle:cleTest, tirage:s.nom+(s.annee?" (guidance 2027)":""), prenom:pn, question:q, contexte:"", genre:s.annee ? (annee.genre==="f"?"femme":annee.genre==="m"?"homme":"non dit") : ($("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit")), cartes:etat.prises.map(function(t,i){ return { nom:t.c.nom, position:s.pos[i].t, envers:!!t.envers }; }) };
     if(s.annee) corps.options={ annee:true, de:annee.de||"" };
     debutTexte=""; debutPour={ prenom:pn, question:q };
-    $("debut-attente").hidden=false; $("offre").hidden=true;
+    $("debut-attente").hidden=false; $("offre").hidden=true; barreDebut(true);
     var ctrl = ("AbortController" in window) ? new AbortController() : null, minuteur = ctrl ? setTimeout(function(){ ctrl.abort(); }, 60000) : null;
     fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corps), signal: ctrl?ctrl.signal:undefined })
       .then(function(r){ return r.json().then(function(j){ return r.ok ? j : Promise.reject(new Error(j.erreur||("HTTP "+r.status))); }); })
       .then(function(j){
-        if(minuteur) clearTimeout(minuteur);
+        if(minuteur) clearTimeout(minuteur); barreDebut(false);
         if(etat.tirage!==s || !j.texte) throw new Error("vide");
         debutTexte=j.texte; try{ var m0=JSON.parse(localStorage.getItem("ts_dernier_tirage")||"null"); if(m0){ m0.debut=j.texte; localStorage.setItem("ts_dernier_tirage",JSON.stringify(m0)); } }catch(e){} $("debut-attente").hidden=true;
         rendreLecture(debutTexte,false); var p1=$("p-texte").querySelector("p"); if(p1) p1.classList.add("ouv"); $("p-texte").querySelectorAll(".finale").forEach(function(x){ x.classList.remove("finale"); });
@@ -1427,7 +1441,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         $("offre-lien").innerHTML="Lire la suite <span class=\"prix\">"+o.prix+" €</span>";
         $("offre").hidden=false; suivre("debut-livre",{tirage:s.id});
       })
-      .catch(function(e){ if(minuteur) clearTimeout(minuteur); if(etat.tirage!==s) return; $("debut-attente").hidden=true; $("offre").hidden=false;
+      .catch(function(e){ if(minuteur) clearTimeout(minuteur); barreDebut(false); if(etat.tirage!==s) return; $("debut-attente").hidden=true; $("offre").hidden=false;
         suivre("debut-echoue",{detail:String(e&&e.message||e).slice(0,60)}); });
   }
   var couleurPdf="violet";
