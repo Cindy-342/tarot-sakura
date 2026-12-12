@@ -1510,5 +1510,19 @@
   "genre": "f",
   "src": "facebook",
   "date": "2026-12-12"
+ },
+ "dominiquebo": {
+  "prenom": "Dominique",
+  "q": "Un message tendre et une bonne nouvelle arrivent vite. De qui, et qu'est-ce qu'on va fêter ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "corinne": {
+  "prenom": "Corinne",
+  "q": "De nouvelles personnes vont entrer dans ma vie. Qui, et par où elles arrivent ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
  }
 }
