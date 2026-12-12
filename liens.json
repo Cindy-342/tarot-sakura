@@ -1468,5 +1468,47 @@
   "genre": "f",
   "src": "facebook",
   "date": "2026-12-12"
+ },
+ "nerlyne": {
+  "prenom": "Nerlyne",
+  "q": "Quelqu'un m'observe et veut m'aider, pas me juger. Qui, et pour quel choix ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "jeanine": {
+  "prenom": "Jeanine",
+  "q": "Une bonne nouvelle m'emmène vers une vie plus calme. Laquelle, et qui l'apporte ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "allan": {
+  "prenom": "Allan",
+  "q": "J'ai l'impression que rien n'avance malgré mes efforts. Quelle décision m'attend, et quand ça se débloque ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "magalie": {
+  "prenom": "Magalie",
+  "q": "Une personne de ma famille qui vit loin va se rapprocher. Qui, et pour quelle occasion ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "yvette": {
+  "prenom": "Yvette",
+  "q": "Quelqu'un vient vers moi avec une proposition tendre et j'ai peur de perdre ma liberté. Qui, et qu'est-ce que je dois savoir ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "virginie": {
+  "prenom": "Virginie",
+  "q": "Mon cœur a déjà choisi parmi plusieurs envies. Lequel, et qui m'aide à y voir clair ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
  }
 }
