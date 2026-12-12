@@ -1625,7 +1625,12 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       if(q){ $("question").value=q; try{ $("question").dispatchEvent(new Event("input")); }catch(e){} }
       if(pn){ prenomLien=pn; try{ $("p-prenom").value=pn; $("prenom-t").value=pn; }catch(e){} $("desc-table").textContent="Coucou "+pn+" 🌸 Ta question est déjà là : mélange le jeu et tire tes cartes."; }
       if(g==="f"||g==="m") $("genre-"+g).checked=true;
-      if(q||pn) suivre("arrivee-lien",{tirage:s.id, src:src||"direct"});
+      // Compté seulement au premier geste d'une vraie personne (toucher, clic, défilement, clavier) : les robots qui ouvrent les liens Facebook ne sont plus comptés
+      if((q||pn) && !/bot|crawl|spider|facebookexternalhit|meta-external|HeadlessChrome|Lighthouse/i.test(navigator.userAgent||"")){
+        var compte=false, gestes=["pointerdown","touchstart","keydown","scroll"];
+        var humain=function(){ if(compte) return; compte=true; gestes.forEach(function(g){ window.removeEventListener(g,humain,true); }); suivre("arrivee-lien",{tirage:s.id, src:src||"direct"}); };
+        gestes.forEach(function(g){ window.addEventListener(g,humain,{capture:true,passive:true}); });
+      }
     }
     if(qs){
       var code=(qs.get("c")||"").trim().toLowerCase();
