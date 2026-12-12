@@ -1111,5 +1111,75 @@
   "genre": "m",
   "src": "facebook",
   "date": "2026-12-12"
+ },
+ "brigittek": {
+  "prenom": "Brigitte",
+  "q": "Un homme solide me tend une proposition du cœur. Qui, et qu'est-ce qui change si j'accepte ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "hilaire": {
+  "prenom": "Hilaire",
+  "q": "Mes nuits d'inquiétude cachent un vrai choix. Lequel, et qui m'apporte la paix ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "marieline": {
+  "prenom": "Marie-Line",
+  "q": "Une décision nette apaise ma famille. Laquelle, et qui la prend ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "edouard": {
+  "prenom": "Edouard",
+  "q": "Quelqu'un de mon passé revient avec une proposition solide. Qui, et quand ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "alice": {
+  "prenom": "Alice",
+  "q": "Ce que je retiens va tomber et je dois choisir. Quoi, et vers où j'avance ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "is": {
+  "prenom": "Is",
+  "q": "Ce que j'ai donné dans une dispute me revient. Par qui, et quel choix je tranche ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "adonai": {
+  "prenom": "Adonaï",
+  "q": "Tout s'accélère vers quelque chose de clair. Quoi, et quand ?",
+  "genre": "n",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "gassime": {
+  "prenom": "Gassime",
+  "q": "Je vise loin au milieu des disputes et on va me féliciter. Pour quoi, et qui me remarque ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "lalane": {
+  "prenom": "Lalane",
+  "q": "Un conseil et une proposition concrète arrivent vite. De qui, et quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "sandrine": {
+  "prenom": "Sandrine",
+  "q": "Ce que j'ai construit seule attire une proposition. Qui, et quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
  }
 }
