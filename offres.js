@@ -5,7 +5,7 @@ var OFFRES = {
   paliers: {
     1: { prix: 2, nom: "Lecture 1 carte",  lien: "https://payhip.com/b/MouU0", tirages: ["jour", "ouinon", "annee1"] },
     3: { prix: 3, nom: "Lecture 3 cartes", lien: "https://payhip.com/b/GCxaq", tirages: ["temps", "amour", "annee3"] },
-    5: { prix: 5, nom: "Lecture 5 cartes", lien: "https://payhip.com/b/ZzoqC", tirages: ["croix", "prive", "annee5"] },
+    5: { prix: 3, nom: "Lecture 5 cartes", lien: "https://payhip.com/b/ZzoqC", tirages: ["croix", "prive", "annee5"] },
     9: { prix: 9, nom: "Lecture 7 ou 10 cartes", lien: "https://payhip.com/b/yhgD3", tirages: ["retour", "celtique"] }
   },
   // Bons cadeaux (guidance 2027 payée d'avance + 1 € pour le bon) : un produit Payhip par format. Liens à remplir quand les produits existent.
