@@ -768,5 +768,341 @@
   "genre": "m",
   "src": "facebook",
   "date": "2026-12-12"
+ },
+ "edson": {
+  "prenom": "Edson",
+  "q": "Un cycle se ferme et une somme me revient. Par qui, et quand ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "zie": {
+  "prenom": "Zie",
+  "q": "La vérité que je demande arrive par quelqu'un. Qui, et quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "christineo": {
+  "prenom": "Christine",
+  "q": "Un homme droit tranche en ma faveur. Qui, et qu'est-ce que ça change ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "betty": {
+  "prenom": "Betty",
+  "q": "Quelqu'un de mon passé revient avec une bonne nouvelle. Qui, et quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "maryvonne": {
+  "prenom": "Maryvonne",
+  "q": "Je me défends seule depuis trop longtemps. Qui va m'aider, et par quoi ça commence ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "augustine": {
+  "prenom": "Augustine",
+  "q": "Un homme franc et chaleureux rallume quelque chose en moi. Qui, et quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "lutchmee": {
+  "prenom": "Lutchmee",
+  "q": "La roue tourne pour moi et on me félicite. Pour quoi, et qui me remarque ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "koi": {
+  "prenom": "Koî",
+  "q": "Je refuse une main tendue par fatigue. Qui me la tend, et qu'est-ce qui finit ?",
+  "genre": "n",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "astou": {
+  "prenom": "Astou",
+  "q": "Je sors de ma retraite vers quelque chose de clair. Lequel de mes projets est le vrai ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "fatima": {
+  "prenom": "Fatima",
+  "q": "J'avance au milieu des disputes des autres. Qui m'appelle, et vers quoi ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "karene": {
+  "prenom": "Karene",
+  "q": "Mon travail patient va être reconnu. Par qui, et quelle décision ça entraîne ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "pradi": {
+  "prenom": "Pradi",
+  "q": "Je sors d'une période lourde avec une proposition concrète. Qui me la fait, et quand ?",
+  "genre": "n",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "aime": {
+  "prenom": "Aimé",
+  "q": "Une proposition du cœur arrive vite. De qui, et comment je la reconnais ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "elisabethm": {
+  "prenom": "Elisabeth",
+  "q": "Quelqu'un que j'attends de loin va me rendre ce que j'ai donné. Qui, et quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "eugene": {
+  "prenom": "Eugène",
+  "q": "J'ai cru perdre, et la roue tourne. Qu'est-ce qui me revient, et par qui ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "hyacinthe": {
+  "prenom": "Hyacinthe",
+  "q": "Un appel va changer mon équilibre. De qui, et dans quel sens ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "cosette": {
+  "prenom": "Cosette",
+  "q": "Quelqu'un vient vers moi et je me défends encore. Qui, et quel mot net je dois dire ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "marc": {
+  "prenom": "Marc",
+  "q": "Ce que je crois perdu est encore là. Qui me le rend, et quand ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "isabelle": {
+  "prenom": "Isabelle",
+  "q": "Une personne de confiance peut me soulager de ce que je porte. Qui, et par quoi ça commence ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "mamida": {
+  "prenom": "Mamida",
+  "q": "Je quitte ce qui ne me remplit plus. Vers qui, et qu'est-ce qu'on me cache encore ?",
+  "genre": "n",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "veronique": {
+  "prenom": "Véronique",
+  "q": "Mes nuits d'inquiétude touchent à leur fin. Qui joue franc jeu, et qui pas ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "mariane": {
+  "prenom": "Mariane",
+  "q": "Ce que j'ai construit seule attire quelqu'un de solide. Qui, et avec quelle proposition ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "mariejob": {
+  "prenom": "Marie-Jo",
+  "q": "Ce que je défends va tomber et me libérer. Qu'est-ce qui m'attend après, et avec qui ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "souley": {
+  "prenom": "Souley",
+  "q": "Quelqu'un m'observe et m'aime entièrement. Qui, et quand ça se dit ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "amadu": {
+  "prenom": "Amadu",
+  "q": "Un choix que je repousse va se trancher doucement. Lequel, et qui m'y aide ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "mohamed2": {
+  "prenom": "Mohamed",
+  "q": "Une nouvelle vient troubler mon repos. De qui, et est-ce une bonne nouvelle ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "karim": {
+  "prenom": "Karim",
+  "q": "Un nouveau départ et une pièce neuve arrivent ensemble. Par qui, et quand ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "emmanuelle": {
+  "prenom": "Emmanuelle",
+  "q": "Une page se tourne et je sais déjà quoi faire après. Qu'est-ce qui me revient, et quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "jeanhugues": {
+  "prenom": "Jean Hugues",
+  "q": "Une femme douce et un homme franc comptent pour moi. Lequel des deux change ma vie, et quand ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "fatim": {
+  "prenom": "Fatim",
+  "q": "Un choix du cœur se présente avec un homme solide. Qui, et par quoi ça commence ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "chantald": {
+  "prenom": "Chantal",
+  "q": "Je pars léger vers une proposition du cœur. De qui, et qu'est-ce que je construis ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "charlie": {
+  "prenom": "Charlie",
+  "q": "J'ai tout en main pour un nouveau départ. Qui m'accompagne, et quand ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "jacob": {
+  "prenom": "Jacob",
+  "q": "On me cache quelque chose et je dois choisir. Qui, et lequel de mes choix est le bon ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "clarisse": {
+  "prenom": "Clarisse",
+  "q": "Quelqu'un me cache une chose et je me retiens encore. Qui, et quelle fête m'attend ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "nicolas": {
+  "prenom": "Nicolas",
+  "q": "Je gagne des disputes et je refuse une main tendue. Qui me la tend, et vers quoi je pars ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "jacinto": {
+  "prenom": "Jacinto",
+  "q": "Deux femmes comptent dans ma vie, l'une franche, l'autre douce. Laquelle m'apporte la joie, et quand ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "denis": {
+  "prenom": "Denis",
+  "q": "Je rêve à plusieurs options et un vrai lien se présente. Qui, et qu'est-ce qui n'est pas perdu ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "victoire": {
+  "prenom": "Victoire",
+  "q": "Une fin nette me libère et une pièce arrive. Par qui, et quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "vincent": {
+  "prenom": "Vincent",
+  "q": "On prépare un moment où je suis attendu. Qui m'y attend, et avec quelle proposition ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "suzanne": {
+  "prenom": "Suzanne",
+  "q": "Ma famille se ressoude et une nouvelle tendre arrive. De qui, et quand ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "mariea": {
+  "prenom": "Marie",
+  "q": "Quelqu'un me regarde de loin et une décision nette approche. Qui, et laquelle ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "carolina": {
+  "prenom": "Carolina",
+  "q": "Une période se termine et un homme solide arrive. Qui, et qu'est-ce qu'il m'apporte ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "patriciad": {
+  "prenom": "Patricia",
+  "q": "On me cache quelque chose et un message rapide arrive. De qui, et qu'est-ce qu'il demande ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "nicoled": {
+  "prenom": "Nicole",
+  "q": "Je me crois bloquée alors qu'on m'aime entièrement. Qui, et qu'est-ce qui me retient ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "cecileb": {
+  "prenom": "Cécile",
+  "q": "Un conseil et des félicitations font tourner ma roue. Qui me conseille, et vers quoi ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "yvan": {
+  "prenom": "Yvan",
+  "q": "Un appel vient récompenser ma patience. De qui, et quand ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "nancyg": {
+  "prenom": "Nancy",
+  "q": "On me félicite et le ciel se dégage. Qui me remarque, et vers quoi je vais ?",
+  "genre": "f",
+  "src": "facebook",
+  "date": "2026-12-12"
+ },
+ "fernandof": {
+  "prenom": "Fernando",
+  "q": "Un lien à deux se présente après le repos. Qui, et quelle nouvelle arrive ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
  }
 }
