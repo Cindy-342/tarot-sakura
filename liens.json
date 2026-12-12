@@ -761,5 +761,12 @@
   "genre": "m",
   "src": "facebook",
   "date": "2026-12-12"
+ },
+ "fernando": {
+  "prenom": "Fernando",
+  "q": "Une vieille blessure du cœur ne me retient plus et j'avance. Vers quoi, et avec qui ?",
+  "genre": "m",
+  "src": "facebook",
+  "date": "2026-12-12"
  }
 }
