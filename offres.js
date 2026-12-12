@@ -17,6 +17,12 @@ var OFFRES = {
   // Lecture en vidéo, vendue en message privé (pas de clé, pas de page)
   video: { prix: 5, lien: "https://payhip.com/b/DgHNn" }
 };
+// Identifiant anonyme de l'appareil, gardé dans le navigateur : sert seulement à compter les débuts gratuits par appareil plutôt que par connexion.
+function idAppareil(){
+  try{ var v=localStorage.getItem("ts_appareil"); if(v && /^[A-Za-z0-9_-]{8,64}$/.test(v)) return v;
+    var A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", r=""; for(var i=0;i<20;i++) r+=A[Math.floor(Math.random()*A.length)];
+    localStorage.setItem("ts_appareil", r); return r; }catch(e){ return ""; }
+}
 function api(chemin){ var b=(OFFRES.api&&OFFRES.api.indexOf("http")===0)? OFFRES.api.replace(/\/$/,"") : ""; return b+chemin; }
 function offrePour(idTirage){
   for(var k in OFFRES.paliers){ if(OFFRES.paliers[k].tirages.indexOf(idTirage)>=0) return { palier:+k, prix:OFFRES.paliers[k].prix, nom:OFFRES.paliers[k].nom, lien:OFFRES.paliers[k].lien }; }
@@ -33,7 +39,7 @@ function lireParEtapes(corps, surTexte, surEtat){
   etapes.push({etape:"finale"});
   function appel(e){
     var c={}; for(var k in corps) c[k]=corps[k];
-    c.action="etape"; c.etape=e.etape; c.index=e.index||0; c.deja=texte; if(jeton) c.jeton=jeton;
+    c.action="etape"; c.appareil=idAppareil(); c.etape=e.etape; c.index=e.index||0; c.deja=texte; if(jeton) c.jeton=jeton;
     return fetch(api("/api/lecture"),{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(c) })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
         if(!r.ok){ var err=new Error(j.erreur||"http"); err.detail=(j.erreur||"")+" "+(j.detail||"")+" (HTTP "+r.status+")"; throw err; }

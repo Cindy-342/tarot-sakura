@@ -657,8 +657,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
         <p class="offre-accroche"><b id="offre-titre"></b></p>
         <p class="offre-ligne" id="offre-texte"></p>
         <p class="offre-ligne offre-promo" id="offre-promo" hidden>🎁 Code <b>LUNA</b> sur la page de paiement : <b>-50 %</b> jusqu'à dimanche</p>
-        <p class="petit" id="offre-navigateur" hidden>📱 Tu es dans l'application : pour payer sans accroc, ouvre d'abord cette page dans Safari ou Chrome (menu <strong>···</strong> en haut → « Ouvrir dans le navigateur »). Ton tirage t'y attendra.</p>
         <div class="actions"><a class="bouton" id="offre-lien" href="#" rel="noopener"></a><button class="lien" id="vers-cle" type="button">Relire mon dernier tirage</button><a class="lien" id="vers-sens" href="#lames" hidden>↓ Voir le sens de chaque carte, gratuit</a><button class="lien" id="vers-demande" type="button" hidden>Ou demander une lecture gratuite en message privé</button></div>
+        <p class="petit" id="offre-navigateur" hidden>Si la page de paiement ne s'ouvre pas ici, touche <strong>···</strong> en haut puis « Ouvrir dans le navigateur » : tes cartes te suivent.</p>
       </div>
       <div class="actions" id="sans-offre"><button class="bouton" id="vers-demande-2" type="button">Demander ma lecture</button><button class="lien" id="vers-cle-2" type="button">Relire mon dernier tirage</button></div>
       <div class="progression" id="progression" hidden>
@@ -1121,6 +1121,8 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     if(!enRestauration || !codeAchat) codeAchat = nouveauCode();
     try{ localStorage.setItem("ts_dernier_tirage", JSON.stringify({ tirage:s.id, nom:s.nom, question:q, prenom:pnT||prenomLien||"", genre:$("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit"),
       cartes: etat.prises.map(function(t){ return { id:t.c.id, envers:!!t.envers }; }), date:new Date().toISOString(), code:codeAchat })); }catch(e){}
+    // Navigateur intégré (Facebook, Instagram, TikTok…) : le tirage est glissé dans l'adresse, pour qu'« Ouvrir dans le navigateur » le retrouve
+    if(!s.annee && !enRestauration && navigateurIntegre()){ try{ history.replaceState(null,"",location.pathname+"?r="+encoderTirage({ t:s.id, c:etat.prises.map(function(t){ return t.c.id+(t.envers?"~":""); }), q:q, p:pnT||prenomLien||"", g:$("genre-f").checked?"f":($("genre-m").checked?"m":""), k:codeAchat })); }catch(e){} }
     var o = (typeof offrePour==="function") ? offrePour(s.id) : null, dispo = o && o.lien && o.lien.indexOf("http")===0;
     $("offre").hidden=!dispo; $("sans-offre").hidden=dispo; $("vers-demande").hidden=true; $("vers-cle").hidden=false; $("vers-cle-2").hidden=false; $("offre-lien").hidden=false;
     $("payee").hidden=true; $("p-attente").hidden=true; $("p-texte").hidden=true; $("p-actions").hidden=true; $("p-note").hidden=true;
@@ -1133,7 +1135,7 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
       var codeProduit=(o.lien.match(/\/b\/([A-Za-z0-9]+)/)||[])[1];
       $("offre-lien").href = codeProduit ? "https://payhip.com/buy?link="+codeProduit+"&metadata[sakura]="+encodeURIComponent(codeAchat) : o.lien;
       $("offre-lien").innerHTML=(s.annee ? (annee.de?"Lire sa guidance 2027":"Lire ma guidance 2027") : "Lire mon tirage")+" <span class=\"prix\">"+o.prix+" €</span>";
-      $("offre-navigateur").hidden = !/FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\//i.test(navigator.userAgent||"");
+      $("offre-navigateur").hidden = !navigateurIntegre();
       $("merci-offre").textContent="Et si tu veux la lecture de ces cartes tout de suite, elle est toujours là : "+o.prix+" € avec le bouton au-dessus. Avec ta clé, tarot-sakura.com/lecture retrouve ton tirage et l'écrit pour toi.";
     } else {
       $("merci-offre").textContent="";
@@ -1396,12 +1398,15 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
   }
   $("voir-cartes").addEventListener("click",function(){ ouvrirLames(); });
   var debutTexte="", debutPour=null, dernierTexteLecture="";
+  function navigateurIntegre(){ return /FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\//i.test(navigator.userAgent||""); }
+  function encoderTirage(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+  function decoderTirage(v){ v=String(v||"").replace(/-/g,"+").replace(/_/g,"/"); while(v.length%4) v+="="; return JSON.parse(decodeURIComponent(escape(atob(v)))); }
   function questionDefaut(){ return "Ce que les cartes ont à me dire en ce moment"; }
   // Le début gratuit : l'ouverture et la première carte, écrites pour la personne, avant tout paiement
   function demarrerDebut(o){
     var s=etat.tirage, q=s.annee ? "Ton année 2027" : ($("question").value.trim()||questionDefaut()), pn=s.annee ? annee.prenom : ($("prenom-t").value||prenomLien||"").trim();
     var jetonGarde=""; try{ var ml=JSON.parse(localStorage.getItem("ts_derniere_lecture")||"null"); jetonGarde=(window.dernierJeton||(ml&&ml.jeton)||""); }catch(e){} var cleTest=""; try{ cleTest=localStorage.getItem("ts_test")||""; }catch(e){}
-    var corps={ action:"debut", jeton:jetonGarde, cle:cleTest, tirage:s.nom+(s.annee?" (guidance 2027)":""), prenom:pn, question:q, contexte:"", genre:s.annee ? (annee.genre==="f"?"femme":annee.genre==="m"?"homme":"non dit") : ($("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit")), cartes:etat.prises.map(function(t,i){ return { nom:t.c.nom, position:s.pos[i].t, envers:!!t.envers }; }) };
+    var corps={ action:"debut", appareil:(typeof idAppareil==="function"?idAppareil():""), jeton:jetonGarde, cle:cleTest, tirage:s.nom+(s.annee?" (guidance 2027)":""), prenom:pn, question:q, contexte:"", genre:s.annee ? (annee.genre==="f"?"femme":annee.genre==="m"?"homme":"non dit") : ($("genre-f").checked?"femme":($("genre-m").checked?"homme":"non dit")), cartes:etat.prises.map(function(t,i){ return { nom:t.c.nom, position:s.pos[i].t, envers:!!t.envers }; }) };
     if(s.annee) corps.options={ annee:true, de:annee.de||"" };
     debutTexte=""; debutPour={ prenom:pn, question:q };
     $("debut-attente").hidden=false; $("offre").hidden=true;
@@ -1578,6 +1583,23 @@ footer{color:#9a8dba;font-size:14px;border-top:1px solid rgba(255,255,255,.1);pa
     var qs=null; try{ qs=new URLSearchParams(location.search); }catch(e){}
     if(qs && qs.get("test")){ try{ localStorage.setItem("ts_test", qs.get("test")); }catch(e){} history.replaceState(null,"",location.pathname); }
     if(qs && qs.get("bon")){ afficherBon(); return; }
+    if(qs && qs.get("r") && !qs.get("paye")){
+      try{
+        var r=decoderTirage(qs.get("r")), sR=T.spreads.filter(function(x){ return x.id===r.t; })[0];
+        if(sR && !sR.annee && Array.isArray(r.c) && r.c.length===sR.pos.length){
+          var dejaLa=null; try{ dejaLa=JSON.parse(localStorage.getItem("ts_dernier_tirage")||"null"); }catch(e){}
+          var cartesR=r.c.map(function(x){ x=String(x); return { id:x.replace(/~$/,""), envers:/~$/.test(x) }; });
+          var memeTirage = dejaLa && dejaLa.code===r.k && dejaLa.cartes && dejaLa.cartes.map(function(c){ return c.id+(c.envers?"~":""); }).join("|")===r.c.join("|");
+          if(!memeTirage) localStorage.setItem("ts_dernier_tirage", JSON.stringify({ tirage:sR.id, nom:sR.nom, question:String(r.q||"").slice(0,600), prenom:String(r.p||"").slice(0,40), genre:r.g==="f"?"femme":(r.g==="m"?"homme":"non dit"), cartes:cartesR, date:new Date().toISOString(), code:/^[A-Za-z0-9_-]{8,64}$/.test(r.k||"")?r.k:"" }));
+          if(restaurerTirage()){
+            if(memeTirage && restaurerLecture()) return;
+            suivre("tirage-repris",{tirage:sR.id, meme:memeTirage?"oui":"non"});
+            var oR=offrePour(sR.id); if(oR && oR.lien && oR.lien.indexOf("http")===0) demarrerDebut(oR);
+            return;
+          }
+        }
+      }catch(e){}
+    }
     if(qs && qs.get("imprime")){ afficher("bon"); document.body.classList.add("mode-paye"); $("bon-titre").textContent="Merci 🌸"; $("bon-aide").textContent="Ta guidance imprimée part par la poste sous 5 jours, à l'adresse donnée au paiement. Tu peux garder la version PDF en attendant."; $("bon-progression").hidden=true; suivre("imprime-retour",{}); return; }
     if(qs && (qs.get("paye")||qs.get("cle"))){
       retourPaiement=!!qs.get("paye");

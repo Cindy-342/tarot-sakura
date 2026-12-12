@@ -230,14 +230,21 @@ async function apiLecture(req: Request) {
     const cleDebut = "debuts:" + await empreinte(d) + ":" + (await sha256(d.prenom.toLowerCase() + "|" + d.question.toLowerCase())).slice(0, 12);
     const deja = await kv.get(cleDebut, "json") as any;
     if (deja && deja.texte) return json(200, { ok: true, texte: deja.texte });
-    // Limite : 8 ouvertures gratuites d'affilée sans payer, par connexion ; le compteur repart à zéro à chaque lecture payée. Aucune limite avec la clé admin.
+    // Limite par jour (heure UTC) : 8 débuts gratuits par appareil (identifiant gardé dans le navigateur) et 60 par connexion.
+    // Sur mobile, beaucoup de personnes partagent la même adresse IP : la limite par connexion n'est qu'un garde-fou contre les abus.
+    // Le compteur de l'appareil repart à zéro à chaque lecture payée. Aucune limite avec la clé admin.
     const ip = req.headers.get("cf-connecting-ip") || "?";
-    const cleQuota = "quota:" + (await sha256(ip)).slice(0, 16);
+    const jour = new Date().toISOString().slice(0, 10);
+    const appareil = typeof d.appareil === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(d.appareil) ? d.appareil : "";
+    const cleIp = "quota:" + jour + ":ip:" + (await sha256(ip)).slice(0, 16);
+    const cleApp = appareil ? "quota:" + jour + ":app:" + (await sha256(appareil)).slice(0, 16) : "";
     const admin = !!env("ADMIN_CLE") && typeof d.cle === "string" && d.cle === env("ADMIN_CLE");
     if (!admin) {
-      const n = parseInt((await kv.get(cleQuota)) || "0", 10);
-      if (n >= 8) return json(429, { erreur: "quota" });
-      await kv.put(cleQuota, String(n + 1), { expirationTtl: 30 * 86400 });
+      const nIp = parseInt((await kv.get(cleIp)) || "0", 10);
+      const nApp = cleApp ? parseInt((await kv.get(cleApp)) || "0", 10) : 0;
+      if (nIp >= 60 || nApp >= 8) return json(429, { erreur: "quota" });
+      await kv.put(cleIp, String(nIp + 1), { expirationTtl: 2 * 86400 });
+      if (cleApp) await kv.put(cleApp, String(nApp + 1), { expirationTtl: 2 * 86400 });
     }
     try {
       let texte = "";
@@ -270,7 +277,7 @@ async function apiLecture(req: Request) {
       const jeton = (await sha256(Math.random() + ":" + Date.now() + ":" + (email || cle))).slice(0, 32);
       await kv.put("lectures:" + jeton, JSON.stringify({ empreinte: await empreinte(d), prenom: d.prenom, question: d.question, tirage: d.tirage, email: (d.email || email) || null, cle: cle || null, date: Date.now(), expire: Date.now() + 2 * 3600 * 1000, fini: false }), { expirationTtl: 7 * 86400 });
       if (!v.test) { if (v.key) await marquerAchat(v.key); else await marquerUtilisee(cle, v.secret || ""); }
-      try { await kv.delete("quota:" + (await sha256(req.headers.get("cf-connecting-ip") || "?")).slice(0, 16)); } catch {}
+      try { if (typeof d.appareil === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(d.appareil)) await kv.delete("quota:" + new Date().toISOString().slice(0, 10) + ":app:" + (await sha256(d.appareil)).slice(0, 16)); } catch {}
       console.log("lecture commencée", d.tirage, "palier", v.palier, v.test ? "(test)" : "");
       return json(200, { ok: true, texte, jeton });
     } catch (e) { return json(502, { erreur: "ecriture", detail: String((e as Error).message || e).slice(0, 200) }); }
